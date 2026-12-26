@@ -34,7 +34,7 @@
 
 #include <ui/qt/utils/color_utils.h>
 #include <ui/qt/utils/coloring_rule_utils.h>
-#include <ui/qt/utils/theme_manager.h>
+#include <ui/qt/utils/deepsea_theme.h>
 #include <ui/qt/utils/themes/color_math.h>
 #include <ui/qt/utils/font_manager.h>
 #include <ui/qt/widgets/overlay_scroll_bar.h>
@@ -70,6 +70,7 @@
 #include <QKeyEvent>
 #include <QMessageBox>
 #include <QPainter>
+#include <QStyledItemDelegate>
 #include <QScreen>
 #include <QScrollBar>
 #include <QWheelEvent>
@@ -260,6 +261,48 @@ packet_list_multi_select_active(void)
     }
     return false;
 }
+
+namespace {
+
+class ProtocolBadgeDelegate final : public QStyledItemDelegate {
+public:
+    using QStyledItemDelegate::QStyledItemDelegate;
+
+    void paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const override
+    {
+        const QColor accent = index.data(PacketListModel::PROTOCOL_ACCENT).value<QColor>();
+        if (!accent.isValid()) {
+            QStyledItemDelegate::paint(painter, option, index);
+            return;
+        }
+        QStyleOptionViewItem item(option);
+        initStyleOption(&item, index);
+        const QString protocol = item.text;
+        const int width = item.fontMetrics.horizontalAdvance(protocol) + 12;
+        const int height = item.fontMetrics.height() + 2;
+        if (protocol.isEmpty() || width + 4 > item.rect.width() || height > item.rect.height()) {
+            QStyledItemDelegate::paint(painter, option, index);
+            return;
+        }
+        item.text.clear();
+        const QStyle *style = item.widget ? item.widget->style() : QApplication::style();
+        style->drawControl(QStyle::CE_ItemViewItem, &item, painter, item.widget);
+        const QRect tag = QStyle::alignedRect(item.direction, item.displayAlignment | Qt::AlignVCenter,
+                                             QSize(width, height), item.rect.adjusted(2, 0, -2, 0));
+        const QColor bg = ColorMath::mix(item.palette.base().color(), accent, 0.10);
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing);
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(bg);
+        painter->drawRoundedRect(tag, 4, 4);
+        painter->setPen(ColorMath::ensureContrast(accent, bg, 4.5));
+        painter->setFont(item.font);
+        painter->drawText(tag, Qt::AlignCenter, protocol);
+        painter->restore();
+    }
+};
+
+} // namespace
 
 #define MIN_COL_WIDTH_STR "MMMMMM"
 
@@ -558,6 +601,16 @@ void PacketList::colorsChanged()
     // highlight the corresponding row in every pane, not just the one
     // widget Qt considers "hovered".
     QString full_style = no_focus_outline + active_style + inactive_style;
+    if (deepSeaThemeActive()) {
+        full_style += QStringLiteral(
+            "QTreeView {border: 0;}"
+            "QTreeView::item {padding: 5px 0;}"
+            "QHeaderView::section {background: %1; color: %2; padding: 7px 0; border: none;"
+            " border-bottom: 1px solid %3;}")
+                .arg(tm->color(ThemeManager::PaletteWindow).name(),
+                     tm->color(ThemeManager::PaletteWindowText).name(),
+                     tm->color(ThemeManager::PaletteMidlight).name());
+    }
 
     // Cache the plain flat colors (no :active/:!active selector -- see
     // applyOverlayActiveState()) so window-activation changes can pick the
@@ -1883,6 +1936,17 @@ void PacketList::setColumnDelegate()
             setItemDelegateForColumn(i, &tag_column_delegate_);
         }
     }
+
+    bool badgesAvailable = false;
+    for (unsigned i = 0; i < prefs.num_cols; ++i) {
+        if (get_column_visible(i) && get_column_format(i) == COL_PROTOCOL && !itemDelegateForColumn(i)) {
+            if (!protocol_badge_delegate_)
+                protocol_badge_delegate_ = new ProtocolBadgeDelegate(this);
+            setItemDelegateForColumn(i, protocol_badge_delegate_);
+            badgesAvailable = true;
+        }
+    }
+    packet_list_model_->setProtocolBadgesAvailable(badgesAvailable);
 
     auto row_height = [this]() { return pinnedRowHeight(); };
     // Clear every column that has a wrapper, including ones beyond a reduced

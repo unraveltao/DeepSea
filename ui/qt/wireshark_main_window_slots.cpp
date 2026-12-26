@@ -2724,9 +2724,11 @@ void WiresharkMainWindow::showHideMainWidgets(QAction *action)
         recent.packet_list_show = show;
         main_ui_->actionViewPacketList->setChecked(show);
     } else if (widget == proto_tree_) {
+        widget = getLayoutWidget(layout_pane_content_pdetails);
         recent.tree_view_show = show;
         main_ui_->actionViewPacketDetails->setChecked(show);
     } else if (widget == data_source_tab_) {
+        widget = getLayoutWidget(layout_pane_content_pbytes);
         recent.byte_view_show = show;
         main_ui_->actionViewPacketBytes->setChecked(show);
     } else if (widget == packet_diagram_) {

@@ -640,8 +640,10 @@ void ThemeManager::applyApplicationStyleSheet()
     // Unlike loadStyleSheet(), not scaled by the zoom factor: the sheet
     // only holds hairlines and one small corner radius, and this way a
     // zoom step never has to replace it.
-    qApp->setStyleSheet(ThemeStyleSheetLoader::load(QStringLiteral("application"),
-                                                    themeColors_, isDarkMode()));
+    QString sheet = ThemeStyleSheetLoader::load(QStringLiteral("application"), themeColors_, isDarkMode());
+    if (application_flavor_is_wireshark() && info_.builtIn && info_.internalName == QStringLiteral("deepsea"))
+        sheet += loadStyleSheet(QStringLiteral("deepsea-dialogs"));
+    qApp->setStyleSheet(sheet);
 }
 
 ThemeManager::ThemeMode ThemeManager::modeFromPrefs(int gui_color_scheme)

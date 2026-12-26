@@ -9,7 +9,11 @@
 
 #include <ui/qt/utils/coloring_rule_utils.h>
 
+#include <app/application_flavor.h>
 #include <epan/color_filters.h>
+#include <ui/qt/utils/theme_manager.h>
+#include <map>
+#include <string>
 #include <epan/ftypes/ftypes.h>
 
 #include <ui/qt/models/coloring_rules_model.h>
@@ -215,4 +219,71 @@ QList<ColoringRuleColors> ColoringRuleUtils::matchColors(const PacketListRecord 
         append(static_cast<const color_filter_t *>(item->data));
     }
     return colors;
+}
+
+namespace {
+
+// Only compress stock rules with an exact name, expression and color match.
+// Custom colors, inherited rules, conversation marks and multi-color stripes
+// keep their native full-row rendering.
+struct StockRule {
+    std::string expression;
+    color_t foreground;
+    color_t background;
+    ThemeManager::ThemeToken accent;
+};
+
+using StockRules = std::map<std::string, StockRule, std::less<>>;
+
+StockRules loadStockRules()
+{
+    StockRules rules;
+    char *error = nullptr;
+    auto append = [](color_filter_t *rule, void *context) {
+        auto *stock = static_cast<StockRules *>(context);
+        const std::string name = rule->filter_name;
+        auto accent = ThemeManager::NoRole;
+        if (name == "TCP" || name == "TCP SYN/FIN")
+            accent = ThemeManager::BrandPrimary;
+        else if (name == "UDP" || name == "ARP" || name == "ICMP")
+            accent = ThemeManager::PaletteText;
+        else if (name == "HTTP")
+            accent = ThemeManager::AccentSuccess;
+        else if (name == "Bad TCP" || name == "TCP RST" || name == "ICMP errors"
+                 || name == "SCTP ABORT" || name == "Checksum Errors")
+            accent = ThemeManager::AccentError;
+        if (rule->enabled && accent != ThemeManager::NoRole)
+            stock->emplace(name, StockRule{rule->filter_text, rule->fg_color, rule->bg_color, accent});
+        color_filter_delete(rule);
+    };
+    if (!color_filters_read_globals(&rules, &error, append, application_configuration_environment_prefix())) {
+        qWarning("Could not load default packet colors: %s", error ? error : "unknown error");
+        g_free(error);
+        rules.clear();
+    }
+    return rules;
+}
+
+bool sameColor(const color_t &a, const color_t &b)
+{
+    return a.red == b.red && a.green == b.green && a.blue == b.blue;
+}
+
+} // namespace
+
+QColor ColoringRuleUtils::compactAccent(const PacketListRecord *record)
+{
+    const auto *frame = record->frameData();
+    const auto *rule = frame->color_filter;
+    if (!rule || frame->marked || frame->ignored || rule->source_profile || color_filter_is_tmp(rule))
+        return {};
+    static const auto rules = loadStockRules();
+    const auto found = rules.find(rule->filter_name);
+    if (found == rules.end())
+        return {};
+    const auto &stock = found->second;
+    if (stock.expression != rule->filter_text || !sameColor(stock.background, rule->bg_color)
+        || !sameColor(stock.foreground, rule->fg_color))
+        return {};
+    return ThemeManager::instance()->color(stock.accent);
 }

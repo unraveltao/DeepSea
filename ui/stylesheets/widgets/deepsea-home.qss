@@ -1,0 +1,8 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+#welcomeHeader {
+    background-color: wstheme(PaletteWindow);
+    border-bottom: 1px solid wstheme(PaletteMidlight);
+    min-height: 56px;
+}
+#headerTitle { color: wstheme(PaletteWindowText); font-size: 17px; font-weight: 600; }
+#headerVersion { color: wstheme(PaletteMid); }

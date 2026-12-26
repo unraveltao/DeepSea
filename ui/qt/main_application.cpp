@@ -425,10 +425,15 @@ MainApplication::MainApplication(int &argc,  char **argv) :
     // main()/stratoshark_main() prior to constructing this application
     // object, so we can read any configured themes as well.
     // Theme selection is persisted in recent_common (recent.gui_theme_name),
-    // not in the preferences file — so it survives profile switches and
-    // stays global to the install.  Empty / missing value, or the legacy
-    // "default" sentinel, get resolved by ThemeManager itself to the
-    // current flavor's preferred default (wireshark / stratoshark).
+    // not in the preferences file. Only a first launch into an empty config
+    // directory opts in. Existing profiles and legacy theme names are retained.
+    if (application_flavor_is_wireshark() && !recent.gui_theme_name) {
+        const auto prefix = application_configuration_environment_prefix();
+        const QString recentPath = gchar_free_to_qstring(get_persconffile_path("recent_common", false, prefix));
+        const QString prefsPath = gchar_free_to_qstring(get_persconffile_path("preferences", false, prefix));
+        if (!QFileInfo::exists(recentPath) && !QFileInfo::exists(prefsPath))
+            ThemeManager::setSelectedThemeName(QStringLiteral("deepsea"));
+    }
     ThemeManager::init(ThemeManager::resolveThemeName(
             QString::fromUtf8(recent.gui_theme_name)));
 

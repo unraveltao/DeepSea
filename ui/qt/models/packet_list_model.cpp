@@ -24,7 +24,7 @@
 #include <ui/qt/utils/color_utils.h>
 #include <ui/qt/utils/coloring_rule_utils.h>
 #include <ui/qt/utils/qt_ui_utils.h>
-#include <ui/qt/utils/theme_manager.h>
+#include <ui/qt/utils/deepsea_theme.h>
 #include <ui/qt/main_status_bar.h>
 #include <ui/qt/widgets/wireless_timeline.h>
 
@@ -537,6 +537,20 @@ QVariant PacketListModel::data(const QModelIndex &d_index, int role) const
     if (!fdata)
         return QVariant();
 
+    if (deepsea_theme_ && protocol_badges_available_ && !recent.gui_deepsea_classic_colors
+        && recent.packet_list_colorize && prefs.gui_packet_list_multi_color_mode == PACKET_LIST_MULTI_COLOR_MODE_OFF
+        && (role == Qt::BackgroundRole || role == Qt::ForegroundRole || role == PROTOCOL_ACCENT)) {
+        const QColor accent = ColoringRuleUtils::compactAccent(record);
+        if (accent.isValid()) {
+            if (role == PROTOCOL_ACCENT)
+                return accent;
+            if (role == Qt::ForegroundRole && get_column_format(column) == COL_INFO
+                && accent == ThemeManager::instance()->color(ThemeManager::AccentError))
+                return accent;
+            return QVariant();
+        }
+    }
+
     switch (role) {
     case Qt::TextAlignmentRole:
         switch(recent_get_column_xalign(column)) {
@@ -703,6 +717,7 @@ void PacketListModel::refreshThemeColors()
     marked_fg_  = tm->color(ThemeManager::PacketsMarkedText);
     ignored_bg_ = tm->color(ThemeManager::PacketsIgnored);
     ignored_fg_ = tm->color(ThemeManager::PacketsIgnoredText);
+    deepsea_theme_ = deepSeaThemeActive();
 }
 
 void PacketListModel::onThemeChanged()

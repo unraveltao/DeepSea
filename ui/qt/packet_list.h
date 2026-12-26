@@ -878,6 +878,7 @@ private:
     /** @brief Delegate responsible for drawing multi-color packet lines. */
     MultiColorPacketDelegate multi_color_delegate_;
     TagColumnDelegate tag_column_delegate_;
+    QAbstractItemDelegate *protocol_badge_delegate_ = nullptr;
 
     /** @brief Action to show or hide the column separator. */
     QAction *show_hide_separator_;

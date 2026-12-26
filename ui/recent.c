@@ -93,6 +93,8 @@
 #define RECENT_KEY_SIDEBAR_LEARN_VISIBLE        "gui.welcome_page.sidebar.learn_visible"
 #define RECENT_KEY_SIDEBAR_TIPS_VISIBLE         "gui.welcome_page.sidebar.tips_visible"
 #define RECENT_KEY_THEME_NAME                   "gui.theme_name"
+#define RECENT_KEY_DEEPSEA_SIDEBAR_HIDDEN       "gui.deepsea.sidebar_hidden"
+#define RECENT_KEY_DEEPSEA_CLASSIC_COLORS       "gui.deepsea.classic_colors"
 #define RECENT_KEY_THEME_DESIGNER_PREVIEW       "gui.theme_designer_preview"
 #define RECENT_KEY_COLOR_SCHEME                 "gui.color_scheme"
 #define RECENT_KEY_CONTRAST                     "gui.contrast"
@@ -1039,6 +1041,11 @@ write_recent(void)
             recent.gui_theme_name ? recent.gui_theme_name
                                   : application_flavor_name_lower());
 
+    if (recent.gui_deepsea_sidebar_hidden)
+        write_recent_boolean(rf, "Hide the DeepSea sidebar", RECENT_KEY_DEEPSEA_SIDEBAR_HIDDEN, true);
+    if (recent.gui_deepsea_classic_colors)
+        write_recent_boolean(rf, "Keep classic packet colors in DeepSea", RECENT_KEY_DEEPSEA_CLASSIC_COLORS, true);
+
     if (recent.gui_theme_designer_preview && *recent.gui_theme_designer_preview) {
         fprintf(rf, "\n# Theme Designer preview tab shown last.\n");
         fprintf(rf, RECENT_KEY_THEME_DESIGNER_PREVIEW ": %s\n",
@@ -1451,6 +1458,10 @@ read_set_recent_common_pair_static(char *key, const char *value,
         if (num < 1)
             num = 8; // Default value
         recent.gui_welcome_page_sidebar_tips_interval = (unsigned)num;
+    } else if (strcmp(key, RECENT_KEY_DEEPSEA_SIDEBAR_HIDDEN) == 0) {
+        parse_recent_boolean(value, &recent.gui_deepsea_sidebar_hidden);
+    } else if (strcmp(key, RECENT_KEY_DEEPSEA_CLASSIC_COLORS) == 0) {
+        parse_recent_boolean(value, &recent.gui_deepsea_classic_colors);
     } else if (strcmp(key, RECENT_KEY_THEME_NAME) == 0) {
         g_free(recent.gui_theme_name);
         recent.gui_theme_name = (value && *value) ? g_strdup(value) : NULL;
@@ -1774,6 +1785,8 @@ recent_read_static(char **rf_path_return, int *rf_errno_return)
     recent.gui_welcome_page_sidebar_tips_tips = true;
     recent.gui_welcome_page_sidebar_tips_auto_advance = true;
     recent.gui_welcome_page_sidebar_tips_interval = 8;
+    recent.gui_deepsea_sidebar_hidden = false;
+    recent.gui_deepsea_classic_colors = false;
     recent.gui_welcome_page_sidebar_tips_slides_test = false;
     recent.gui_welcome_page_shark_hidden = false;
 

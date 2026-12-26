@@ -1,0 +1,1196 @@
+﻿source,line,registration_or_action,source_excerpt,parity_status
+ui/cli/tap-camelsrt.c,221,register_tap_listener(,"error_string = register_tap_listener(""CAMEL"",",not_verified
+ui/cli/tap-camelsrt.c,254,register_stat_tap_ui(,"register_stat_tap_ui(&camelsrt_ui, NULL);",not_verified
+ui/cli/tap-credentials.c,111,register_tap_listener(,"error_string = register_tap_listener(""credentials"", c, NULL, TL_REQUIRES_NOTHING,",not_verified
+ui/cli/tap-credentials.c,138,register_stat_tap_ui(,"register_stat_tap_ui(&credentials_ui, NULL);",not_verified
+ui/cli/tap-diameter-avp.c,276,register_tap_listener(,"error_string = register_tap_listener(""diameter"", ds, filter->str, TL_REQUIRES_NOTHING, diameteravp_reset, diameteravp_packet, diameteravp_draw, diameteravp_finish);",not_verified
+ui/cli/tap-diameter-avp.c,303,register_stat_tap_ui(,"register_stat_tap_ui(&diameteravp_ui, NULL);",not_verified
+ui/cli/tap-dis.c,109,register_stat_tap_ui(,"register_stat_tap_ui(&disstreams_stat_ui, NULL);",not_verified
+ui/cli/tap-endpoints.c,139,register_tap_listener(,"error_string = register_tap_listener(proto_get_protocol_filter_name(get_conversation_proto_id(ct)), &iu->hash, filter, 0, NULL, get_endpoint_packet_func(ct), endpoints_draw, endpoints_finish);",not_verified
+ui/cli/tap-expert.c,260,register_tap_listener(,"error_string = register_tap_listener(""expert"", hs,",not_verified
+ui/cli/tap-expert.c,289,register_stat_tap_ui(,"register_stat_tap_ui(&expert_stat_ui, NULL);",not_verified
+ui/cli/tap-exportobject.c,202,register_tap_listener(,"error_msg = register_tap_listener(get_eo_tap_listener_name(eo), tap_data, NULL, TL_REQUIRES_NOTHING,",not_verified
+ui/cli/tap-flow.c,110,register_tap_listener(,"errp = register_tap_listener(sequence_analysis_get_tap_listener_name(analysis), flow_info, filter, sequence_analysis_get_tap_flags(analysis),",not_verified
+ui/cli/tap-flow.c,143,register_stat_tap_ui(,"register_stat_tap_ui(&flow_ui, analysis);",not_verified
+ui/cli/tap-follow.c,647,register_tap_listener(,"errp = register_tap_listener(get_follow_tap_string(follower), follow_info, follow_info->filter_out_filter, 0,",not_verified
+ui/cli/tap-follow.c,674,register_stat_tap_ui(,"register_stat_tap_ui(&follow_ui, follower);",not_verified
+ui/cli/tap-gsm_astat.c,257,register_tap_listener(,"register_tap_listener(""gsm_a"", stat_p, NULL, TL_REQUIRES_NOTHING,",not_verified
+ui/cli/tap-gsm_astat.c,288,register_stat_tap_ui(,"register_stat_tap_ui(&gsm_a_stat_ui, NULL);",not_verified
+ui/cli/tap-hosts.c,119,register_tap_listener(,"error_string = register_tap_listener(""frame"", NULL, NULL, TL_REQUIRES_PROTO_TREE,",not_verified
+ui/cli/tap-hosts.c,144,register_stat_tap_ui(,"register_stat_tap_ui(&hosts_ui, NULL);",not_verified
+ui/cli/tap-httpstat.c,246,register_tap_listener(,error_string = register_tap_listener(,not_verified
+ui/cli/tap-httpstat.c,281,register_stat_tap_ui(,"register_stat_tap_ui(&httpstat_ui, NULL);",not_verified
+ui/cli/tap-icmpstat.c,315,register_tap_listener(,"error_string = register_tap_listener(""icmp"", icmpstat, icmpstat->filter,",not_verified
+ui/cli/tap-icmpstat.c,343,register_stat_tap_ui(,"register_stat_tap_ui(&icmpstat_ui, NULL);",not_verified
+ui/cli/tap-icmpv6stat.c,316,register_tap_listener(,"error_string = register_tap_listener(""icmpv6"", icmpv6stat, icmpv6stat->filter,",not_verified
+ui/cli/tap-icmpv6stat.c,343,register_stat_tap_ui(,"register_stat_tap_ui(&icmpv6stat_ui, NULL);",not_verified
+ui/cli/tap-imsi.c,194,register_tap_listener(,"error_string = register_tap_listener(""imsi"", tapdata, NULL, TL_REQUIRES_NOTHING,",not_verified
+ui/cli/tap-imsi.c,219,register_stat_tap_ui(,"register_stat_tap_ui(&imsi_ui, NULL);",not_verified
+ui/cli/tap-iostat.c,1552,register_tap_listener(,"error_string = register_tap_listener(""frame"", &io->items[i], flt, TL_REQUIRES_PROTO_TREE,",not_verified
+ui/cli/tap-iostat.c,1774,register_stat_tap_ui(,"register_stat_tap_ui(&iostat_ui, NULL);",not_verified
+ui/cli/tap-iousers.c,269,register_tap_listener(,"error_string = register_tap_listener(proto_get_protocol_filter_name(get_conversation_proto_id(ct)), &iu->hash, filter, 0, NULL, get_conversation_packet_func(ct), iousers_draw, iousers_finish);",not_verified
+ui/cli/tap-macltestat.c,527,register_tap_listener(,"error_string = register_tap_listener(""mac-3gpp"", hs,",not_verified
+ui/cli/tap-macltestat.c,555,register_stat_tap_ui(,"register_stat_tap_ui(&mac_lte_stat_ui, NULL);",not_verified
+ui/cli/tap-oran.c,480,register_tap_listener(,"error_string = register_tap_listener(""oran-fh-cus"", hs,",not_verified
+ui/cli/tap-oran.c,508,register_stat_tap_ui(,"register_stat_tap_ui(&oran_stat_ui, NULL);",not_verified
+ui/cli/tap-protocolinfo.c,113,register_tap_listener(,"error_string = register_tap_listener(""frame"", rs, rs_filter, TL_REQUIRES_PROTO_TREE, NULL, protocolinfo_packet, NULL, protocolinfo_finish);",not_verified
+ui/cli/tap-protocolinfo.c,125,register_tap_listener(,"/* register_tap_listener() copies the filter string, we need to free our version */",not_verified
+ui/cli/tap-protocolinfo.c,143,register_stat_tap_ui(,"register_stat_tap_ui(&protocolinfo_ui, NULL);",not_verified
+ui/cli/tap-protohierstat.c,234,register_tap_listener(,"error_string = register_tap_listener(""frame"", rs, filter, TL_REQUIRES_PROTO_TREE|TL_REQUIRES_PROTOCOLS, NULL, protohierstat_packet, protohierstat_draw, (tap_finish_cb)free_phs);",not_verified
+ui/cli/tap-protohierstat.c,260,register_stat_tap_ui(,"register_stat_tap_ui(&protohierstat_ui, NULL);",not_verified
+ui/cli/tap-rlcltestat.c,404,register_tap_listener(,"error_string = register_tap_listener(""rlc-3gpp"", hs,",not_verified
+ui/cli/tap-rlcltestat.c,433,register_stat_tap_ui(,"register_stat_tap_ui(&rlc_lte_stat_ui, NULL);",not_verified
+ui/cli/tap-rpcprogs.c,230,register_tap_listener(,"error_string = register_tap_listener(""rpc"", tapdata, NULL, TL_REQUIRES_NOTHING,",not_verified
+ui/cli/tap-rpcprogs.c,254,register_stat_tap_ui(,"register_stat_tap_ui(&rpcprogs_ui, NULL);",not_verified
+ui/cli/tap-rtd.c,105,register_tap_listener(,"error_string = register_tap_listener(get_rtd_tap_listener_name(rtd), &ui->rtd, filter, 0, NULL, get_rtd_packet_func(rtd), rtd_draw, NULL);",not_verified
+ui/cli/tap-rtd.c,149,register_stat_tap_ui(,"register_stat_tap_ui(&ui_info, rtd);",not_verified
+ui/cli/tap-rtp.c,127,register_stat_tap_ui(,"register_stat_tap_ui(&rtpstreams_stat_ui, NULL);",not_verified
+ui/cli/tap-rtspstat.c,250,register_tap_listener(,error_string = register_tap_listener(,not_verified
+ui/cli/tap-rtspstat.c,285,register_stat_tap_ui(,"register_stat_tap_ui(&rtspstat_ui, NULL);",not_verified
+ui/cli/tap-sctpchunkstat.c,218,register_tap_listener(,"error_string = register_tap_listener(""sctp"", hs, hs->filter, TL_REQUIRES_NOTHING, sctpstat_reset, sctpstat_packet, sctpstat_draw, sctpstat_finish);",not_verified
+ui/cli/tap-sctpchunkstat.c,245,register_stat_tap_ui(,"register_stat_tap_ui(&sctpstat_ui, NULL);",not_verified
+ui/cli/tap-simple_stattable.c,112,register_tap_listener(,"error_string = register_tap_listener(stat_tap->tap_name, &ui->stats,",not_verified
+ui/cli/tap-simple_stattable.c,156,register_stat_tap_ui(,"register_stat_tap_ui(&ui_info, stat_tap);",not_verified
+ui/cli/tap-sipstat.c,330,register_tap_listener(,error_string = register_tap_listener(,not_verified
+ui/cli/tap-sipstat.c,367,register_stat_tap_ui(,"register_stat_tap_ui(&sipstat_ui, NULL);",not_verified
+ui/cli/tap-smbsids.c,67,register_tap_listener(,"error_string = register_tap_listener(""smb"", NULL, NULL, 0, NULL, smbsids_packet, smbsids_draw, NULL);",not_verified
+ui/cli/tap-smbsids.c,91,register_stat_tap_ui(,"register_stat_tap_ui(&smbsids_ui, NULL);",not_verified
+ui/cli/tap-srt.c,125,register_tap_listener(,"error_string = register_tap_listener(get_srt_tap_listener_name(srt), &ui->data, filter, 0, NULL, get_srt_packet_func(srt), srt_draw, NULL);",not_verified
+ui/cli/tap-srt.c,182,register_stat_tap_ui(,"register_stat_tap_ui(&ui_info, srt);",not_verified
+ui/cli/tap-stats_tree.c,95,register_tap_listener(,"error_string = register_tap_listener(st->cfg->tapname,",not_verified
+ui/cli/tap-stats_tree.c,130,register_stat_tap_ui(,"register_stat_tap_ui(&ui_info, NULL);",not_verified
+ui/cli/tap-sv.c,51,register_tap_listener(,error_string = register_tap_listener(,not_verified
+ui/cli/tap-sv.c,82,register_stat_tap_ui(,"register_stat_tap_ui(&svstat_ui, NULL);",not_verified
+ui/cli/tap-wspstat.c,247,register_tap_listener(,error_string = register_tap_listener(,not_verified
+ui/cli/tap-wspstat.c,279,register_stat_tap_ui(,"register_stat_tap_ui(&wspstat_ui, NULL);",not_verified
+ui/mcast_stream.c,305,register_tap_listener(,"error_string = register_tap_listener(""udp"", tapinfo,",not_verified
+ui/qt/about_dialog.cpp,527,addAction(,QAction * showInFolderAction = menu->addAction(show_in_str);,not_verified
+ui/qt/about_dialog.cpp,532,addAction(,"QAction * copyColumnAction = menu->addAction(tr(""Copy""));",not_verified
+ui/qt/about_dialog.cpp,537,addAction(,"QAction * copyRowAction = menu->addAction(tr(""Copy Row(s)"", """", static_cast<int>(selectedRows.count())));",not_verified
+ui/qt/bluetooth_device_dialog.cpp,89,register_tap_listener(,"error_string = register_tap_listener(""bluetooth.device"", data, NULL,",not_verified
+ui/qt/bluetooth_hci_summary_dialog.cpp,73,register_tap_listener(,"error_string = register_tap_listener(""bluetooth.hci_summary"", data, NULL,",not_verified
+ui/qt/bluetooth_hci_summary_dialog.cpp,919,register_tap_listener(,"error_string = register_tap_listener(""bluetooth.hci_summary"", &tapinfo_,",not_verified
+ui/qt/column_preferences_frame.cpp,125,addAction(,"QAction * action = contextMenu->addAction(tr(""Reset all changes""));",not_verified
+ui/qt/distribution_dialog.cpp,88,addAction(,view->addAction(ui->actionCopy);,not_verified
+ui/qt/distribution_dialog.cpp,89,addAction(,addAction(ui->actionSaveAs);,not_verified
+ui/qt/distribution_dialog.cpp,405,addAction(,menu->addAction(ui->actionCopy);,not_verified
+ui/qt/distribution_dialog.cpp,408,addAction(,menu->addAction(copy_filter);,not_verified
+ui/qt/distribution_dialog.cpp,409,addAction(,menu->addAction(ui->actionSaveAs);,not_verified
+ui/qt/distribution_dialog.cpp,411,addAction(,menu->addAction(ui->actionShowInIOGraph);,not_verified
+ui/qt/distribution_dialog.cpp,605,register_stat_tap_ui(,"register_stat_tap_ui(&distribution_statistics_ui, NULL);",not_verified
+ui/qt/endpoint_dialog.cpp,92,addAction(,"action = map_menu_->addAction(tr(""Open in browser""));",not_verified
+ui/qt/endpoint_dialog.cpp,94,addAction(,"action = map_menu_->addAction(tr(""Save As…""));",not_verified
+ui/qt/expert_info_dialog.cpp,73,addMenu(,submenu = ctx_menu_.addMenu(FilterAction::actionName(cur_action));,not_verified
+ui/qt/expert_info_dialog.cpp,76,addAction(,submenu->addAction(fa);,not_verified
+ui/qt/expert_info_dialog.cpp,81,addMenu(,submenu = ctx_menu_.addMenu(FilterAction::actionName(cur_action));,not_verified
+ui/qt/expert_info_dialog.cpp,84,addAction(,submenu->addAction(fa);,not_verified
+ui/qt/expert_info_dialog.cpp,97,addAction(,ctx_menu_.addAction(fa);,not_verified
+ui/qt/expert_info_dialog.cpp,102,new QAction(,"QAction *collapse = new QAction(tr(""Collapse All""), this);",not_verified
+ui/qt/expert_info_dialog.cpp,103,addAction(,ctx_menu_.addAction(collapse);,not_verified
+ui/qt/expert_info_dialog.cpp,106,new QAction(,"QAction *expand = new QAction(tr(""Expand All""), this);",not_verified
+ui/qt/expert_info_dialog.cpp,107,addAction(,ctx_menu_.addAction(expand);,not_verified
+ui/qt/expert_info_dialog.cpp,349,register_stat_tap_ui(,"register_stat_tap_ui(&expert_info_stat_ui, NULL);",not_verified
+ui/qt/export_object_dialog.cpp,73,new QAction(,"sact = new QAction(tr(""Save All""), this);",not_verified
+ui/qt/export_object_dialog.cpp,79,addAction(,"sact = save_all_menu->addAction(tr(""Save Displayed""));",not_verified
+ui/qt/extcap_argument_multiselect.cpp,309,addAction(,"QAction* addAction = toolbar->addAction(""Add"");",not_verified
+ui/qt/extcap_argument_multiselect.cpp,310,addAction(,"QAction* addActionCustom = toolbar->addAction(""Add custom"");",not_verified
+ui/qt/extcap_argument_multiselect.cpp,311,addAction(,"QAction* removeAction = toolbar->addAction(""Remove"");",not_verified
+ui/qt/filter_action.cpp,190,addAction(,"QAction * action = group->addAction(tr(""Selected""));",not_verified
+ui/qt/filter_action.cpp,192,addAction(,"action = group->addAction(tr(""Not Selected""));",not_verified
+ui/qt/filter_action.cpp,194,addAction(,"action = group->addAction(tr(""…and Selected""));",not_verified
+ui/qt/filter_action.cpp,197,addAction(,"action = group->addAction(tr(""…or Selected""));",not_verified
+ui/qt/filter_action.cpp,200,addAction(,"action = group->addAction(tr(""…and not Selected""));",not_verified
+ui/qt/filter_action.cpp,203,addAction(,"action = group->addAction(tr(""…or not Selected""));",not_verified
+ui/qt/filter_action.cpp,224,addAction(,QAction * comment = submenu->addAction(prep_text);,not_verified
+ui/qt/filter_action.cpp,244,addAction(,submenu->addAction(fa);,not_verified
+ui/qt/filter_action.cpp,275,new QAction(,"QAction * action = new QAction(QObject::tr(""Copy""), par);",not_verified
+ui/qt/funnel_statistics.cpp,168,addAction(,ctx_menu->addAction(this);,not_verified
+ui/qt/funnel_statistics.cpp,180,addMenu(,QMenu *submenu = previousSubmenu->addMenu(menuComponents.at(menuIndex));,not_verified
+ui/qt/funnel_statistics.cpp,187,addAction(,parentMenu->addAction(this);,not_verified
+ui/qt/gsm_map_summary_dialog.cpp,368,register_tap_listener(,"register_tap_listener(""gsm_map"", &gsm_map_stat, NULL, 0,",not_verified
+ui/qt/iax2_analysis_dialog.cpp,199,addAction(,stream_ctx_menu_.addAction(ui->actionGoToPacket);,not_verified
+ui/qt/iax2_analysis_dialog.cpp,200,addAction(,stream_ctx_menu_.addAction(ui->actionNextProblem);,not_verified
+ui/qt/iax2_analysis_dialog.cpp,202,addAction(,stream_ctx_menu_.addAction(ui->actionSaveAudio);,not_verified
+ui/qt/iax2_analysis_dialog.cpp,203,addAction(,stream_ctx_menu_.addAction(ui->actionSaveForwardAudio);,not_verified
+ui/qt/iax2_analysis_dialog.cpp,204,addAction(,stream_ctx_menu_.addAction(ui->actionSaveReverseAudio);,not_verified
+ui/qt/iax2_analysis_dialog.cpp,206,addAction(,stream_ctx_menu_.addAction(ui->actionSaveCsv);,not_verified
+ui/qt/iax2_analysis_dialog.cpp,207,addAction(,stream_ctx_menu_.addAction(ui->actionSaveForwardCsv);,not_verified
+ui/qt/iax2_analysis_dialog.cpp,208,addAction(,stream_ctx_menu_.addAction(ui->actionSaveReverseCsv);,not_verified
+ui/qt/iax2_analysis_dialog.cpp,210,addAction(,stream_ctx_menu_.addAction(ui->actionSaveGraph);,not_verified
+ui/qt/iax2_analysis_dialog.cpp,223,addAction(,graph_ctx_menu_.addAction(ui->actionSaveGraph);,not_verified
+ui/qt/iax2_analysis_dialog.cpp,277,addAction(,save_menu->addAction(ui->actionSaveAudio);,not_verified
+ui/qt/iax2_analysis_dialog.cpp,278,addAction(,save_menu->addAction(ui->actionSaveForwardAudio);,not_verified
+ui/qt/iax2_analysis_dialog.cpp,279,addAction(,save_menu->addAction(ui->actionSaveReverseAudio);,not_verified
+ui/qt/iax2_analysis_dialog.cpp,281,addAction(,save_menu->addAction(ui->actionSaveCsv);,not_verified
+ui/qt/iax2_analysis_dialog.cpp,282,addAction(,save_menu->addAction(ui->actionSaveForwardCsv);,not_verified
+ui/qt/iax2_analysis_dialog.cpp,283,addAction(,save_menu->addAction(ui->actionSaveReverseCsv);,not_verified
+ui/qt/iax2_analysis_dialog.cpp,285,addAction(,save_menu->addAction(ui->actionSaveGraph);,not_verified
+ui/qt/interface_frame.cpp,229,new QAction(,"QAction *endp_action = new QAction(it.value(), this);",not_verified
+ui/qt/interface_frame.cpp,234,addAction(,contextMenu->addAction(endp_action);,not_verified
+ui/qt/interface_frame.cpp,242,new QAction(,"QAction * toggleRemoteAction = new QAction(tr(""Remote interfaces""), this);",not_verified
+ui/qt/interface_frame.cpp,246,addAction(,contextMenu->addAction(toggleRemoteAction);,not_verified
+ui/qt/interface_frame.cpp,251,new QAction(,"QAction * toggleHideAction = new QAction(tr(""Show hidden interfaces""), this);",not_verified
+ui/qt/interface_frame.cpp,255,addAction(,contextMenu->addAction(toggleHideAction);,not_verified
+ui/qt/interface_frame.cpp,628,addAction(,"ctx_menu->addAction(tr(""Start capture""), this, [=] () {",not_verified
+ui/qt/interface_frame.cpp,649,addAction(,"QAction * hideAction = ctx_menu->addAction(tr(""Hide Interface""), this, [=] () {",not_verified
+ui/qt/interface_frame.cpp,665,addAction(,"QAction * hideAllInterfacesForTypeAction = ctx_menu->addAction(tr(""Hide all '%1' interfaces"").arg(ifTypeStr));",not_verified
+ui/qt/io_console_dialog.cpp,53,setShortcut(,"eval_button->setShortcut(QKeySequence(""Ctrl+Return""));",not_verified
+ui/qt/io_graph.cpp,48,register_tap_listener(,"error_string = register_tap_listener(""frame"",",not_verified
+ui/qt/io_graph_action.cpp,117,addAction(,QAction * comment = submenu->addAction(prep_text);,not_verified
+ui/qt/io_graph_action.cpp,127,addAction(,submenu->addAction(graphAction);,not_verified
+ui/qt/io_graph_dialog.cpp,344,addAction(,ctx_menu_.addAction(ui->actionZoomIn);,not_verified
+ui/qt/io_graph_dialog.cpp,345,addAction(,ctx_menu_.addAction(ui->actionZoomInX);,not_verified
+ui/qt/io_graph_dialog.cpp,346,addAction(,ctx_menu_.addAction(ui->actionZoomInY);,not_verified
+ui/qt/io_graph_dialog.cpp,347,addAction(,ctx_menu_.addAction(ui->actionZoomOut);,not_verified
+ui/qt/io_graph_dialog.cpp,348,addAction(,ctx_menu_.addAction(ui->actionZoomOutX);,not_verified
+ui/qt/io_graph_dialog.cpp,349,addAction(,ctx_menu_.addAction(ui->actionZoomOutY);,not_verified
+ui/qt/io_graph_dialog.cpp,350,addAction(,ctx_menu_.addAction(ui->actionReset);,not_verified
+ui/qt/io_graph_dialog.cpp,352,addAction(,ctx_menu_.addAction(ui->actionMoveRight10);,not_verified
+ui/qt/io_graph_dialog.cpp,353,addAction(,ctx_menu_.addAction(ui->actionMoveLeft10);,not_verified
+ui/qt/io_graph_dialog.cpp,354,addAction(,ctx_menu_.addAction(ui->actionMoveUp10);,not_verified
+ui/qt/io_graph_dialog.cpp,355,addAction(,ctx_menu_.addAction(ui->actionMoveDown10);,not_verified
+ui/qt/io_graph_dialog.cpp,356,addAction(,ctx_menu_.addAction(ui->actionMoveRight1);,not_verified
+ui/qt/io_graph_dialog.cpp,357,addAction(,ctx_menu_.addAction(ui->actionMoveLeft1);,not_verified
+ui/qt/io_graph_dialog.cpp,358,addAction(,ctx_menu_.addAction(ui->actionMoveUp1);,not_verified
+ui/qt/io_graph_dialog.cpp,359,addAction(,ctx_menu_.addAction(ui->actionMoveDown1);,not_verified
+ui/qt/io_graph_dialog.cpp,360,addAction(,ctx_menu_.addAction(ui->actionMoveRight100);,not_verified
+ui/qt/io_graph_dialog.cpp,361,addAction(,ctx_menu_.addAction(ui->actionMoveLeft100);,not_verified
+ui/qt/io_graph_dialog.cpp,362,addAction(,ctx_menu_.addAction(ui->actionMoveUp100);,not_verified
+ui/qt/io_graph_dialog.cpp,363,addAction(,ctx_menu_.addAction(ui->actionMoveDown100);,not_verified
+ui/qt/io_graph_dialog.cpp,365,addAction(,ctx_menu_.addAction(ui->actionGoToPacket);,not_verified
+ui/qt/io_graph_dialog.cpp,367,addAction(,ctx_menu_.addAction(ui->actionDragZoom);,not_verified
+ui/qt/io_graph_dialog.cpp,368,addAction(,ctx_menu_.addAction(ui->actionToggleTimeOrigin);,not_verified
+ui/qt/io_graph_dialog.cpp,369,addAction(,ctx_menu_.addAction(ui->actionTimeOfDay);,not_verified
+ui/qt/io_graph_dialog.cpp,370,addAction(,ctx_menu_.addAction(ui->actionLogScale);,not_verified
+ui/qt/io_graph_dialog.cpp,371,addAction(,ctx_menu_.addAction(ui->actionMA);,not_verified
+ui/qt/io_graph_dialog.cpp,372,addAction(,ctx_menu_.addAction(ui->actionCrosshairs);,not_verified
+ui/qt/io_graph_dialog.cpp,373,addAction(,ctx_menu_.addAction(ui->actionLegend);,not_verified
+ui/qt/io_graph_dialog.cpp,1272,addAction(,menu->addAction(ui->actionLegend);,not_verified
+ui/qt/io_graph_dialog.cpp,1274,addAction(,"menu->addAction(tr(""Move to top left""), this, &IOGraphDialog::moveLegend)->setData((Qt::AlignTop|Qt::AlignLeft).toInt());",not_verified
+ui/qt/io_graph_dialog.cpp,1275,addAction(,"menu->addAction(tr(""Move to top center""), this, &IOGraphDialog::moveLegend)->setData((Qt::AlignTop|Qt::AlignHCenter).toInt());",not_verified
+ui/qt/io_graph_dialog.cpp,1276,addAction(,"menu->addAction(tr(""Move to top right""), this, &IOGraphDialog::moveLegend)->setData((Qt::AlignTop|Qt::AlignRight).toInt());",not_verified
+ui/qt/io_graph_dialog.cpp,1277,addAction(,"menu->addAction(tr(""Move to bottom left""), this, &IOGraphDialog::moveLegend)->setData((Qt::AlignBottom|Qt::AlignLeft).toInt());",not_verified
+ui/qt/io_graph_dialog.cpp,1278,addAction(,"menu->addAction(tr(""Move to bottom center""), this, &IOGraphDialog::moveLegend)->setData((Qt::AlignBottom|Qt::AlignHCenter).toInt());",not_verified
+ui/qt/io_graph_dialog.cpp,1279,addAction(,"menu->addAction(tr(""Move to bottom right""), this, &IOGraphDialog::moveLegend)->setData((Qt::AlignBottom|Qt::AlignRight).toInt());",not_verified
+ui/qt/io_graph_dialog.cpp,1285,addAction(,menu->addAction(ui->actionTimeOfDay);,not_verified
+ui/qt/io_graph_dialog.cpp,1290,addAction(,menu->addAction(ui->actionLogScale);,not_verified
+ui/qt/io_graph_dialog.cpp,2153,register_stat_tap_ui(,"register_stat_tap_ui(&io_stat_ui, NULL);",not_verified
+ui/qt/keyboard_shortcuts_dialog.cpp,150,addAction(,"QAction *copyColumnAction = menu->addAction(tr(""Copy""));",not_verified
+ui/qt/keyboard_shortcuts_dialog.cpp,154,addAction(,"QAction *copyRowAction = menu->addAction(tr(""Copy Row(s)"", """", static_cast<int>(selectedRows.count())));",not_verified
+ui/qt/lbm_lbtrm_transport_dialog.cpp,1138,addAction(,m_source_context_menu->addAction(m_ui->action_SourceAutoResizeColumns);,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.cpp,1143,addAction(,m_source_context_menu->addAction(m_ui->action_SourceDataFrames);,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.cpp,1146,addAction(,m_source_context_menu->addAction(m_ui->action_SourceDataBytes);,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.cpp,1149,addAction(,m_source_context_menu->addAction(m_ui->action_SourceDataFramesBytes);,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.cpp,1152,addAction(,m_source_context_menu->addAction(m_ui->action_SourceDataRate);,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.cpp,1156,addAction(,m_source_context_menu->addAction(m_ui->action_SourceRXDataFrames);,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.cpp,1159,addAction(,m_source_context_menu->addAction(m_ui->action_SourceRXDataBytes);,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.cpp,1162,addAction(,m_source_context_menu->addAction(m_ui->action_SourceRXDataFramesBytes);,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.cpp,1165,addAction(,m_source_context_menu->addAction(m_ui->action_SourceRXDataRate);,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.cpp,1169,addAction(,m_source_context_menu->addAction(m_ui->action_SourceNCFFrames);,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.cpp,1172,addAction(,m_source_context_menu->addAction(m_ui->action_SourceNCFCount);,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.cpp,1175,addAction(,m_source_context_menu->addAction(m_ui->action_SourceNCFBytes);,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.cpp,1178,addAction(,m_source_context_menu->addAction(m_ui->action_SourceNCFFramesBytes);,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.cpp,1181,addAction(,m_source_context_menu->addAction(m_ui->action_SourceNCFCountBytes);,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.cpp,1184,addAction(,m_source_context_menu->addAction(m_ui->action_SourceNCFFramesCount);,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.cpp,1187,addAction(,m_source_context_menu->addAction(m_ui->action_SourceNCFFramesCountBytes);,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.cpp,1190,addAction(,m_source_context_menu->addAction(m_ui->action_SourceNCFRate);,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.cpp,1194,addAction(,m_source_context_menu->addAction(m_ui->action_SourceSMFrames);,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.cpp,1197,addAction(,m_source_context_menu->addAction(m_ui->action_SourceSMBytes);,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.cpp,1200,addAction(,m_source_context_menu->addAction(m_ui->action_SourceSMFramesBytes);,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.cpp,1203,addAction(,m_source_context_menu->addAction(m_ui->action_SourceSMRate);,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.cpp,1289,register_tap_listener(,"error_string = register_tap_listener(""lbm_lbtrm"",",not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1480,addAction(,m_source_context_menu->addAction(m_ui->action_SourceAutoResizeColumns);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1485,addAction(,m_source_context_menu->addAction(m_ui->action_SourceDataFrames);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1488,addAction(,m_source_context_menu->addAction(m_ui->action_SourceDataBytes);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1491,addAction(,m_source_context_menu->addAction(m_ui->action_SourceDataFramesBytes);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1494,addAction(,m_source_context_menu->addAction(m_ui->action_SourceDataRate);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1498,addAction(,m_source_context_menu->addAction(m_ui->action_SourceRXDataFrames);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1501,addAction(,m_source_context_menu->addAction(m_ui->action_SourceRXDataBytes);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1504,addAction(,m_source_context_menu->addAction(m_ui->action_SourceRXDataFramesBytes);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1507,addAction(,m_source_context_menu->addAction(m_ui->action_SourceRXDataRate);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1511,addAction(,m_source_context_menu->addAction(m_ui->action_SourceNCFFrames);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1514,addAction(,m_source_context_menu->addAction(m_ui->action_SourceNCFCount);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1517,addAction(,m_source_context_menu->addAction(m_ui->action_SourceNCFBytes);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1520,addAction(,m_source_context_menu->addAction(m_ui->action_SourceNCFFramesBytes);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1523,addAction(,m_source_context_menu->addAction(m_ui->action_SourceNCFCountBytes);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1526,addAction(,m_source_context_menu->addAction(m_ui->action_SourceNCFFramesCount);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1529,addAction(,m_source_context_menu->addAction(m_ui->action_SourceNCFFramesCountBytes);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1532,addAction(,m_source_context_menu->addAction(m_ui->action_SourceNCFRate);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1536,addAction(,m_source_context_menu->addAction(m_ui->action_SourceSMFrames);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1539,addAction(,m_source_context_menu->addAction(m_ui->action_SourceSMBytes);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1542,addAction(,m_source_context_menu->addAction(m_ui->action_SourceSMFramesBytes);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1545,addAction(,m_source_context_menu->addAction(m_ui->action_SourceSMRate);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1555,addAction(,m_receiver_context_menu->addAction(m_ui->action_ReceiverAutoResizeColumns);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1560,addAction(,m_receiver_context_menu->addAction(m_ui->action_ReceiverNAKFrames);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1563,addAction(,m_receiver_context_menu->addAction(m_ui->action_ReceiverNAKCount);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1566,addAction(,m_receiver_context_menu->addAction(m_ui->action_ReceiverNAKBytes);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1569,addAction(,m_receiver_context_menu->addAction(m_ui->action_ReceiverNAKFramesBytes);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1572,addAction(,m_receiver_context_menu->addAction(m_ui->action_ReceiverNAKCountBytes);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1575,addAction(,m_receiver_context_menu->addAction(m_ui->action_ReceiverNAKFramesCount);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1578,addAction(,m_receiver_context_menu->addAction(m_ui->action_ReceiverNAKFramesCountBytes);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1581,addAction(,m_receiver_context_menu->addAction(m_ui->action_ReceiverNAKRate);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1585,addAction(,m_receiver_context_menu->addAction(m_ui->action_ReceiverACKFrames);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1588,addAction(,m_receiver_context_menu->addAction(m_ui->action_ReceiverACKBytes);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1591,addAction(,m_receiver_context_menu->addAction(m_ui->action_ReceiverACKFramesBytes);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1594,addAction(,m_receiver_context_menu->addAction(m_ui->action_ReceiverACKRate);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1598,addAction(,m_receiver_context_menu->addAction(m_ui->action_ReceiverCREQFrames);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1601,addAction(,m_receiver_context_menu->addAction(m_ui->action_ReceiverCREQBytes);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1604,addAction(,m_receiver_context_menu->addAction(m_ui->action_ReceiverCREQFramesBytes);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1607,addAction(,m_receiver_context_menu->addAction(m_ui->action_ReceiverCREQRate);,not_verified
+ui/qt/lbm_lbtru_transport_dialog.cpp,1707,register_tap_listener(,"error_string = register_tap_listener(""lbm_lbtru"",",not_verified
+ui/qt/lbm_stream_dialog.cpp,368,register_tap_listener(,"error_string = register_tap_listener(""lbm_stream"",",not_verified
+ui/qt/lte_mac_statistics_dialog.cpp,973,register_stat_tap_ui(,"register_stat_tap_ui(&lte_mac_statistics_ui, NULL);",not_verified
+ui/qt/lte_rlc_graph_dialog.cpp,69,addAction(,ctx_menu_->addAction(ui->actionZoomIn);,not_verified
+ui/qt/lte_rlc_graph_dialog.cpp,70,addAction(,ctx_menu_->addAction(ui->actionZoomInX);,not_verified
+ui/qt/lte_rlc_graph_dialog.cpp,71,addAction(,ctx_menu_->addAction(ui->actionZoomInY);,not_verified
+ui/qt/lte_rlc_graph_dialog.cpp,72,addAction(,ctx_menu_->addAction(ui->actionZoomOut);,not_verified
+ui/qt/lte_rlc_graph_dialog.cpp,73,addAction(,ctx_menu_->addAction(ui->actionZoomOutX);,not_verified
+ui/qt/lte_rlc_graph_dialog.cpp,74,addAction(,ctx_menu_->addAction(ui->actionZoomOutY);,not_verified
+ui/qt/lte_rlc_graph_dialog.cpp,75,addAction(,ctx_menu_->addAction(ui->actionReset);,not_verified
+ui/qt/lte_rlc_graph_dialog.cpp,77,addAction(,ctx_menu_->addAction(ui->actionMoveRight10);,not_verified
+ui/qt/lte_rlc_graph_dialog.cpp,78,addAction(,ctx_menu_->addAction(ui->actionMoveLeft10);,not_verified
+ui/qt/lte_rlc_graph_dialog.cpp,79,addAction(,ctx_menu_->addAction(ui->actionMoveUp10);,not_verified
+ui/qt/lte_rlc_graph_dialog.cpp,80,addAction(,ctx_menu_->addAction(ui->actionMoveUp100);,not_verified
+ui/qt/lte_rlc_graph_dialog.cpp,81,addAction(,ctx_menu_->addAction(ui->actionMoveDown10);,not_verified
+ui/qt/lte_rlc_graph_dialog.cpp,82,addAction(,ctx_menu_->addAction(ui->actionMoveDown100);,not_verified
+ui/qt/lte_rlc_graph_dialog.cpp,83,addAction(,ctx_menu_->addAction(ui->actionMoveRight1);,not_verified
+ui/qt/lte_rlc_graph_dialog.cpp,84,addAction(,ctx_menu_->addAction(ui->actionMoveLeft1);,not_verified
+ui/qt/lte_rlc_graph_dialog.cpp,85,addAction(,ctx_menu_->addAction(ui->actionMoveUp1);,not_verified
+ui/qt/lte_rlc_graph_dialog.cpp,86,addAction(,ctx_menu_->addAction(ui->actionMoveDown1);,not_verified
+ui/qt/lte_rlc_graph_dialog.cpp,88,addAction(,ctx_menu_->addAction(ui->actionGoToPacket);,not_verified
+ui/qt/lte_rlc_graph_dialog.cpp,90,addAction(,ctx_menu_->addAction(ui->actionDragZoom);,not_verified
+ui/qt/lte_rlc_graph_dialog.cpp,91,addAction(,//    ctx_menu_->addAction(ui->actionToggleTimeOrigin);,not_verified
+ui/qt/lte_rlc_graph_dialog.cpp,92,addAction(,ctx_menu_->addAction(ui->actionCrosshairs);,not_verified
+ui/qt/lte_rlc_graph_dialog.cpp,94,addAction(,ctx_menu_->addAction(ui->actionSwitchDirection);,not_verified
+ui/qt/lte_rlc_statistics_dialog.cpp,1101,register_stat_tap_ui(,"register_stat_tap_ui(&lte_rlc_statistics_ui, NULL);",not_verified
+ui/qt/lua_debugger/lua_debugger_breakpoints.cpp,1415,addAction(,"editAct = menu.addAction(QObject::tr(""Edit...""));",not_verified
+ui/qt/lua_debugger/lua_debugger_breakpoints.cpp,1417,addAction(,"openAct = menu.addAction(QObject::tr(""Open Source""));",not_verified
+ui/qt/lua_debugger/lua_debugger_breakpoints.cpp,1419,addAction(,"resetHitsAct = menu.addAction(QObject::tr(""Reset Hit Count""));",not_verified
+ui/qt/lua_debugger/lua_debugger_breakpoints.cpp,1422,addAction(,"removeAct = menu.addAction(QObject::tr(""Remove""));",not_verified
+ui/qt/lua_debugger/lua_debugger_breakpoints.cpp,1423,setShortcut(,removeAct->setShortcut(QKeySequence::Delete);,not_verified
+ui/qt/lua_debugger/lua_debugger_breakpoints.cpp,1429,addAction(,"resetAllHitsAct = menu.addAction(QObject::tr(""Reset All Hit Counts""));",not_verified
+ui/qt/lua_debugger/lua_debugger_breakpoints.cpp,1431,addAction(,"removeAllAct = menu.addAction(QObject::tr(""Remove All Breakpoints""));",not_verified
+ui/qt/lua_debugger/lua_debugger_breakpoints.cpp,1432,setShortcut(,removeAllAct->setShortcut(kLuaDbgCtxRemoveAllBreakpoints);,not_verified
+ui/qt/lua_debugger/lua_debugger_breakpoints.cpp,1937,addAction(,"QAction *editAct = menu.addAction(QObject::tr(""&Edit...""));",not_verified
+ui/qt/lua_debugger/lua_debugger_breakpoints.cpp,1938,addAction(,"QAction *toggleAct = menu.addAction(currentlyActive ? QObject::tr(""&Disable"") : QObject::tr(""&Enable""));",not_verified
+ui/qt/lua_debugger/lua_debugger_breakpoints.cpp,1940,addAction(,"QAction *removeAct = menu.addAction(QObject::tr(""&Remove""));",not_verified
+ui/qt/lua_debugger/lua_debugger_breakpoints.cpp,2778,new QAction(,"actionRemoveAllBreakpoints_ = new QAction(tr(""Remove All Breakpoints""), this);",not_verified
+ui/qt/lua_debugger/lua_debugger_breakpoints.cpp,2779,setShortcut(,actionRemoveAllBreakpoints_->setShortcut(kLuaDbgCtxRemoveAllBreakpoints);,not_verified
+ui/qt/lua_debugger/lua_debugger_breakpoints.cpp,2782,addAction(,addAction(actionRemoveAllBreakpoints_);,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,523,setShortcut(,ui->actionSaveFile->setShortcut(QKeySequence::Save);,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,528,setShortcut(,ui->actionReloadLuaPlugins->setShortcut(kLuaDbgCtxReloadLuaPlugins);,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,532,setShortcut(,ui->actionAddWatch->setShortcut(kLuaDbgCtxAddWatch);,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,536,setShortcut(,ui->actionFind->setShortcut(QKeySequence::Find);,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,540,setShortcut(,ui->actionGoToLine->setShortcut(kLuaDbgCtxGoToLine);,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,558,addAction(,addAction(ui->actionContinue);,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,559,addAction(,addAction(ui->actionStepOver);,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,560,addAction(,addAction(ui->actionStepIn);,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,561,addAction(,addAction(ui->actionStepOut);,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,562,addAction(,addAction(ui->actionReloadLuaPlugins);,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,563,addAction(,addAction(ui->actionAddWatch);,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,564,addAction(,addAction(ui->actionSaveFile);,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,565,addAction(,addAction(ui->actionFind);,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,566,addAction(,addAction(ui->actionGoToLine);,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,1328,addAction(,"QAction *undoAct = menu.addAction(tr(""Undo""));",not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,1329,setShortcut(,undoAct->setShortcut(QKeySequence::Undo);,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,1333,addAction(,"QAction *redoAct = menu.addAction(tr(""Redo""));",not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,1334,setShortcut(,redoAct->setShortcut(QKeySequence::Redo);,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,1340,addAction(,"QAction *cutAct = menu.addAction(tr(""Cut""));",not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,1341,setShortcut(,cutAct->setShortcut(QKeySequence::Cut);,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,1345,addAction(,"QAction *copyAct = menu.addAction(tr(""Copy""));",not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,1346,setShortcut(,copyAct->setShortcut(QKeySequence::Copy);,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,1350,addAction(,"QAction *pasteAct = menu.addAction(tr(""Paste""));",not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,1351,setShortcut(,pasteAct->setShortcut(QKeySequence::Paste);,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,1355,addAction(,"QAction *selAllAct = menu.addAction(tr(""Select All""));",not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,1356,setShortcut(,selAllAct->setShortcut(QKeySequence::SelectAll);,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,1360,addAction(,menu.addAction(ui->actionFind);,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,1361,addAction(,menu.addAction(ui->actionGoToLine);,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,1373,addAction(,"QAction *addBp = menu.addAction(tr(""Add Breakpoint""));",not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,1374,setShortcut(,addBp->setShortcut(kLuaDbgCtxToggleBreakpoint);,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,1380,addAction(,"QAction *removeBp = menu.addAction(tr(""Remove Breakpoint""));",not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,1381,setShortcut(,removeBp->setShortcut(kLuaDbgCtxToggleBreakpoint);,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,1388,addAction(,"QAction *runToLine = menu.addAction(tr(""Run to this line""));",not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,1389,setShortcut(,runToLine->setShortcut(kLuaDbgCtxRunToLine);,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,1407,addAction(,"QAction *addWatch = menu.addAction(tr(""Add Watch: \""%1\"""").arg(shortLabel));",not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.cpp,1408,setShortcut(,addWatch->setShortcut(ui->actionAddWatch->shortcut());,not_verified
+ui/qt/lua_debugger/lua_debugger_evaluate.cpp,194,setShortcut(,evalButton->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_Return));,not_verified
+ui/qt/lua_debugger/lua_debugger_files.cpp,342,addAction(,"QAction *openAct = menu.addAction(QObject::tr(""Open Source""));",not_verified
+ui/qt/lua_debugger/lua_debugger_files.cpp,344,addAction(,"QAction *revealAct = menu.addAction(QObject::tr(""Show in Finder""));",not_verified
+ui/qt/lua_debugger/lua_debugger_files.cpp,346,addAction(,"QAction *revealAct = menu.addAction(QObject::tr(""Show in Folder""));",not_verified
+ui/qt/lua_debugger/lua_debugger_files.cpp,349,addAction(,"QAction *copyPathAct = menu.addAction(QObject::tr(""Copy Path""));",not_verified
+ui/qt/lua_debugger/lua_debugger_stack.cpp,228,addAction(,"QAction *openAct = menu.addAction(QObject::tr(""Open Source""));",not_verified
+ui/qt/lua_debugger/lua_debugger_stack.cpp,230,addAction(,"QAction *copyLocAct = menu.addAction(QObject::tr(""Copy Location""));",not_verified
+ui/qt/lua_debugger/lua_debugger_variables.cpp,267,addAction(,"QAction *copyName = menu.addAction(QObject::tr(""Copy Name""));",not_verified
+ui/qt/lua_debugger/lua_debugger_variables.cpp,268,addAction(,"QAction *copyValue = menu.addAction(QObject::tr(""Copy Value""));",not_verified
+ui/qt/lua_debugger/lua_debugger_variables.cpp,272,addAction(,"copyPath = menu.addAction(QObject::tr(""Copy Path""));",not_verified
+ui/qt/lua_debugger/lua_debugger_variables.cpp,274,addAction(,"QAction *copyNameValue = menu.addAction(QObject::tr(""Copy Name && Value""));",not_verified
+ui/qt/lua_debugger/lua_debugger_variables.cpp,300,addAction(,"menu.addAction(QObject::tr(""Add Watch: \""%1\"""")",not_verified
+ui/qt/lua_debugger/lua_debugger_watch.cpp,628,addAction(,"acts->addWatch = menu.addAction(QObject::tr(""Add Watch""));",not_verified
+ui/qt/lua_debugger/lua_debugger_watch.cpp,631,setShortcut(,acts->addWatch->setShortcut(addWatchShortcut);,not_verified
+ui/qt/lua_debugger/lua_debugger_watch.cpp,638,addAction(,"acts->removeAllWatches = menu.addAction(QObject::tr(""Remove All Watches""));",not_verified
+ui/qt/lua_debugger/lua_debugger_watch.cpp,639,setShortcut(,acts->removeAllWatches->setShortcut(kLuaDbgCtxWatchRemoveAll);,not_verified
+ui/qt/lua_debugger/lua_debugger_watch.cpp,646,addAction(,"acts->duplicate = menu.addAction(QObject::tr(""Duplicate Watch""));",not_verified
+ui/qt/lua_debugger/lua_debugger_watch.cpp,647,setShortcut(,acts->duplicate->setShortcut(kLuaDbgCtxWatchDuplicate);,not_verified
+ui/qt/lua_debugger/lua_debugger_watch.cpp,648,addAction(,"acts->editWatch = menu.addAction(QObject::tr(""Edit Watch""));",not_verified
+ui/qt/lua_debugger/lua_debugger_watch.cpp,649,setShortcut(,acts->editWatch->setShortcut(kLuaDbgCtxWatchEdit);,not_verified
+ui/qt/lua_debugger/lua_debugger_watch.cpp,653,addAction(,"acts->copyValue = menu.addAction(QObject::tr(""Copy Value""));",not_verified
+ui/qt/lua_debugger/lua_debugger_watch.cpp,654,setShortcut(,acts->copyValue->setShortcut(kLuaDbgCtxWatchCopyValue);,not_verified
+ui/qt/lua_debugger/lua_debugger_watch.cpp,662,addAction(,"acts->remove = menu.addAction(QObject::tr(""Remove""));",not_verified
+ui/qt/lua_debugger/lua_debugger_watch.cpp,663,setShortcut(,acts->remove->setShortcut(QKeySequence::Delete);,not_verified
+ui/qt/lua_debugger/lua_debugger_watch.cpp,666,addAction(,"acts->removeAllWatches = menu.addAction(QObject::tr(""Remove All Watches""));",not_verified
+ui/qt/lua_debugger/lua_debugger_watch.cpp,667,setShortcut(,acts->removeAllWatches->setShortcut(kLuaDbgCtxWatchRemoveAll);,not_verified
+ui/qt/main_status_bar.cpp,730,addMenu(,QMenu * subMenu = hasChildren ? menu->addMenu(name) : menu;,not_verified
+ui/qt/main_status_bar.cpp,760,addAction(,QAction * pa = subMenu->addAction(name);,not_verified
+ui/qt/main_status_bar.cpp,815,addAction(,"QAction * action = ctx_menu_->addAction(tr(""Manage Profiles…""), this, SLOT(manageProfile()));",not_verified
+ui/qt/main_status_bar.cpp,819,addAction(,"action = ctx_menu_->addAction(tr(""New…""), this, SLOT(manageProfile()));",not_verified
+ui/qt/main_status_bar.cpp,821,addAction(,"action = ctx_menu_->addAction(tr(""Edit…""), this, SLOT(manageProfile()));",not_verified
+ui/qt/main_status_bar.cpp,824,addAction(,"action = ctx_menu_->addAction(tr(""Delete""), this, SLOT(manageProfile()));",not_verified
+ui/qt/main_status_bar.cpp,831,addAction(,"action = importMenu->addAction(tr(""From Zip File…""), this, SLOT(manageProfile()));",not_verified
+ui/qt/main_status_bar.cpp,833,addAction(,"action = importMenu->addAction(tr(""From Directory…""), this, SLOT(manageProfile()));",not_verified
+ui/qt/main_status_bar.cpp,835,addMenu(,ctx_menu_->addMenu(importMenu);,not_verified
+ui/qt/main_status_bar.cpp,842,addAction(,"action = exportMenu->addAction(tr(""Selected Personal Profile…""), this, SLOT(manageProfile()));",not_verified
+ui/qt/main_status_bar.cpp,849,addAction(,"action = exportMenu->addAction(tr(""%Ln Personal Profile(s) (including sub-profiles)…"", """", static_cast<int>(count)), this, SLOT(manageProfile()));",not_verified
+ui/qt/main_status_bar.cpp,853,addAction(,"action = exportMenu->addAction(tr(""All Personal Profiles…""), this, SLOT(manageProfile()));",not_verified
+ui/qt/main_status_bar.cpp,855,addMenu(,ctx_menu_->addMenu(exportMenu);,not_verified
+ui/qt/main_status_bar.cpp,859,addAction(,"action = ctx_menu_->addAction(tr(""Import""), this, SLOT(manageProfile()));",not_verified
+ui/qt/main_status_bar.cpp,864,addMenu(,ctx_menu_->addMenu(profile_menu);,not_verified
+ui/qt/main_window.cpp,413,addAction(,QAction *xlate_action = copy_menu->addAction(action_text);,not_verified
+ui/qt/main_window.cpp,611,new QAction(,QAction *ra = new QAction(recent_captures_menu_);,not_verified
+ui/qt/main_window.cpp,618,setShortcut(,ra->setShortcut(Qt::META | (Qt::Key)shortcut);,not_verified
+ui/qt/main_window.cpp,631,new QAction(,QAction *rda = new QAction(dock_menu_);,not_verified
+ui/qt/main_window.cpp,650,new QAction(,QAction *ra = new QAction(recent_captures_menu_);,not_verified
+ui/qt/main_window.cpp,659,addAction(,recent_captures_menu_->addAction(no_recent_files_action_);,not_verified
+ui/qt/manuf_dialog.cpp,50,new QAction(,"QAction *select_action = new QAction(tr(""Select all""), ui->manufTableView);",not_verified
+ui/qt/manuf_dialog.cpp,51,addAction(,ui->manufTableView->addAction(select_action);,not_verified
+ui/qt/manuf_dialog.cpp,54,new QAction(,"QAction *copy_action = new QAction(tr(""Copy""), ui->manufTableView);",not_verified
+ui/qt/manuf_dialog.cpp,55,addAction(,ui->manufTableView->addAction(copy_action);,not_verified
+ui/qt/models/atap_data_model.cpp,119,register_tap_listener(,"GString * errorString = register_tap_listener(tap().toUtf8().constData(), hash(), _filter.toUtf8().constData(),",not_verified
+ui/qt/mtp3_summary_dialog.cpp,370,register_tap_listener(,"register_tap_listener(""mtp3"", &mtp3_stat, NULL, 0,",not_verified
+ui/qt/multicast_statistics_dialog.cpp,515,register_stat_tap_ui(,"register_stat_tap_ui(&multicast_statistics_ui, NULL);",not_verified
+ui/qt/packet_diagram.cpp,477,addAction(,"action = ctx_menu->addAction(tr(""Show Field Values""));",not_verified
+ui/qt/packet_diagram.cpp,482,addAction(,"action = ctx_menu->addAction(tr(""Refresh""));",not_verified
+ui/qt/packet_diagram.cpp,487,addAction(,"action = ctx_menu->addAction(tr(""Save Diagram As…""));",not_verified
+ui/qt/packet_diagram.cpp,490,addAction(,"action = ctx_menu->addAction(tr(""Copy as Raster Image""));",not_verified
+ui/qt/packet_diagram.cpp,494,addAction(,"action = ctx_menu->addAction(tr(""…as SVG""));",not_verified
+ui/qt/packet_dialog.cpp,57,addAction(,addAction(ui->actionFindInPacket);,not_verified
+ui/qt/packet_list.cpp,1096,addAction(,"ctx_menu->addAction(window()->findChild<QAction *>(""actionEditMarkSelected""));",not_verified
+ui/qt/packet_list.cpp,1097,addAction(,"ctx_menu->addAction(window()->findChild<QAction *>(""actionEditIgnoreSelected""));",not_verified
+ui/qt/packet_list.cpp,1098,addAction(,"ctx_menu->addAction(window()->findChild<QAction *>(""actionEditSetTimeReference""));",not_verified
+ui/qt/packet_list.cpp,1099,addAction(,"ctx_menu->addAction(window()->findChild<QAction *>(""actionEditTimeShift""));",not_verified
+ui/qt/packet_list.cpp,1102,addAction(,"ctx_menu->addAction(window()->findChild<QAction *>(""actionViewPinSelectedRows""));",not_verified
+ui/qt/packet_list.cpp,1113,addAction(,"QAction *goto_action = ctx_menu->addAction(tr(""Go to Packet""));",not_verified
+ui/qt/packet_list.cpp,1119,addAction(,"ctx_menu->addAction(window()->findChild<QAction *>(""actionViewUnpinAllRows""));",not_verified
+ui/qt/packet_list.cpp,1121,addMenu(,"ctx_menu->addMenu(window()->findChild<QMenu *>(""menuPacketComment""));",not_verified
+ui/qt/packet_list.cpp,1138,addAction(,"ctx_menu->addAction(window()->findChild<QAction *>(""actionViewEditResolvedName""));",not_verified
+ui/qt/packet_list.cpp,1154,addMenu(,"ctx_menu->addMenu(FilterAction::createFilterMenu(FilterAction::ActionApply, selectedfilter, have_filter_expr, ctx_menu));",not_verified
+ui/qt/packet_list.cpp,1155,addMenu(,"ctx_menu->addMenu(FilterAction::createFilterMenu(FilterAction::ActionPrepare, selectedfilter, have_filter_expr, ctx_menu));",not_verified
+ui/qt/packet_list.cpp,1161,addMenu(,ctx_menu->addMenu(&conv_menu_);,not_verified
+ui/qt/packet_list.cpp,1167,addMenu(,ctx_menu->addMenu(&colorize_menu_);,not_verified
+ui/qt/packet_list.cpp,1173,addMenu(,ctx_menu->addMenu(submenu);,not_verified
+ui/qt/packet_list.cpp,1174,addAction(,"submenu->addAction(window()->findChild<QAction *>(""actionSCTPAnalyseThisAssociation""));",not_verified
+ui/qt/packet_list.cpp,1175,addAction(,"submenu->addAction(window()->findChild<QAction *>(""actionSCTPShowAllAssociations""));",not_verified
+ui/qt/packet_list.cpp,1176,addAction(,"submenu->addAction(window()->findChild<QAction *>(""actionSCTPFilterThisAssociation""));",not_verified
+ui/qt/packet_list.cpp,1182,addMenu(,ctx_menu->addMenu(submenu);,not_verified
+ui/qt/packet_list.cpp,1188,addAction(,submenu->addAction(follow_action);,not_verified
+ui/qt/packet_list.cpp,1204,addAction(,QAction *linkAction = linkSubmenu->addAction(label);,not_verified
+ui/qt/packet_list.cpp,1210,addMenu(,ctx_menu->addMenu(linkSubmenu);,not_verified
+ui/qt/packet_list.cpp,1220,addMenu(,ctx_menu->addMenu(submenu);,not_verified
+ui/qt/packet_list.cpp,1222,addAction(,"QAction * action = submenu->addAction(tr(""Summary as Text""));",not_verified
+ui/qt/packet_list.cpp,1225,addAction(,"action = submenu->addAction(tr(""…as CSV""));",not_verified
+ui/qt/packet_list.cpp,1228,addAction(,"action = submenu->addAction(tr(""…as YAML""));",not_verified
+ui/qt/packet_list.cpp,1231,addAction(,"action = submenu->addAction(tr(""…as HTML""));",not_verified
+ui/qt/packet_list.cpp,1236,addAction(,"submenu->addAction(window()->findChild<QAction *>(""actionEditCopyAsFilter""));",not_verified
+ui/qt/packet_list.cpp,1275,addMenu(,proto_prefs_menus->addMenu(proto_prefs_menu);,not_verified
+ui/qt/packet_list.cpp,1281,addMenu(,ctx_menu->addMenu(proto_prefs_menus);,not_verified
+ui/qt/packet_list.cpp,1282,addAction(,"action = ctx_menu->addAction(tr(""Decode As…""));",not_verified
+ui/qt/packet_list.cpp,1288,addAction(,ctx_menu->addAction(action);,not_verified
+ui/qt/plot.cpp,27,register_tap_listener(,"GString* error_string = register_tap_listener(""frame"",",not_verified
+ui/qt/plot_action.cpp,45,addAction(,QAction* comment = submenu->addAction(prep_text);,not_verified
+ui/qt/plot_action.cpp,52,addAction(,submenu->addAction(noFilterAction);,not_verified
+ui/qt/plot_action.cpp,60,addAction(,submenu->addAction(filterAction);,not_verified
+ui/qt/plot_dialog.cpp,177,addAction(,ctx_menu_.addAction(ui->actionZoomIn);,not_verified
+ui/qt/plot_dialog.cpp,178,addAction(,ctx_menu_.addAction(ui->actionZoomInX);,not_verified
+ui/qt/plot_dialog.cpp,179,addAction(,ctx_menu_.addAction(ui->actionZoomInY);,not_verified
+ui/qt/plot_dialog.cpp,180,addAction(,ctx_menu_.addAction(ui->actionZoomOut);,not_verified
+ui/qt/plot_dialog.cpp,181,addAction(,ctx_menu_.addAction(ui->actionZoomOutX);,not_verified
+ui/qt/plot_dialog.cpp,182,addAction(,ctx_menu_.addAction(ui->actionZoomOutY);,not_verified
+ui/qt/plot_dialog.cpp,183,addAction(,ctx_menu_.addAction(ui->actionReset);,not_verified
+ui/qt/plot_dialog.cpp,185,addAction(,ctx_menu_.addAction(ui->actionMoveRight10);,not_verified
+ui/qt/plot_dialog.cpp,186,addAction(,ctx_menu_.addAction(ui->actionMoveLeft10);,not_verified
+ui/qt/plot_dialog.cpp,187,addAction(,ctx_menu_.addAction(ui->actionMoveUp10);,not_verified
+ui/qt/plot_dialog.cpp,188,addAction(,ctx_menu_.addAction(ui->actionMoveDown10);,not_verified
+ui/qt/plot_dialog.cpp,189,addAction(,ctx_menu_.addAction(ui->actionMoveRight1);,not_verified
+ui/qt/plot_dialog.cpp,190,addAction(,ctx_menu_.addAction(ui->actionMoveLeft1);,not_verified
+ui/qt/plot_dialog.cpp,191,addAction(,ctx_menu_.addAction(ui->actionMoveUp1);,not_verified
+ui/qt/plot_dialog.cpp,192,addAction(,ctx_menu_.addAction(ui->actionMoveDown1);,not_verified
+ui/qt/plot_dialog.cpp,193,addAction(,ctx_menu_.addAction(ui->actionMoveRight100);,not_verified
+ui/qt/plot_dialog.cpp,194,addAction(,ctx_menu_.addAction(ui->actionMoveLeft100);,not_verified
+ui/qt/plot_dialog.cpp,195,addAction(,ctx_menu_.addAction(ui->actionMoveUp100);,not_verified
+ui/qt/plot_dialog.cpp,196,addAction(,ctx_menu_.addAction(ui->actionMoveDown100);,not_verified
+ui/qt/plot_dialog.cpp,198,addAction(,ctx_menu_.addAction(ui->actionGoToPacket);,not_verified
+ui/qt/plot_dialog.cpp,200,addAction(,ctx_menu_.addAction(ui->actionToggleTimeOrigin);,not_verified
+ui/qt/plot_dialog.cpp,201,addAction(,ctx_menu_.addAction(ui->actionLogScale);,not_verified
+ui/qt/plot_dialog.cpp,202,addAction(,ctx_menu_.addAction(ui->actionCrosshairs);,not_verified
+ui/qt/plot_dialog.cpp,203,addAction(,ctx_menu_.addAction(ui->actionTopAxis);,not_verified
+ui/qt/plot_dialog.cpp,204,addAction(,ctx_menu_.addAction(ui->actionEnableMultiYAxes);,not_verified
+ui/qt/plot_dialog.cpp,205,addAction(,ctx_menu_.addAction(ui->actionAutoScroll);,not_verified
+ui/qt/plot_dialog.cpp,206,addAction(,ctx_menu_.addAction(ui->actionLegend);,not_verified
+ui/qt/plot_dialog.cpp,208,addAction(,markerMenu->addAction(ui->actionAddMarker);,not_verified
+ui/qt/plot_dialog.cpp,209,addAction(,markerMenu->addAction(ui->actionMoveMarker);,not_verified
+ui/qt/plot_dialog.cpp,210,addAction(,markerMenu->addAction(ui->actionShowPosMarker);,not_verified
+ui/qt/plot_dialog.cpp,211,addAction(,markerMenu->addAction(ui->actionShowMarkersDifference);,not_verified
+ui/qt/plot_dialog.cpp,212,addAction(,markerMenu->addAction(ui->actionShowDataPointMarker);,not_verified
+ui/qt/plot_dialog.cpp,213,addAction(,markerMenu->addAction(ui->actionDeleteMarker);,not_verified
+ui/qt/plot_dialog.cpp,214,addAction(,markerMenu->addAction(ui->actionDeleteAllMarkers);,not_verified
+ui/qt/plot_dialog.cpp,215,addMenu(,ctx_menu_.addMenu(markerMenu);,not_verified
+ui/qt/plot_dialog.cpp,1044,addAction(,menu->addAction(ui->actionLegend);,not_verified
+ui/qt/plot_dialog.cpp,1046,addAction(,"menu->addAction(tr(""Move to top left""), this, &PlotDialog::moveLegend)->setData((Qt::AlignTop | Qt::AlignLeft).toInt());",not_verified
+ui/qt/plot_dialog.cpp,1047,addAction(,"menu->addAction(tr(""Move to top center""), this, &PlotDialog::moveLegend)->setData((Qt::AlignTop | Qt::AlignHCenter).toInt());",not_verified
+ui/qt/plot_dialog.cpp,1048,addAction(,"menu->addAction(tr(""Move to top right""), this, &PlotDialog::moveLegend)->setData((Qt::AlignTop | Qt::AlignRight).toInt());",not_verified
+ui/qt/plot_dialog.cpp,1049,addAction(,"menu->addAction(tr(""Move to bottom left""), this, &PlotDialog::moveLegend)->setData((Qt::AlignBottom | Qt::AlignLeft).toInt());",not_verified
+ui/qt/plot_dialog.cpp,1050,addAction(,"menu->addAction(tr(""Move to bottom center""), this, &PlotDialog::moveLegend)->setData((Qt::AlignBottom | Qt::AlignHCenter).toInt());",not_verified
+ui/qt/plot_dialog.cpp,1051,addAction(,"menu->addAction(tr(""Move to bottom right""), this, &PlotDialog::moveLegend)->setData((Qt::AlignBottom | Qt::AlignRight).toInt());",not_verified
+ui/qt/plot_dialog.cpp,1057,addAction(,menu->addAction(ui->actionTopAxis);,not_verified
+ui/qt/plot_dialog.cpp,1066,addAction(,menu->addAction(ui->actionToggleTimeOrigin);,not_verified
+ui/qt/plot_dialog.cpp,1077,addAction(,menu->addAction(ui->actionLogScale);,not_verified
+ui/qt/preferences_dialog.cpp,667,addAction(,"QAction * copyColumnAction = menu->addAction(tr(""Copy""));",not_verified
+ui/qt/preferences_dialog.cpp,672,addAction(,"QAction * copyRowAction = menu->addAction(tr(""Copy Row(s)"", """", static_cast<int>(selectedRows.count())));",not_verified
+ui/qt/profile_dialog.cpp,83,addAction(,"QAction * entry = importMenu->addAction(tr(""From Zip File…""));",not_verified
+ui/qt/profile_dialog.cpp,85,addAction(,"entry = importMenu->addAction(tr(""From Directory…""));",not_verified
+ui/qt/profile_dialog.cpp,90,addAction(,"export_selected_entry_ = exportMenu->addAction(tr(""%Ln Personal Profile(s)…"", """", 0));",not_verified
+ui/qt/profile_dialog.cpp,92,addAction(,"export_children_entry_ = exportMenu->addAction(tr(""%Ln Personal Profile(s) (including sub-profiles)…"", """", 0));",not_verified
+ui/qt/profile_dialog.cpp,94,addAction(,"entry = exportMenu->addAction(tr(""All Personal Profiles…""));",not_verified
+ui/qt/profile_dialog.cpp,406,addAction(,"QAction * action = menu->addAction(tr(""New sub-profile""), this, [this, profile]() {",not_verified
+ui/qt/profile_dialog.cpp,411,addAction(,"action = menu->addAction(tr(""Duplicate""), this, &ProfileDialog::copyToolButtonClicked);",not_verified
+ui/qt/profile_dialog.cpp,416,addAction(,"action = menu->addAction((profiles.count() == 1 && profile->isDefault()) ? tr(""Reset"") : tr(""Delete""), this, &ProfileDialog::deleteToolButtonClicked);",not_verified
+ui/qt/profile_dialog.cpp,424,addAction(,"menu->addAction(tr(""Restore""), this, &ProfileDialog::restoreSelected);",not_verified
+ui/qt/profile_dialog.cpp,431,addMenu(,"QMenu * importMenu = menu->addMenu(tr(""Import""));",not_verified
+ui/qt/profile_dialog.cpp,435,addAction(,"importMenu->addAction(tr(""From Zip File…""), this, [this, targetName]() { importFromZip(targetName); });",not_verified
+ui/qt/profile_dialog.cpp,437,addAction(,"importMenu->addAction(tr(""From Directory…""), this, [this, targetName]() { importFromDirectory(targetName); });",not_verified
+ui/qt/profile_dialog.cpp,440,addMenu(,"QMenu * exportMenu = menu->addMenu(tr(""Export""));",not_verified
+ui/qt/profile_dialog.cpp,444,addAction(,"exportMenu->addAction(tr(""%Ln Personal Profile(s)…"", """", static_cast<int>(exportCount)),",not_verified
+ui/qt/profile_dialog.cpp,446,addAction(,"action = exportMenu->addAction(tr(""%Ln Personal Profile(s) (including sub-profiles)…"", """", static_cast<int>(exportChildrenCount)),",not_verified
+ui/qt/profile_dialog.cpp,460,addAction(,"action = menu->addAction(show_in_str, this, [path]() { desktop_show_in_folder(path); });",not_verified
+ui/qt/proto_tree.cpp,301,addAction(,"action = ctx_menu->addAction(tr(""Expand Subtrees""), this, &ProtoTree::expandSubtrees);",not_verified
+ui/qt/proto_tree.cpp,303,addAction(,"action = ctx_menu->addAction(tr(""Collapse Subtrees""), this, &ProtoTree::collapseSubtrees);",not_verified
+ui/qt/proto_tree.cpp,305,addAction(,"ctx_menu->addAction(tr(""Expand All""), this, &ProtoTree::expandAll);",not_verified
+ui/qt/proto_tree.cpp,306,addAction(,"ctx_menu->addAction(tr(""Collapse All""), this, &ProtoTree::collapseAll);",not_verified
+ui/qt/proto_tree.cpp,313,addAction(,ctx_menu->addAction(action);,not_verified
+ui/qt/proto_tree.cpp,317,addAction(,ctx_menu->addAction(action);,not_verified
+ui/qt/proto_tree.cpp,323,addMenu(,"ctx_menu->addMenu(FilterAction::createFilterMenu(FilterAction::ActionApply, selectedfilter, can_match_selected, ctx_menu));",not_verified
+ui/qt/proto_tree.cpp,324,addMenu(,"ctx_menu->addMenu(FilterAction::createFilterMenu(FilterAction::ActionPrepare, selectedfilter, can_match_selected, ctx_menu));",not_verified
+ui/qt/proto_tree.cpp,334,addAction(,conv_menu_.addAction(action);,not_verified
+ui/qt/proto_tree.cpp,337,addMenu(,ctx_menu->addMenu(&conv_menu_);,not_verified
+ui/qt/proto_tree.cpp,340,addMenu(,ctx_menu->addMenu(&colorize_menu_);,not_verified
+ui/qt/proto_tree.cpp,348,addMenu(,ctx_menu->addMenu(submenu);,not_verified
+ui/qt/proto_tree.cpp,351,addAction(,submenu->addAction(follow_action);,not_verified
+ui/qt/proto_tree.cpp,359,addMenu(,"ctx_menu->addMenu(IOGraphAction::createMenu(finfo->headerInfo(), ctx_menu));",not_verified
+ui/qt/proto_tree.cpp,361,addMenu(,"ctx_menu->addMenu(PlotAction::createMenu(finfo->headerInfo(), ctx_menu));",not_verified
+ui/qt/proto_tree.cpp,373,addAction(,"action = ctx_menu->addAction(tr(""Distribution…""), [this, abbrev]() {",not_verified
+ui/qt/proto_tree.cpp,378,addMenu(,"submenu = ctx_menu->addMenu(tr(""Copy""));",not_verified
+ui/qt/proto_tree.cpp,380,addAction(,"submenu->addAction(tr(""All Visible Items""), this, &ProtoTree::ctxCopyVisibleItems);",not_verified
+ui/qt/proto_tree.cpp,381,addAction(,"action = submenu->addAction(tr(""All Visible Selected Tree Items""), this, &ProtoTree::ctxCopyVisibleItems);",not_verified
+ui/qt/proto_tree.cpp,383,addAction(,"action = submenu->addAction(tr(""Description""), this, &ProtoTree::ctxCopySelectedInfo);",not_verified
+ui/qt/proto_tree.cpp,385,addAction(,"action = submenu->addAction(tr(""Field Name""), this, &ProtoTree::ctxCopySelectedInfo);",not_verified
+ui/qt/proto_tree.cpp,387,addAction(,"action = submenu->addAction(tr(""Value""), this, &ProtoTree::ctxCopySelectedInfo);",not_verified
+ui/qt/proto_tree.cpp,390,addAction(,"submenu->addAction(tr(""As Filter""), this, &ProtoTree::ctxCopyAsFilter);",not_verified
+ui/qt/proto_tree.cpp,399,addAction(,ctx_menu->addAction(action);,not_verified
+ui/qt/proto_tree.cpp,402,addAction(,ctx_menu->addAction(action);,not_verified
+ui/qt/proto_tree.cpp,414,addAction(,"action = ctx_menu->addAction(tr(""Wiki Protocol Page""), this, &ProtoTree::ctxOpenUrlWiki);",not_verified
+ui/qt/proto_tree.cpp,417,addAction(,"action = ctx_menu->addAction(tr(""Filter Field Reference""), this, &ProtoTree::ctxOpenUrlWiki);",not_verified
+ui/qt/proto_tree.cpp,455,addMenu(,ctx_menu->addMenu(proto_prefs_menu);,not_verified
+ui/qt/proto_tree.cpp,467,addAction(,submenu->addAction(a);,not_verified
+ui/qt/proto_tree.cpp,468,addMenu(,ctx_menu->addMenu(submenu);,not_verified
+ui/qt/proto_tree.cpp,476,addAction(,"ctx_menu->addAction(tr(""Tagging Rules...""), [this]() {",not_verified
+ui/qt/proto_tree.cpp,498,addAction(,QAction *linkAction = linkSubmenu->addAction(label);,not_verified
+ui/qt/proto_tree.cpp,504,addMenu(,ctx_menu->addMenu(linkSubmenu);,not_verified
+ui/qt/proto_tree.cpp,515,addAction(,"ctx_menu->addAction(tr(""Coloring Rule Preferences...""), [this]() {",not_verified
+ui/qt/proto_tree.cpp,520,addAction(,"ctx_menu->addAction(tr(""Coloring Rules...""), [this]() {",not_verified
+ui/qt/proto_tree.cpp,530,addAction(,"QAction *rule_action = ctx_menu->addAction(action_text, [this, rule_entry, enable]() {",not_verified
+ui/qt/proto_tree.cpp,559,addAction(,ctx_menu->addAction(decode_as);,not_verified
+ui/qt/proto_tree.cpp,562,addAction(,"ctx_menu->addAction(window()->findChild<QAction *>(""actionGoGoToLinkedPacket""));",not_verified
+ui/qt/proto_tree.cpp,563,addAction(,"ctx_menu->addAction(window()->findChild<QAction *>(""actionContextShowLinkedPacketInNewWindow""));",not_verified
+ui/qt/protocol_hierarchy_dialog.cpp,212,addMenu(,submenu = ctx_menu_.addMenu(FilterAction::actionName(cur_action));,not_verified
+ui/qt/protocol_hierarchy_dialog.cpp,215,addAction(,submenu->addAction(fa);,not_verified
+ui/qt/protocol_hierarchy_dialog.cpp,220,addMenu(,submenu = ctx_menu_.addMenu(FilterAction::actionName(cur_action));,not_verified
+ui/qt/protocol_hierarchy_dialog.cpp,223,addAction(,submenu->addAction(fa);,not_verified
+ui/qt/protocol_hierarchy_dialog.cpp,228,addAction(,ctx_menu_.addAction(fa);,not_verified
+ui/qt/protocol_hierarchy_dialog.cpp,232,addAction(,ctx_menu_.addAction(fa);,not_verified
+ui/qt/protocol_hierarchy_dialog.cpp,236,addAction(,ctx_menu_.addAction(ui->actionCopyAsCsv);,not_verified
+ui/qt/protocol_hierarchy_dialog.cpp,237,addAction(,ctx_menu_.addAction(ui->actionCopyAsYaml);,not_verified
+ui/qt/protocol_hierarchy_dialog.cpp,243,addAction(,"ca = copy_menu->addAction(tr(""as CSV""));",not_verified
+ui/qt/protocol_hierarchy_dialog.cpp,246,addAction(,"ca = copy_menu->addAction(tr(""as YAML""));",not_verified
+ui/qt/protocol_hierarchy_dialog.cpp,251,addAction(,"ca = copy_menu->addAction(tr(""protocol short names""));",not_verified
+ui/qt/protocol_hierarchy_dialog.cpp,258,addAction(,"proto_disable_ = protos_menu->addAction(tr(""Disable unused""));",not_verified
+ui/qt/protocol_hierarchy_dialog.cpp,261,addAction(,"proto_revert_ = protos_menu->addAction(tr(""Revert changes""));",not_verified
+ui/qt/protocol_preferences_menu.cpp,198,addAction(,"action = addAction(tr(""No protocol preferences available""));",not_verified
+ui/qt/protocol_preferences_menu.cpp,203,new QAction(,"QAction *disable_action = new QAction(tr(""Disable %1"").arg(short_name), this);",not_verified
+ui/qt/protocol_preferences_menu.cpp,209,addAction(,"action = addAction(tr(""%1 has no preferences"").arg(long_name));",not_verified
+ui/qt/protocol_preferences_menu.cpp,212,addAction(,addAction(disable_action);,not_verified
+ui/qt/protocol_preferences_menu.cpp,218,addAction(,"action = addAction(tr(""Open %1 preferences…"").arg(long_name));",not_verified
+ui/qt/protocol_preferences_menu.cpp,232,addAction(,addAction(disable_action);,not_verified
+ui/qt/protocol_preferences_menu.cpp,244,addAction(,addAction(bpa);,not_verified
+ui/qt/protocol_preferences_menu.cpp,250,addMenu(,QMenu *enum_menu = addMenu(prefs_get_title(pref));,not_verified
+ui/qt/protocol_preferences_menu.cpp,259,addAction(,enum_menu->addAction(epa);,not_verified
+ui/qt/protocol_preferences_menu.cpp,279,addAction(,addAction(epa);,not_verified
+ui/qt/protocol_preferences_menu.cpp,286,addAction(,addAction(upa);,not_verified
+ui/qt/protocol_preferences_menu.cpp,310,addMenu(,QMenu *enum_menu = addMenu(prefs_get_title(pref));,not_verified
+ui/qt/protocol_preferences_menu.cpp,325,addAction(,enum_menu->addAction(epa);,not_verified
+ui/qt/protocol_preferences_menu.cpp,336,addAction(,QAction *mpa = addAction(title);,not_verified
+ui/qt/rtp_analysis_dialog.cpp,263,addAction(,stream_ctx_menu_.addAction(ui->actionGoToPacket);,not_verified
+ui/qt/rtp_analysis_dialog.cpp,264,addAction(,stream_ctx_menu_.addAction(ui->actionNextProblem);,not_verified
+ui/qt/rtp_analysis_dialog.cpp,268,addAction(,graph_ctx_menu_.addAction(ui->actionSaveGraph);,not_verified
+ui/qt/rtp_analysis_dialog.cpp,294,addAction(,save_menu->addAction(ui->actionSaveOneCsv);,not_verified
+ui/qt/rtp_analysis_dialog.cpp,295,addAction(,save_menu->addAction(ui->actionSaveAllCsv);,not_verified
+ui/qt/rtp_analysis_dialog.cpp,297,addAction(,save_menu->addAction(ui->actionSaveGraph);,not_verified
+ui/qt/rtp_analysis_dialog.cpp,1180,addAction(,"ca = button_menu->addAction(tr(""&Set List""));",not_verified
+ui/qt/rtp_analysis_dialog.cpp,1183,addAction(,"ca = button_menu->addAction(tr(""&Add to List""));",not_verified
+ui/qt/rtp_analysis_dialog.cpp,1186,addAction(,"ca = button_menu->addAction(tr(""&Remove from List""));",not_verified
+ui/qt/rtp_player_dialog.cpp,192,addAction(,graph_ctx_menu_->addAction(ui->actionZoomIn);,not_verified
+ui/qt/rtp_player_dialog.cpp,193,addAction(,graph_ctx_menu_->addAction(ui->actionZoomOut);,not_verified
+ui/qt/rtp_player_dialog.cpp,194,addAction(,graph_ctx_menu_->addAction(ui->actionReset);,not_verified
+ui/qt/rtp_player_dialog.cpp,196,addAction(,graph_ctx_menu_->addAction(ui->actionMoveRight10);,not_verified
+ui/qt/rtp_player_dialog.cpp,197,addAction(,graph_ctx_menu_->addAction(ui->actionMoveLeft10);,not_verified
+ui/qt/rtp_player_dialog.cpp,198,addAction(,graph_ctx_menu_->addAction(ui->actionMoveRight1);,not_verified
+ui/qt/rtp_player_dialog.cpp,199,addAction(,graph_ctx_menu_->addAction(ui->actionMoveLeft1);,not_verified
+ui/qt/rtp_player_dialog.cpp,201,addAction(,graph_ctx_menu_->addAction(ui->actionGoToPacket);,not_verified
+ui/qt/rtp_player_dialog.cpp,202,addAction(,graph_ctx_menu_->addAction(ui->actionGoToSetupPacketPlot);,not_verified
+ui/qt/rtp_player_dialog.cpp,315,addAction(,list_ctx_menu_->addAction(ui->actionPlay);,not_verified
+ui/qt/rtp_player_dialog.cpp,316,addAction(,graph_ctx_menu_->addAction(ui->actionPlay);,not_verified
+ui/qt/rtp_player_dialog.cpp,317,addAction(,list_ctx_menu_->addAction(ui->actionStop);,not_verified
+ui/qt/rtp_player_dialog.cpp,318,addAction(,graph_ctx_menu_->addAction(ui->actionStop);,not_verified
+ui/qt/rtp_player_dialog.cpp,319,addMenu(,list_ctx_menu_->addMenu(ui->menuSelect);,not_verified
+ui/qt/rtp_player_dialog.cpp,320,addMenu(,graph_ctx_menu_->addMenu(ui->menuSelect);,not_verified
+ui/qt/rtp_player_dialog.cpp,321,addMenu(,list_ctx_menu_->addMenu(ui->menuAudioRouting);,not_verified
+ui/qt/rtp_player_dialog.cpp,322,addMenu(,graph_ctx_menu_->addMenu(ui->menuAudioRouting);,not_verified
+ui/qt/rtp_player_dialog.cpp,323,addAction(,list_ctx_menu_->addAction(ui->actionRemoveStream);,not_verified
+ui/qt/rtp_player_dialog.cpp,324,addAction(,graph_ctx_menu_->addAction(ui->actionRemoveStream);,not_verified
+ui/qt/rtp_player_dialog.cpp,325,addAction(,list_ctx_menu_->addAction(ui->actionGoToSetupPacketTree);,not_verified
+ui/qt/rtp_player_dialog.cpp,352,addAction(,"ca = button_menu->addAction(tr(""&Set playlist""));",not_verified
+ui/qt/rtp_player_dialog.cpp,355,addAction(,"ca = button_menu->addAction(tr(""&Add to playlist""));",not_verified
+ui/qt/rtp_player_dialog.cpp,358,addAction(,"ca = button_menu->addAction(tr(""&Remove from playlist""));",not_verified
+ui/qt/rtp_player_dialog.cpp,434,register_tap_listener(,"error_string = register_tap_listener(""rtp"", this, NULL, 0, NULL, tapPacket, NULL, NULL);",not_verified
+ui/qt/rtp_stream_dialog.cpp,329,addMenu(,ctx_menu_.addMenu(ui->menuSelect);,not_verified
+ui/qt/rtp_stream_dialog.cpp,330,addMenu(,ctx_menu_.addMenu(ui->menuFindReverse);,not_verified
+ui/qt/rtp_stream_dialog.cpp,331,addAction(,ctx_menu_.addAction(ui->actionGoToSetup);,not_verified
+ui/qt/rtp_stream_dialog.cpp,332,addAction(,ctx_menu_.addAction(ui->actionMarkPackets);,not_verified
+ui/qt/rtp_stream_dialog.cpp,333,addAction(,ctx_menu_.addAction(ui->actionPrepareFilter);,not_verified
+ui/qt/rtp_stream_dialog.cpp,334,addAction(,ctx_menu_.addAction(ui->actionExportAsRtpDump);,not_verified
+ui/qt/rtp_stream_dialog.cpp,335,addAction(,ctx_menu_.addAction(ui->actionCopyAsCsv);,not_verified
+ui/qt/rtp_stream_dialog.cpp,336,addAction(,ctx_menu_.addAction(ui->actionCopyAsYaml);,not_verified
+ui/qt/rtp_stream_dialog.cpp,337,addAction(,ctx_menu_.addAction(ui->actionAnalyze);,not_verified
+ui/qt/rtp_stream_dialog.cpp,362,addAction(,"ca = copy_menu->addAction(tr(""as CSV""));",not_verified
+ui/qt/rtp_stream_dialog.cpp,365,addAction(,"ca = copy_menu->addAction(tr(""as YAML""));",not_verified
+ui/qt/sctp_chunk_statistics_dialog.cpp,54,addAction(,ctx_menu_.addAction(ui->actionHideChunkType);,not_verified
+ui/qt/sctp_chunk_statistics_dialog.cpp,55,addAction(,ctx_menu_.addAction(ui->actionChunkTypePreferences);,not_verified
+ui/qt/sctp_chunk_statistics_dialog.cpp,56,addAction(,ctx_menu_.addAction(ui->actionShowAllChunkTypes);,not_verified
+ui/qt/sequence_dialog.cpp,155,addAction(,ctx_menu_.addAction(ui->actionZoomIn);,not_verified
+ui/qt/sequence_dialog.cpp,156,addAction(,ctx_menu_.addAction(ui->actionZoomOut);,not_verified
+ui/qt/sequence_dialog.cpp,157,addAction(,"action = ctx_menu_.addAction(tr(""Reset Diagram""), this, SLOT(resetView()));",not_verified
+ui/qt/sequence_dialog.cpp,160,addAction(,ctx_menu_.addAction(ui->actionMoveRight10);,not_verified
+ui/qt/sequence_dialog.cpp,161,addAction(,ctx_menu_.addAction(ui->actionMoveLeft10);,not_verified
+ui/qt/sequence_dialog.cpp,162,addAction(,ctx_menu_.addAction(ui->actionMoveUp10);,not_verified
+ui/qt/sequence_dialog.cpp,163,addAction(,ctx_menu_.addAction(ui->actionMoveDown10);,not_verified
+ui/qt/sequence_dialog.cpp,164,addAction(,ctx_menu_.addAction(ui->actionMoveRight1);,not_verified
+ui/qt/sequence_dialog.cpp,165,addAction(,ctx_menu_.addAction(ui->actionMoveLeft1);,not_verified
+ui/qt/sequence_dialog.cpp,166,addAction(,ctx_menu_.addAction(ui->actionMoveUp1);,not_verified
+ui/qt/sequence_dialog.cpp,167,addAction(,ctx_menu_.addAction(ui->actionMoveDown1);,not_verified
+ui/qt/sequence_dialog.cpp,169,addAction(,ctx_menu_.addAction(ui->actionGoToPacket);,not_verified
+ui/qt/sequence_dialog.cpp,170,addAction(,ctx_menu_.addAction(ui->actionGoToNextPacket);,not_verified
+ui/qt/sequence_dialog.cpp,171,addAction(,ctx_menu_.addAction(ui->actionGoToPreviousPacket);,not_verified
+ui/qt/sequence_dialog.cpp,174,addAction(,ctx_menu_.addAction(action);,not_verified
+ui/qt/sequence_dialog.cpp,178,addAction(,ctx_menu_.addAction(action);,not_verified
+ui/qt/sequence_dialog.cpp,641,register_tap_listener(,"error_string = register_tap_listener(sequence_analysis_get_tap_listener_name(analysis), info_->sainfo(), filter, sequence_analysis_get_tap_flags(analysis),",not_verified
+ui/qt/show_packet_bytes_dialog.cpp,970,addAction(,"action = menu->addAction(tr(""Show Selected""));",not_verified
+ui/qt/show_packet_bytes_dialog.cpp,975,addAction(,"action = menu->addAction(tr(""Show All""));",not_verified
+ui/qt/tap_parameter_dialog.cpp,65,addAction(,ctx_menu_.addAction(ui->actionCopyToClipboard);,not_verified
+ui/qt/tap_parameter_dialog.cpp,66,addAction(,ctx_menu_.addAction(ui->actionSaveAs);,not_verified
+ui/qt/tap_parameter_dialog.cpp,110,register_stat_tap_ui(,"register_stat_tap_ui(&ui_info, NULL);",not_verified
+ui/qt/tap_parameter_dialog.cpp,115,new QAction(,"QAction *tpd_action = new QAction(title, mainApp);",not_verified
+ui/qt/tap_parameter_dialog.cpp,267,new QAction(,"QAction *collapse = new QAction(tr(""Collapse All""), this);",not_verified
+ui/qt/tap_parameter_dialog.cpp,268,addAction(,ctx_menu_.addAction(collapse);,not_verified
+ui/qt/tap_parameter_dialog.cpp,271,new QAction(,"QAction *expand = new QAction(tr(""Expand All""), this);",not_verified
+ui/qt/tap_parameter_dialog.cpp,272,addAction(,ctx_menu_.addAction(expand);,not_verified
+ui/qt/tcp_stream_dialog.cpp,213,addAction(,ctx_menu_.addAction(ui->actionZoomIn);,not_verified
+ui/qt/tcp_stream_dialog.cpp,214,addAction(,ctx_menu_.addAction(ui->actionZoomInX);,not_verified
+ui/qt/tcp_stream_dialog.cpp,215,addAction(,ctx_menu_.addAction(ui->actionZoomInY);,not_verified
+ui/qt/tcp_stream_dialog.cpp,216,addAction(,ctx_menu_.addAction(ui->actionZoomOut);,not_verified
+ui/qt/tcp_stream_dialog.cpp,217,addAction(,ctx_menu_.addAction(ui->actionZoomOutX);,not_verified
+ui/qt/tcp_stream_dialog.cpp,218,addAction(,ctx_menu_.addAction(ui->actionZoomOutY);,not_verified
+ui/qt/tcp_stream_dialog.cpp,219,addAction(,ctx_menu_.addAction(ui->actionReset);,not_verified
+ui/qt/tcp_stream_dialog.cpp,221,addAction(,ctx_menu_.addAction(ui->actionMoveRight10);,not_verified
+ui/qt/tcp_stream_dialog.cpp,222,addAction(,ctx_menu_.addAction(ui->actionMoveLeft10);,not_verified
+ui/qt/tcp_stream_dialog.cpp,223,addAction(,ctx_menu_.addAction(ui->actionMoveUp10);,not_verified
+ui/qt/tcp_stream_dialog.cpp,224,addAction(,ctx_menu_.addAction(ui->actionMoveDown10);,not_verified
+ui/qt/tcp_stream_dialog.cpp,225,addAction(,ctx_menu_.addAction(ui->actionMoveRight1);,not_verified
+ui/qt/tcp_stream_dialog.cpp,226,addAction(,ctx_menu_.addAction(ui->actionMoveLeft1);,not_verified
+ui/qt/tcp_stream_dialog.cpp,227,addAction(,ctx_menu_.addAction(ui->actionMoveUp1);,not_verified
+ui/qt/tcp_stream_dialog.cpp,228,addAction(,ctx_menu_.addAction(ui->actionMoveDown1);,not_verified
+ui/qt/tcp_stream_dialog.cpp,230,addAction(,ctx_menu_.addAction(ui->actionNextStream);,not_verified
+ui/qt/tcp_stream_dialog.cpp,231,addAction(,ctx_menu_.addAction(ui->actionPreviousStream);,not_verified
+ui/qt/tcp_stream_dialog.cpp,232,addAction(,ctx_menu_.addAction(ui->actionSwitchDirection);,not_verified
+ui/qt/tcp_stream_dialog.cpp,233,addAction(,ctx_menu_.addAction(ui->actionGoToPacket);,not_verified
+ui/qt/tcp_stream_dialog.cpp,235,addAction(,ctx_menu_.addAction(ui->actionDragZoom);,not_verified
+ui/qt/tcp_stream_dialog.cpp,236,addAction(,ctx_menu_.addAction(ui->actionLegend);,not_verified
+ui/qt/tcp_stream_dialog.cpp,239,addAction(,ctx_menu_.addAction(ui->actionToggleSequenceNumbers);,not_verified
+ui/qt/tcp_stream_dialog.cpp,240,addAction(,ctx_menu_.addAction(ui->actionToggleTimeOrigin);,not_verified
+ui/qt/tcp_stream_dialog.cpp,241,addAction(,ctx_menu_.addAction(ui->actionToggleUnits);,not_verified
+ui/qt/tcp_stream_dialog.cpp,243,addAction(,ctx_menu_.addAction(ui->actionCrosshairs);,not_verified
+ui/qt/tcp_stream_dialog.cpp,246,addAction(,ctx_menu_.addAction(ui->actionRoundTripTime);,not_verified
+ui/qt/tcp_stream_dialog.cpp,247,addAction(,ctx_menu_.addAction(ui->actionThroughput);,not_verified
+ui/qt/tcp_stream_dialog.cpp,248,addAction(,ctx_menu_.addAction(ui->actionStevens);,not_verified
+ui/qt/tcp_stream_dialog.cpp,249,addAction(,ctx_menu_.addAction(ui->actionTcptrace);,not_verified
+ui/qt/tcp_stream_dialog.cpp,250,addAction(,ctx_menu_.addAction(ui->actionWindowScaling);,not_verified
+ui/qt/tcp_stream_dialog.cpp,2054,addAction(,menu->addAction(ui->actionLegend);,not_verified
+ui/qt/tcp_stream_dialog.cpp,2056,addAction(,"menu->addAction(tr(""Move to top left""), this, &TCPStreamDialog::moveLegend)->setData((Qt::AlignTop|Qt::AlignLeft).toInt());",not_verified
+ui/qt/tcp_stream_dialog.cpp,2057,addAction(,"menu->addAction(tr(""Move to top center""), this, &TCPStreamDialog::moveLegend)->setData((Qt::AlignTop|Qt::AlignHCenter).toInt());",not_verified
+ui/qt/tcp_stream_dialog.cpp,2058,addAction(,"menu->addAction(tr(""Move to top right""), this, &TCPStreamDialog::moveLegend)->setData((Qt::AlignTop|Qt::AlignRight).toInt());",not_verified
+ui/qt/tcp_stream_dialog.cpp,2059,addAction(,"menu->addAction(tr(""Move to bottom left""), this, &TCPStreamDialog::moveLegend)->setData((Qt::AlignBottom|Qt::AlignLeft).toInt());",not_verified
+ui/qt/tcp_stream_dialog.cpp,2060,addAction(,"menu->addAction(tr(""Move to bottom center""), this, &TCPStreamDialog::moveLegend)->setData((Qt::AlignBottom|Qt::AlignHCenter).toInt());",not_verified
+ui/qt/tcp_stream_dialog.cpp,2061,addAction(,"menu->addAction(tr(""Move to bottom right""), this, &TCPStreamDialog::moveLegend)->setData((Qt::AlignBottom|Qt::AlignRight).toInt());",not_verified
+ui/qt/theme_designer_dialog.cpp,832,addAction(,"QAction *revert_action = menu.addAction(tr(""Revert Font""));",not_verified
+ui/qt/theme_designer_dialog.cpp,1122,new QAction(,"QAction *none = new QAction(tr(""Not a theme color""), menu);",not_verified
+ui/qt/theme_designer_dialog.cpp,1128,new QAction(,QAction *action = new QAction(,not_verified
+ui/qt/utils/data_printer.cpp,279,new QAction(,"QAction * action = new QAction(tr(""Copy Bytes as Hex + ASCII Dump""), actions);",not_verified
+ui/qt/utils/data_printer.cpp,284,new QAction(,"action = new QAction(tr(""…as Hex Dump""), actions);",not_verified
+ui/qt/utils/data_printer.cpp,289,new QAction(,"action = new QAction(tr(""…as UTF-8 Text""), actions);",not_verified
+ui/qt/utils/data_printer.cpp,294,new QAction(,"action = new QAction(tr(""…as ASCII Text""), actions);",not_verified
+ui/qt/utils/data_printer.cpp,299,new QAction(,"action = new QAction(tr(""…as a Hex Stream""), actions);",not_verified
+ui/qt/utils/data_printer.cpp,304,new QAction(,"action = new QAction(tr(""…as a Base64 String""), actions);",not_verified
+ui/qt/utils/data_printer.cpp,309,new QAction(,"action = new QAction(tr(""…as MIME Data""), actions);",not_verified
+ui/qt/utils/data_printer.cpp,314,new QAction(,"action = new QAction(tr(""…as C String""), actions);",not_verified
+ui/qt/utils/data_printer.cpp,319,new QAction(,"action = new QAction(tr(""…as Go literal""), actions);",not_verified
+ui/qt/utils/data_printer.cpp,324,new QAction(,"action = new QAction(tr(""…as C Array""), actions);",not_verified
+ui/qt/voip_calls_dialog.cpp,110,addAction(,"ca = copy_menu->addAction(tr(""as CSV""));",not_verified
+ui/qt/voip_calls_dialog.cpp,112,addAction(,"ca = copy_menu->addAction(tr(""as YAML""));",not_verified
+ui/qt/voip_calls_dialog.cpp,269,addMenu(,popupMenu->addMenu(ui->menuSelect);,not_verified
+ui/qt/voip_calls_dialog.cpp,270,addAction(,"action = popupMenu->addAction(tr(""Display time as time of day""), this, SLOT(switchTimeOfDay()));",not_verified
+ui/qt/voip_calls_dialog.cpp,275,addAction(,"action = popupMenu->addAction(tr(""Copy as CSV""), this, SLOT(copyAsCSV()));",not_verified
+ui/qt/voip_calls_dialog.cpp,277,addAction(,"action = popupMenu->addAction(tr(""Copy as YAML""), this, SLOT(copyAsYAML()));",not_verified
+ui/qt/voip_calls_dialog.cpp,280,addAction(,popupMenu->addAction(ui->actionSelectRtpStreams);,not_verified
+ui/qt/voip_calls_dialog.cpp,281,addAction(,popupMenu->addAction(ui->actionDeselectRtpStreams);,not_verified
+ui/qt/welcome_page.cpp,138,new QAction(,"auto *shark_action = new QAction(tr(""Summon the Shark""), this);",not_verified
+ui/qt/welcome_page.cpp,140,setShortcut(,shark_action->setShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::SHIFT | Qt::Key_B));,not_verified
+ui/qt/welcome_page.cpp,142,addAction(,addAction(shark_action);,not_verified
+ui/qt/welcome_page.cpp,466,addAction(,QAction *show_action = recent_ctx_menu->addAction(show_in_str_);,not_verified
+ui/qt/welcome_page.cpp,470,addAction(,"QAction *copy_action = recent_ctx_menu->addAction(tr(""Copy file path""));",not_verified
+ui/qt/welcome_page.cpp,475,addAction(,"QAction *remove_action = recent_ctx_menu->addAction(tr(""Remove from list""));",not_verified
+ui/qt/widgets/additional_toolbar.cpp,66,addAction(,result->addAction(newAction);,not_verified
+ui/qt/widgets/copy_from_profile_button.cpp,105,new QAction(,"QAction * pa = new QAction(name, this);",not_verified
+ui/qt/widgets/copy_from_profile_button.cpp,117,addAction(,subMenu->addAction(pa);,not_verified
+ui/qt/widgets/copy_from_profile_button.cpp,131,addMenu(,menu->addMenu(subMenu);,not_verified
+ui/qt/widgets/copy_from_profile_button.cpp,142,addAction(,buttonMenu_->addAction(pa);,not_verified
+ui/qt/widgets/copy_from_profile_button.cpp,166,new QAction(,"data = new QAction(tr(""System default""), this);",not_verified
+ui/qt/widgets/display_filter_edit.cpp,191,new QAction(,"QAction *na = new QAction(tr(""Display Filter Expression…""), this);",not_verified
+ui/qt/widgets/display_filter_edit.cpp,197,new QAction(,"na = new QAction(tr(""Left align buttons""), this);",not_verified
+ui/qt/widgets/display_filter_edit.cpp,202,addAction(,menu->addAction(na);,not_verified
+ui/qt/widgets/display_filter_edit.cpp,491,addAction(,"save_action_ = bb_menu->addAction(tr(""Save this filter""));",not_verified
+ui/qt/widgets/display_filter_edit.cpp,493,addAction(,"remove_action_ = bb_menu->addAction(tr(""Remove this filter""));",not_verified
+ui/qt/widgets/display_filter_edit.cpp,495,addAction(,"QAction *manage_action = bb_menu->addAction(tr(""Manage Display Filters""));",not_verified
+ui/qt/widgets/display_filter_edit.cpp,497,addAction(,"QAction *expr_action = bb_menu->addAction(tr(""Filter Button Preferences…""));",not_verified
+ui/qt/widgets/display_filter_edit.cpp,517,addAction(,QAction * prep_action = bb_menu->addAction(prep_text);,not_verified
+ui/qt/widgets/display_filter_edit.cpp,523,addAction(,actions_->addAction(prep_action);,not_verified
+ui/qt/widgets/display_filter_entry.cpp,285,new QAction(,"QAction *na = new QAction(tr(""Display Filter Expression…""), this);",not_verified
+ui/qt/widgets/display_filter_entry.cpp,293,addAction(,menu->addAction(na);,not_verified
+ui/qt/widgets/display_filter_entry.cpp,296,new QAction(,"QAction *la = new QAction(tr(""Left align buttons""), this);",not_verified
+ui/qt/widgets/display_filter_entry.cpp,301,addAction(,menu->addAction(la);,not_verified
+ui/qt/widgets/drag_drop_toolbar.cpp,284,addAction(,addAction(action);,not_verified
+ui/qt/widgets/filter_expression_edit.cpp,145,addAction(,"save_action_ = bookmark_menu_->addAction(tr(""Save this filter""));",not_verified
+ui/qt/widgets/filter_expression_edit.cpp,146,addAction(,"remove_action_ = bookmark_menu_->addAction(tr(""Remove this filter""));",not_verified
+ui/qt/widgets/filter_expression_edit.cpp,147,addAction(,"manage_action_ = bookmark_menu_->addAction(tr(""Manage Saved Filters""));",not_verified
+ui/qt/widgets/filter_expression_edit.cpp,148,addAction(,"preferences_action_ = bookmark_menu_->addAction(tr(""Filter Button Preferences…""));",not_verified
+ui/qt/widgets/filter_expression_edit.cpp,418,addAction(,bookmark_menu_->addAction(header_action);,not_verified
+ui/qt/widgets/filter_expression_edit.cpp,436,addAction(,bookmark_menu_->addAction(entry);,not_verified
+ui/qt/widgets/filter_expression_edit.cpp,461,addAction(,QAction *entry = history_menu_->addAction(expr);,not_verified
+ui/qt/widgets/filter_expression_toolbar.cpp,88,addAction(,data->toolbar->addAction(action);,not_verified
+ui/qt/widgets/filter_expression_toolbar.cpp,146,addMenu(,"filterMenu->addMenu(FilterAction::createFilterMenu(FilterAction::ActionApply, filterText, true, target));",not_verified
+ui/qt/widgets/filter_expression_toolbar.cpp,147,addMenu(,"filterMenu->addMenu(FilterAction::createFilterMenu(FilterAction::ActionPrepare, filterText, true, target));",not_verified
+ui/qt/widgets/filter_expression_toolbar.cpp,149,addAction(,"filterMenu->addAction(FilterAction::copyFilterAction(filterText, target));",not_verified
+ui/qt/widgets/filter_expression_toolbar.cpp,157,addAction(,"QAction *actInherited = filterMenu->addAction(IncludeParentCheckBox::inheritedIcon(),",not_verified
+ui/qt/widgets/filter_expression_toolbar.cpp,161,addAction(,"QAction * actEdit = filterMenu->addAction(tr(""Edit""));",not_verified
+ui/qt/widgets/filter_expression_toolbar.cpp,167,addAction(,"QAction * actDisable = filterMenu->addAction(tr(""Disable""));",not_verified
+ui/qt/widgets/filter_expression_toolbar.cpp,173,addAction(,"QAction * actRemove = filterMenu->addAction(tr(""Remove""));",not_verified
+ui/qt/widgets/filter_expression_toolbar.cpp,181,addAction(,"QAction *actFilter = filterMenu->addAction(tr(""Filter Button Preferences…""));",not_verified
+ui/qt/widgets/filter_expression_toolbar.cpp,456,addMenu(,parent->addMenu(subMenu);,not_verified
+ui/qt/widgets/filter_expression_toolbar.cpp,466,new QAction(,QAction *menuAction = new QAction(data->toolbar);,not_verified
+ui/qt/widgets/filter_expression_toolbar.cpp,517,new QAction(,"QAction *dfb_action = new QAction(label, data->toolbar);",not_verified
+ui/qt/widgets/filter_expression_toolbar.cpp,548,addAction(,parentMenu->addAction(dfb_action);,not_verified
+ui/qt/widgets/find_line_edit.cpp,26,addAction(,"action = menu->addAction(tr(""Textual Find""));",not_verified
+ui/qt/widgets/find_line_edit.cpp,31,addAction(,"action = menu->addAction(tr(""Regular Expression Find""));",not_verified
+ui/qt/widgets/hex_data_source_view.cpp,203,addAction(,"action_allow_hover_selection_ = ctx_menu_.addAction(tr(""Allow hover highlighting""));",not_verified
+ui/qt/widgets/hex_data_source_view.cpp,209,addMenu(,"QMenu *annotation_menu = ctx_menu_.addMenu(tr(""Annotations""));",not_verified
+ui/qt/widgets/hex_data_source_view.cpp,210,addAction(,"action_add_annotation_ = annotation_menu->addAction(tr(""Add annotation…""));",not_verified
+ui/qt/widgets/hex_data_source_view.cpp,212,addAction(,"action_edit_annotation_ = annotation_menu->addAction(tr(""Edit annotation…""));",not_verified
+ui/qt/widgets/hex_data_source_view.cpp,214,addAction(,"action_remove_annotation_ = annotation_menu->addAction(tr(""Remove annotation""));",not_verified
+ui/qt/widgets/hex_data_source_view.cpp,217,addMenu(,"QMenu *offset_markers = ctx_menu_.addMenu(tr(""Offset markers""));",not_verified
+ui/qt/widgets/hex_data_source_view.cpp,218,addAction(,"action_set_offset_start_ = offset_markers->addAction(tr(""Start byte for offset""));",not_verified
+ui/qt/widgets/hex_data_source_view.cpp,220,addAction(,"action_set_offset_end_ = offset_markers->addAction(tr(""End byte for offset""));",not_verified
+ui/qt/widgets/hex_data_source_view.cpp,222,addAction(,"action_clear_offset_markers_ = offset_markers->addAction(tr(""Clear offset markers""));",not_verified
+ui/qt/widgets/hex_data_source_view.cpp,232,addAction(,"action_bytes_hex_ = format_actions->addAction(tr(""Show bytes as hexadecimal""));",not_verified
+ui/qt/widgets/hex_data_source_view.cpp,236,addAction(,"action_bytes_dec_ = format_actions->addAction(tr(""…as decimal""));",not_verified
+ui/qt/widgets/hex_data_source_view.cpp,240,addAction(,"action_bytes_oct_ = format_actions->addAction(tr(""…as octal""));",not_verified
+ui/qt/widgets/hex_data_source_view.cpp,244,addAction(,"action_bytes_bits_ = format_actions->addAction(tr(""…as bits""));",not_verified
+ui/qt/widgets/hex_data_source_view.cpp,255,addAction(,"action_bytes_enc_from_packet_ = encoding_actions->addAction(tr(""Show text as frame encoding""));",not_verified
+ui/qt/widgets/hex_data_source_view.cpp,257,addAction(,"action_bytes_enc_from_packet_ = encoding_actions->addAction(tr(""Show text based on event""));",not_verified
+ui/qt/widgets/hex_data_source_view.cpp,262,addAction(,"action_bytes_enc_ascii_ = encoding_actions->addAction(tr(""…as ASCII""));",not_verified
+ui/qt/widgets/hex_data_source_view.cpp,266,addAction(,"action_bytes_enc_ebcdic_ = encoding_actions->addAction(tr(""…as EBCDIC""));",not_verified
+ui/qt/widgets/hex_data_source_view.cpp,270,addAction(,"action_bytes_enc_utf8_ = encoding_actions->addAction(tr(""…as UTF-8""));",not_verified
+ui/qt/widgets/packet_list_header.cpp,216,addAction(,"action = contextMenu->addAction(tr(""Column Preferences…""));",not_verified
+ui/qt/widgets/packet_list_header.cpp,218,addAction(,"action = contextMenu->addAction(tr(""Edit Column""));",not_verified
+ui/qt/widgets/packet_list_header.cpp,220,addAction(,"action = contextMenu->addAction(tr(""Resize to Contents""));",not_verified
+ui/qt/widgets/packet_list_header.cpp,222,addAction(,"action = contextMenu->addAction(tr(""Resize Column to Width…""));",not_verified
+ui/qt/widgets/packet_list_header.cpp,226,addAction(,"action = contextMenu->addAction(columnFrozen ? tr(""Unfreeze Columns"") : tr(""Freeze Column""));",not_verified
+ui/qt/widgets/packet_list_header.cpp,234,addAction(,"action = alignmentActions->addAction(tr(""Align Left""));",not_verified
+ui/qt/widgets/packet_list_header.cpp,238,addAction(,"action = alignmentActions->addAction(tr(""Align Center""));",not_verified
+ui/qt/widgets/packet_list_header.cpp,242,addAction(,"action = alignmentActions->addAction(tr(""Align Right""));",not_verified
+ui/qt/widgets/packet_list_header.cpp,258,addAction(,"action = displayActions->addAction(tr(""Display as Values""));",not_verified
+ui/qt/widgets/packet_list_header.cpp,264,addAction(,"action = displayActions->addAction(tr(""Display as Strings""));",not_verified
+ui/qt/widgets/packet_list_header.cpp,270,addAction(,"action = displayActions->addAction(tr(""Display as Packet Details""));",not_verified
+ui/qt/widgets/packet_list_header.cpp,293,new QAction(,"QAction *action = new QAction(title, this);",not_verified
+ui/qt/widgets/packet_list_header.cpp,299,addAction(,contextMenu->addAction(action);,not_verified
+ui/qt/widgets/packet_list_header.cpp,305,addAction(,"action = contextMenu->addAction(tr(""Remove this Column""));",not_verified
+ui/qt/widgets/resize_header_view.cpp,41,addAction(,QAction *act = ctxMenu->addAction(std::move(text));,not_verified
+ui/qt/widgets/resolved_addresses_view.cpp,42,new QAction(,"clip_action_ = new QAction(tr(""as Plain Text""), this);",not_verified
+ui/qt/widgets/resolved_addresses_view.cpp,43,setShortcut(,clip_action_->setShortcut(QKeySequence(QKeySequence::Copy));,not_verified
+ui/qt/widgets/resolved_addresses_view.cpp,45,addAction(,addAction(clip_action_);,not_verified
+ui/qt/widgets/resolved_addresses_view.cpp,47,addAction(,"clip_action_ = addAction(tr(""as Plain Text""), QKeySequence(QKeySequence::Copy), this, &ResolvedAddressesView::clipboardAction);",not_verified
+ui/qt/widgets/resolved_addresses_view.cpp,64,addAction(,copy_menu->addAction(clip_action_);,not_verified
+ui/qt/widgets/resolved_addresses_view.cpp,66,addAction(,"ca = copy_menu->addAction(tr(""as Plain Text""), this, &ResolvedAddressesView::clipboardAction);",not_verified
+ui/qt/widgets/resolved_addresses_view.cpp,70,addAction(,"ca = copy_menu->addAction(tr(""as CSV""), this, &ResolvedAddressesView::clipboardAction);",not_verified
+ui/qt/widgets/resolved_addresses_view.cpp,73,addAction(,"ca = copy_menu->addAction(tr(""as JSON""), this, &ResolvedAddressesView::clipboardAction);",not_verified
+ui/qt/widgets/resolved_addresses_view.cpp,87,addMenu(,"ctxMenu->addMenu(createCopyMenu(true, ctxMenu));",not_verified
+ui/qt/widgets/resolved_addresses_view.cpp,88,addAction(,"QAction *act = ctxMenu->addAction(tr(""Save selected rows as…""));",not_verified
+ui/qt/widgets/resolved_addresses_view.cpp,93,addMenu(,"ctxMenu->addMenu(createCopyMenu(false, ctxMenu));",not_verified
+ui/qt/widgets/resolved_addresses_view.cpp,94,addAction(,"act = ctxMenu->addAction(QIcon::fromTheme(QStringLiteral(""document-save-as"")), tr(""Save table as…""), this, &ResolvedAddressesView::saveAs);",not_verified
+ui/qt/widgets/shark_swim_widget.cpp,351,addAction(,"QAction *dismiss_action = menu->addAction(tr(""Hide the Shark for Now""));",not_verified
+ui/qt/widgets/shark_swim_widget.cpp,353,addAction(,"QAction *hide_action = menu->addAction(tr(""Don't Show the Shark Again""));",not_verified
+ui/qt/widgets/theme_color_editor.cpp,910,addAction(,"menu.addAction(tr(""No source color""))->setEnabled(false);",not_verified
+ui/qt/widgets/theme_color_editor.cpp,918,addAction(,"QAction *action = menu.addAction(tokenSwatch(source),",not_verified
+ui/qt/widgets/theme_color_editor.cpp,926,addAction(,"QAction *revert_action = menu.addAction(tr(""Revert Color""));",not_verified
+ui/qt/widgets/theme_lua_code_preview.cpp,318,addAction(,"QAction *saveAction = menu->addAction(tr(""Save Image As…""));",not_verified
+ui/qt/widgets/theme_preview_widget.cpp,950,addAction(,"QAction *rulesAction = menu->addAction(tr(""Show Coloring Rules""));",not_verified
+ui/qt/widgets/theme_preview_widget.cpp,957,addAction(,"QAction *saveAction = menu->addAction(tr(""Save Image As…""));",not_verified
+ui/qt/widgets/theme_welcome_preview.cpp,308,addAction(,"QAction *saveAction = menu->addAction(tr(""Save Image As…""));",not_verified
+ui/qt/widgets/traffic_tree.cpp,87,addAction(,"QAction * filterAction = _actions->addAction(tr(""Less than""));",not_verified
+ui/qt/widgets/traffic_tree.cpp,91,addAction(,"filterAction = _actions->addAction(tr(""Greater than""));",not_verified
+ui/qt/widgets/traffic_tree.cpp,94,addAction(,"filterAction = _actions->addAction(tr(""Equal""));",not_verified
+ui/qt/widgets/traffic_tree.cpp,117,addAction(,"QAction * headerAction = ctxMenu->addAction(tr(""Columns to display""));",not_verified
+ui/qt/widgets/traffic_tree.cpp,123,new QAction(,QAction * action = new QAction(name);,not_verified
+ui/qt/widgets/traffic_tree.cpp,127,addAction(,ctxMenu->addAction(action);,not_verified
+ui/qt/widgets/traffic_tree.cpp,147,addAction(,"QAction * filterAction = ctxMenu->addAction(tr(""Filter %1 by"").arg(columnText));",not_verified
+ui/qt/widgets/traffic_tree.cpp,153,addAction(,ctxMenu->addAction(editAction);,not_verified
+ui/qt/widgets/traffic_tree.cpp,620,addMenu(,"ctxMenu->addMenu(createActionSubMenu(FilterAction::ActionApply, idx, isConv));",not_verified
+ui/qt/widgets/traffic_tree.cpp,621,addMenu(,"ctxMenu->addMenu(createActionSubMenu(FilterAction::ActionPrepare, idx, isConv));",not_verified
+ui/qt/widgets/traffic_tree.cpp,622,addMenu(,"ctxMenu->addMenu(createActionSubMenu(FilterAction::ActionFind, idx, isConv));",not_verified
+ui/qt/widgets/traffic_tree.cpp,623,addMenu(,"ctxMenu->addMenu(createActionSubMenu(FilterAction::ActionColorize, idx, isConv));",not_verified
+ui/qt/widgets/traffic_tree.cpp,626,addMenu(,ctxMenu->addMenu(createCopyMenu());,not_verified
+ui/qt/widgets/traffic_tree.cpp,629,addAction(,"QAction * act = ctxMenu->addAction(tr(""Resize all columns to content""));",not_verified
+ui/qt/widgets/traffic_tree.cpp,670,addMenu(,QMenu *subsubmenu = subMenu->addMenu(FilterAction::actionTypeName(at));,not_verified
+ui/qt/widgets/traffic_tree.cpp,695,addAction(,subsubmenu->addAction(act);,not_verified
+ui/qt/widgets/traffic_tree.cpp,702,addAction(,subsubmenu->addAction(fa);,not_verified
+ui/qt/widgets/traffic_tree.cpp,708,addAction(,subMenu->addAction(fa);,not_verified
+ui/qt/widgets/traffic_tree.cpp,721,addAction(,"ca = copy_menu->addAction(tr(""as CSV""));",not_verified
+ui/qt/widgets/traffic_tree.cpp,725,addAction(,"ca = copy_menu->addAction(tr(""as YAML""));",not_verified
+ui/qt/widgets/traffic_tree.cpp,729,addAction(,"ca = copy_menu->addAction(tr(""as JSON""));",not_verified
+ui/qt/widgets/traffic_tree.cpp,735,addAction(,"ca = copy_menu->addAction(tr(""Save data as raw""));",not_verified
+ui/qt/widgets/wireless_timeline.cpp,286,register_tap_listener(,"error_string = register_tap_listener(""wlan_radio_timeline"", this, NULL, TL_REQUIRES_NOTHING, tap_timeline_reset, tap_timeline_packet, NULL/*tap_draw_cb tap_draw*/, NULL);",not_verified
+ui/qt/wireshark_dialog.cpp,99,register_tap_listener(,"GString *error_string = register_tap_listener(tap_name, tap_data, filter, flags,",not_verified
+ui/qt/wireshark_main_window.cpp,326,addMenu(,parent_menu = parent_menu->addMenu(menu_text.trimmed());,not_verified
+ui/qt/wireshark_main_window.cpp,342,addMenu(,parent_menu = main_ui_->menuBar->addMenu(menu_text.trimmed());,not_verified
+ui/qt/wireshark_main_window.cpp,389,new QAction(,"action_telephony_dis_streams_ = new QAction(tr(""DIS Streams""), this);",not_verified
+ui/qt/wireshark_main_window.cpp,393,new QAction(,"action_telephony_imsi_list_ = new QAction(tr(""IMSI List""), this);",not_verified
+ui/qt/wireshark_main_window.cpp,398,new QAction(,"QAction *luaDebuggerAction = new QAction(tr(""Lua Debugger""), this);",not_verified
+ui/qt/wireshark_main_window.cpp,401,addAction(,main_ui_->menuTools->addAction(luaDebuggerAction);,not_verified
+ui/qt/wireshark_main_window.cpp,499,addAction(,main_ui_->mainToolBar->addAction(main_ui_->actionViewAppearanceMode);,not_verified
+ui/qt/wireshark_main_window.cpp,547,setShortcut(,main_ui_->actionViewFullScreen->setShortcut(QKeySequence::FullScreen);,not_verified
+ui/qt/wireshark_main_window.cpp,549,setShortcut(,main_ui_->actionViewFullScreen->setShortcut(QKeySequence(Qt::Key_F11));,not_verified
+ui/qt/wireshark_main_window.cpp,558,setShortcuts(,main_ui_->actionViewZoomIn->setShortcuts(zi_seq);,not_verified
+ui/qt/wireshark_main_window.cpp,617,addAction(,"QAction *action = main_ui_->menuPacketComment->addAction(tr(""Add New Comment…""));",not_verified
+ui/qt/wireshark_main_window.cpp,619,setShortcut(,action->setShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_C));,not_verified
+ui/qt/wireshark_main_window.cpp,847,addAction(,menu->addAction(main_ui_->actionViewMainToolbar);,not_verified
+ui/qt/wireshark_main_window.cpp,848,addAction(,menu->addAction(main_ui_->actionViewFilterToolbar);,not_verified
+ui/qt/wireshark_main_window.cpp,850,addAction(,menu->addAction(main_ui_->actionViewWirelessToolbar);,not_verified
+ui/qt/wireshark_main_window.cpp,854,addMenu(,QMenu *submenu = menu->addMenu(main_ui_->menuInterfaceToolbars->title());,not_verified
+ui/qt/wireshark_main_window.cpp,856,addAction(,submenu->addAction(action);,not_verified
+ui/qt/wireshark_main_window.cpp,861,addMenu(,QMenu *subMenu = menu->addMenu(main_ui_->menuAdditionalToolbars->title());,not_verified
+ui/qt/wireshark_main_window.cpp,863,addAction(,subMenu->addAction(action);,not_verified
+ui/qt/wireshark_main_window.cpp,867,addAction(,menu->addAction(main_ui_->actionViewStatusBar);,not_verified
+ui/qt/wireshark_main_window.cpp,870,addAction(,menu->addAction(main_ui_->actionViewPacketList);,not_verified
+ui/qt/wireshark_main_window.cpp,871,addAction(,menu->addAction(main_ui_->actionViewPacketDetails);,not_verified
+ui/qt/wireshark_main_window.cpp,872,addAction(,menu->addAction(main_ui_->actionViewPacketBytes);,not_verified
+ui/qt/wireshark_main_window.cpp,873,addAction(,menu->addAction(main_ui_->actionViewPacketDiagram);,not_verified
+ui/qt/wireshark_main_window.cpp,883,new QAction(,"QAction *action = new QAction(title, menu);",not_verified
+ui/qt/wireshark_main_window.cpp,912,addAction(,show_hide_actions_->addAction(action);,not_verified
+ui/qt/wireshark_main_window.cpp,2214,setShortcut(,main_ui_->actionGoPreviousConversationPacket->setShortcut(QKeySequence(Qt::META | Qt::Key_Comma));,not_verified
+ui/qt/wireshark_main_window.cpp,2215,setShortcut(,main_ui_->actionGoNextConversationPacket->setShortcut(QKeySequence(Qt::META | Qt::Key_Period));,not_verified
+ui/qt/wireshark_main_window.cpp,2314,addAction(,show_hide_actions_->addAction(shmwa);,not_verified
+ui/qt/wireshark_main_window.cpp,2348,addAction(,time_display_actions_->addAction(tda);,not_verified
+ui/qt/wireshark_main_window.cpp,2376,addAction(,time_precision_actions_->addAction(tpa);,not_verified
+ui/qt/wireshark_main_window.cpp,2424,addAction(,main_ui_->menuConversationFilter->addAction(conv_action);,not_verified
+ui/qt/wireshark_main_window.cpp,2430,addAction(,packet_list_->conversationMenu()->addAction(conv_action);,not_verified
+ui/qt/wireshark_main_window.cpp,2432,addMenu(,QMenu *submenu = packet_list_->colorizeMenu()->addMenu(conv_action->text());,not_verified
+ui/qt/wireshark_main_window.cpp,2440,addAction(,submenu->addAction(conv_action);,not_verified
+ui/qt/wireshark_main_window.cpp,2447,addAction(,submenu->addAction(conv_action);,not_verified
+ui/qt/wireshark_main_window.cpp,2468,addAction(,proto_tree_->colorizeMenu()->addAction(colorize_action);,not_verified
+ui/qt/wireshark_main_window.cpp,2475,addAction(,proto_tree_->colorizeMenu()->addAction(colorize_action);,not_verified
+ui/qt/wireshark_main_window.cpp,2486,addAction(,window->main_ui_->menuFileExportObjects->addAction(export_action);,not_verified
+ui/qt/wireshark_main_window.cpp,2508,addAction(,window->main_ui_->menuFollow->addAction(follow_action);,not_verified
+ui/qt/wireshark_main_window.cpp,2519,setShortcut(,follow_action->setShortcut(Qt::CTRL | Qt::ALT | Qt::SHIFT | Qt::Key_T);,not_verified
+ui/qt/wireshark_main_window.cpp,2521,setShortcut(,follow_action->setShortcut(Qt::CTRL | Qt::ALT | Qt::SHIFT | Qt::Key_U);,not_verified
+ui/qt/wireshark_main_window.cpp,2524,setShortcut(,follow_action->setShortcut(Qt::CTRL | Qt::ALT | Qt::SHIFT | Qt::Key_E);,not_verified
+ui/qt/wireshark_main_window.cpp,2526,setShortcut(,follow_action->setShortcut(Qt::CTRL | Qt::ALT | Qt::SHIFT | Qt::Key_S);,not_verified
+ui/qt/wireshark_main_window.cpp,2528,setShortcut(,follow_action->setShortcut(Qt::CTRL | Qt::ALT | Qt::SHIFT | Qt::Key_H);,not_verified
+ui/qt/wireshark_main_window.cpp,2801,addMenu(,cur_menu->addMenu(new_menu);,not_verified
+ui/qt/wireshark_main_window.cpp,2817,addAction(,cur_menu->addAction(action);,not_verified
+ui/qt/wireshark_main_window.cpp,2837,addAction(,main_ui_->menuServiceResponseTime->addAction(action);,not_verified
+ui/qt/wireshark_main_window.cpp,2840,addAction(,main_ui_->menuRSerPool->addAction(action);,not_verified
+ui/qt/wireshark_main_window.cpp,2846,addAction(,main_ui_->menuANSI->addAction(action);,not_verified
+ui/qt/wireshark_main_window.cpp,2849,addAction(,main_ui_->menuGSM->addAction(action);,not_verified
+ui/qt/wireshark_main_window.cpp,2852,addAction(,main_ui_->menuLTE->addAction(action);,not_verified
+ui/qt/wireshark_main_window.cpp,2855,addAction(,main_ui_->menuMTP3->addAction(action);,not_verified
+ui/qt/wireshark_main_window.cpp,2861,addAction(,main_ui_->menuTelephonySCTP->addAction(action);,not_verified
+ui/qt/wireshark_main_window.cpp,3018,addMenu(,"this->externalMenuHelper(item, subMenu->addMenu(item->label), depth++);",not_verified
+ui/qt/wireshark_main_window.cpp,3022,addAction(,itemAction = subMenu->addAction(item->name);,not_verified
+ui/qt/wireshark_main_window.cpp,3102,new QAction(,"QAction *iftbAction = new QAction(QString(toolbar->name), this);",not_verified
+ui/qt/wireshark_main_window.cpp,3126,addAction(,show_hide_actions_->addAction(iftbAction);,not_verified
+ui/qt/wireshark_main_window_slots.cpp,1083,addAction(,"QAction *action = main_ui_->menuPacketComment->addAction(tr(""Add New Comment…""));",not_verified
+ui/qt/wireshark_main_window_slots.cpp,1085,setShortcut(,action->setShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_C));,not_verified
+ui/qt/wireshark_main_window_slots.cpp,1096,addAction(,"action = main_ui_->menuPacketComment->addAction(tr(""Edit \""%1\"""", ""edit packet comment"").arg(comment));",not_verified
+ui/qt/wireshark_main_window_slots.cpp,1105,addAction(,"action = main_ui_->menuPacketComment->addAction(tr(""Delete \""%1\"""", ""delete packet comment"").arg(comment));",not_verified
+ui/qt/wireshark_main_window_slots.cpp,1110,addAction(,"action = main_ui_->menuPacketComment->addAction(tr(""Delete packet comments""));",not_verified
+ui/qt/wireshark_main_window_slots.cpp,1117,addAction(,"action = main_ui_->menuPacketComment->addAction(tr(""Delete comments from %Ln packet(s)"", """", static_cast<int>(frames.count())));",not_verified
+ui/qt/wireshark_main_window_slots.cpp,1669,setShortcut(,"main_ui_->actionViewColorizeResetColorization->setShortcut(QKeySequence(""Meta+Space""));",not_verified
+ui/qt/wireshark_main_window_slots.cpp,1700,new QAction(,"stats_tree_action = new QAction(stat_name, this);",not_verified
+ui/qt/wireshark_main_window_slots.cpp,1702,addAction(,parent_menu->addAction(stats_tree_action);,not_verified
+ui/qt/wlan_statistics_dialog.cpp,739,register_stat_tap_ui(,"register_stat_tap_ui(&wlan_statistics_ui, NULL);",not_verified
+ui/stratoshark/stratoshark_main_window.cpp,317,addMenu(,parent_menu = parent_menu->addMenu(menu_text.trimmed());,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,364,new QAction(,"QAction *luaDebuggerAction = new QAction(tr(""Lua Debugger""), this);",not_verified
+ui/stratoshark/stratoshark_main_window.cpp,367,addAction(,main_ui_->menuTools->addAction(luaDebuggerAction);,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,445,addAction(,main_ui_->mainToolBar->addAction(main_ui_->actionViewAppearanceMode);,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,489,setShortcut(,main_ui_->actionViewFullScreen->setShortcut(QKeySequence::FullScreen);,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,491,setShortcut(,main_ui_->actionViewFullScreen->setShortcut(QKeySequence(Qt::Key_F11));,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,500,setShortcuts(,main_ui_->actionViewZoomIn->setShortcuts(zi_seq);,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,557,addAction(,"QAction *action = main_ui_->menuPacketComment->addAction(tr(""Add New Comment…""));",not_verified
+ui/stratoshark/stratoshark_main_window.cpp,559,setShortcut(,action->setShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_C));,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,780,addAction(,menu->addAction(main_ui_->actionViewMainToolbar);,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,781,addAction(,menu->addAction(main_ui_->actionViewFilterToolbar);,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,784,addMenu(,QMenu *submenu = menu->addMenu(main_ui_->menuInterfaceToolbars->title());,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,786,addAction(,submenu->addAction(action);,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,791,addMenu(,QMenu *subMenu = menu->addMenu(main_ui_->menuAdditionalToolbars->title());,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,793,addAction(,subMenu->addAction(action);,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,797,addAction(,menu->addAction(main_ui_->actionViewStatusBar);,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,800,addAction(,menu->addAction(main_ui_->actionViewPacketList);,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,801,addAction(,menu->addAction(main_ui_->actionViewPacketDetails);,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,802,addAction(,menu->addAction(main_ui_->actionViewPacketBytes);,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,812,new QAction(,"QAction *action = new QAction(title, menu);",not_verified
+ui/stratoshark/stratoshark_main_window.cpp,841,addAction(,show_hide_actions_->addAction(action);,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,2089,setShortcut(,main_ui_->actionGoPreviousConversationPacket->setShortcut(QKeySequence(Qt::META | Qt::Key_Comma));,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,2090,setShortcut(,main_ui_->actionGoNextConversationPacket->setShortcut(QKeySequence(Qt::META | Qt::Key_Period));,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,2184,addAction(,show_hide_actions_->addAction(shmwa);,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,2217,addAction(,time_display_actions_->addAction(tda);,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,2245,addAction(,time_precision_actions_->addAction(tpa);,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,2293,addAction(,main_ui_->menuConversationFilter->addAction(conv_action);,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,2299,addAction(,packet_list_->conversationMenu()->addAction(conv_action);,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,2301,addMenu(,QMenu *submenu = packet_list_->colorizeMenu()->addMenu(conv_action->text());,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,2309,addAction(,submenu->addAction(conv_action);,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,2316,addAction(,submenu->addAction(conv_action);,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,2332,addAction(,proto_tree_->colorizeMenu()->addAction(colorize_action);,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,2339,addAction(,proto_tree_->colorizeMenu()->addAction(colorize_action);,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,2350,addAction(,window->main_ui_->menuFollow->addAction(follow_action);,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,2366,setShortcut(,//     follow_action->setShortcut(Qt::CTRL | Qt::ALT | Qt::SHIFT | Qt::Key_T);,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,2368,setShortcut(,//     follow_action->setShortcut(Qt::CTRL | Qt::ALT | Qt::SHIFT | Qt::Key_U);,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,2371,setShortcut(,//     follow_action->setShortcut(Qt::CTRL | Qt::ALT | Qt::SHIFT | Qt::Key_E);,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,2373,setShortcut(,//     follow_action->setShortcut(Qt::CTRL | Qt::ALT | Qt::SHIFT | Qt::Key_S);,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,2375,setShortcut(,//     follow_action->setShortcut(Qt::CTRL | Qt::ALT | Qt::SHIFT | Qt::Key_H);,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,2630,addMenu(,submenu = cur_menu->addMenu(menu_title);,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,2636,addAction(,cur_menu->addAction(action);,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,2733,addMenu(,"this->externalMenuHelper(item, subMenu->addMenu(item->label), depth++);",not_verified
+ui/stratoshark/stratoshark_main_window.cpp,2737,addAction(,itemAction = subMenu->addAction(item->name);,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,2788,addMenu(,subMenu = main_ui_->menuBar->addMenu(menu->label);,not_verified
+ui/stratoshark/stratoshark_main_window.cpp,2817,new QAction(,"QAction *iftbAction = new QAction(QString(toolbar->name), this);",not_verified
+ui/stratoshark/stratoshark_main_window.cpp,2841,addAction(,show_hide_actions_->addAction(iftbAction);,not_verified
+ui/stratoshark/stratoshark_main_window_slots.cpp,984,addAction(,"QAction *action = main_ui_->menuPacketComment->addAction(tr(""Add New Comment…""));",not_verified
+ui/stratoshark/stratoshark_main_window_slots.cpp,986,setShortcut(,action->setShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_C));,not_verified
+ui/stratoshark/stratoshark_main_window_slots.cpp,997,addAction(,"action = main_ui_->menuPacketComment->addAction(tr(""Edit \""%1\"""", ""edit event comment"").arg(comment));",not_verified
+ui/stratoshark/stratoshark_main_window_slots.cpp,1006,addAction(,"action = main_ui_->menuPacketComment->addAction(tr(""Delete \""%1\"""", ""delete event comment"").arg(comment));",not_verified
+ui/stratoshark/stratoshark_main_window_slots.cpp,1011,addAction(,"action = main_ui_->menuPacketComment->addAction(tr(""Delete event comments""));",not_verified
+ui/stratoshark/stratoshark_main_window_slots.cpp,1018,addAction(,"action = main_ui_->menuPacketComment->addAction(tr(""Delete comments from %Ln event(s)"", """", static_cast<int>(frames.count())));",not_verified
+ui/stratoshark/stratoshark_main_window_slots.cpp,1520,setShortcut(,"main_ui_->actionViewColorizeResetColorization->setShortcut(QKeySequence(""Meta+Space""));",not_verified
+ui/stratoshark/stratoshark_main_window_slots.cpp,1551,new QAction(,"stats_tree_action = new QAction(stat_name, this);",not_verified
+ui/stratoshark/stratoshark_main_window_slots.cpp,1553,addAction(,parent_menu->addAction(stats_tree_action);,not_verified
+ui/tap-aggregation.c,106,register_tap_listener(,"error_string = register_tap_listener(""frame"",",not_verified
+ui/tap-dis-common.c,281,register_tap_listener(,"error_string = register_tap_listener(DISSTREAM_TAP_NAME, tapinfo, fstring, 0,",not_verified
+ui/tap-rlc-graph.c,134,register_tap_listener(,"error_string = register_tap_listener(""rlc-3gpp"", &th, NULL, 0, NULL, tap_lte_rlc_packet, NULL, NULL);",not_verified
+ui/tap-rlc-graph.c,288,register_tap_listener(,"error_string = register_tap_listener(""rlc-3gpp"",           // tap name",not_verified
+ui/tap-rtp-common.c,223,register_tap_listener(,"error_string = register_tap_listener(""rtp"", tapinfo,",not_verified
+ui/tap-sctp-analysis.c,1288,register_tap_listener(,"if ((error_string = register_tap_listener(""sctp"", &sctp_tapinfo_struct, NULL, 0, reset, packet, NULL, NULL))) {",not_verified
+ui/tap-tcp-stream.c,148,register_tap_listener(,"error_string = register_tap_listener(""tcp"", tg, ""tcp"", 0, tapall_tcpip_reset, tapall_tcpip_packet, NULL, NULL);",not_verified
+ui/tap-tcp-stream.c,311,register_tap_listener(,"error_string = register_tap_listener(""tcp"", &th, NULL, 0, NULL, tap_tcpip_packet, NULL, NULL);",not_verified
+ui/tap_export_pdu.c,215,register_tap_listener(,"error_string = register_tap_listener(tap_name,             /* The name of the tap we want to listen to */",not_verified
+ui/voip_calls.c,555,register_tap_listener(,"error_string = register_tap_listener(""rtpevent"", tap_base_to_id(tap_id_base, tap_id_offset_rtp_event_),",not_verified
+ui/voip_calls.c,897,register_tap_listener(,"error_string = register_tap_listener(""rtp"", tap_base_to_id(tap_id_base, tap_id_offset_rtp_), NULL,",not_verified
+ui/voip_calls.c,1096,register_tap_listener(,"error_string = register_tap_listener(""t38"", tap_base_to_id(tap_id_base, tap_id_offset_t38_), NULL,",not_verified
+ui/voip_calls.c,1357,register_tap_listener(,"error_string = register_tap_listener(""sip"", tap_base_to_id(tap_id_base, tap_id_offset_sip_), NULL,",not_verified
+ui/voip_calls.c,1558,register_tap_listener(,"error_string = register_tap_listener(""isup"", tap_base_to_id(tap_id_base, tap_id_offset_isup_),",not_verified
+ui/voip_calls.c,1628,register_tap_listener(,"error_string = register_tap_listener(""mtp3"", tap_base_to_id(tap_id_base, tap_id_offset_mtp3_),",not_verified
+ui/voip_calls.c,1643,register_tap_listener(,"error_string = register_tap_listener(""m3ua"", tap_base_to_id(tap_id_base, tap_id_offset_m3ua_),",not_verified
+ui/voip_calls.c,1964,register_tap_listener(,"error_string = register_tap_listener(""q931"", tap_base_to_id(tap_id_base, tap_id_offset_q931_),",not_verified
+ui/voip_calls.c,2258,register_tap_listener(,"error_string = register_tap_listener(""h225"", tap_base_to_id(tap_id_base, tap_id_offset_h225_), NULL,",not_verified
+ui/voip_calls.c,2419,register_tap_listener(,"error_string = register_tap_listener(""h245dg"", tap_base_to_id(tap_id_base, tap_id_offset_h245dg_), NULL,",not_verified
+ui/voip_calls.c,2490,register_tap_listener(,"error_string = register_tap_listener(""sdp"", tap_base_to_id(tap_id_base, tap_id_offset_sdp_), NULL,",not_verified
+ui/voip_calls.c,2873,register_tap_listener(,"error_string = register_tap_listener(""mgcp"",",not_verified
+ui/voip_calls.c,3000,register_tap_listener(,"error_string = register_tap_listener(""actrace"", tap_base_to_id(tap_id_base, tap_id_offset_actrace_), NULL,",not_verified
+ui/voip_calls.c,3170,register_tap_listener(,"error_string = register_tap_listener(""megaco"", tap_base_to_id(tap_id_base, tap_id_offset_megaco_),",not_verified
+ui/voip_calls.c,3184,register_tap_listener(,"error_string = register_tap_listener(""h248"", tap_base_to_id(tap_id_base, tap_id_offset_h248_),",not_verified
+ui/voip_calls.c,3364,register_tap_listener(,"error_string = register_tap_listener(""sccp"", tap_base_to_id(tap_id_base, tap_id_offset_sccp_),",not_verified
+ui/voip_calls.c,3378,register_tap_listener(,"error_string = register_tap_listener(""sua"", tap_base_to_id(tap_id_base, tap_id_offset_sua_),",not_verified
+ui/voip_calls.c,3888,register_tap_listener(,"error_string = register_tap_listener(""unistim"", tap_base_to_id(tap_id_base, tap_id_offset_unistim_),",not_verified
+ui/voip_calls.c,4056,register_tap_listener(,"error_string = register_tap_listener(""skinny"",",not_verified
+ui/voip_calls.c,4198,register_tap_listener(,"error_string = register_tap_listener(""IAX2"",",not_verified
+ui/voip_calls.c,4312,register_tap_listener(,"error_string = register_tap_listener(""voip"", tap_base_to_id(tap_id_base, tap_id_offset_voip_),",not_verified
+ui/voip_calls.c,4378,register_tap_listener(,"error_string = register_tap_listener(""prot_"", tap_base_to_id(tap_id_base, tap_id_offset_prot_),",not_verified
+epan/conversation_filter.c,51,register_conversation_filter(,"void register_conversation_filter(const char *proto_name, const char *display_name,",not_verified
+epan/conversation_filter.h,57,register_conversation_filter(,"WS_DLL_PUBLIC void register_conversation_filter(const char *proto_name, const char *display_name,",not_verified
+epan/conversation_table.c,131,register_conversation_table(,"register_conversation_table(const int proto_id, bool hide_ports, tap_packet_cb conv_packet_func, tap_packet_cb endpoint_packet_func)",not_verified
+epan/conversation_table.c,164,register_stat_tap_ui(,"register_stat_tap_ui(&ui_info, table);",not_verified
+epan/conversation_table.c,188,register_stat_tap_ui(,"register_stat_tap_ui(&ui_info, table);",not_verified
+epan/conversation_table.h,213,register_conversation_table(,"WS_DLL_PUBLIC void register_conversation_table(const int proto_id, bool hide_ports, tap_packet_cb conv_packet_func, tap_packet_cb endpoint_packet_func);",not_verified
+epan/dissectors/asn1/ansi_map/packet-ansi_map-template.c,5475,register_stat_tap_table_ui(,register_stat_tap_table_ui(&stat_table);,not_verified
+epan/dissectors/asn1/camel/packet-camel-template.c,1593,register_srt_table(,"register_srt_table(proto_camel, ""CAMEL"", 1, camelstat_packet, camelstat_init, NULL);",not_verified
+epan/dissectors/asn1/camel/packet-camel-template.c,1594,register_stat_tap_table_ui(,register_stat_tap_table_ui(&camel_stat_table);,not_verified
+epan/dissectors/asn1/e2ap/packet-e2ap-template.c,1040,stats_tree_register(,"stats_tree_register(""e2ap"", ""e2ap"", ""E2AP"", 0,",not_verified
+epan/dissectors/asn1/f1ap/packet-f1ap-template.c,1033,stats_tree_register(,"stats_tree_register(""f1ap"", ""f1ap"", ""F1AP"", 0,",not_verified
+epan/dissectors/asn1/gsm_map/packet-gsm_map-template.c,3467,register_stat_tap_table_ui(,register_stat_tap_table_ui(&gsm_map_stat_table);,not_verified
+epan/dissectors/asn1/h225/packet-h225-template.c,963,register_rtd_table(,"register_rtd_table(proto_h225_ras, ""h225"", NUM_RAS_STATS, 1, ras_message_category, h225rassrt_packet, NULL);",not_verified
+epan/dissectors/asn1/h225/packet-h225-template.c,965,register_stat_tap_table_ui(,register_stat_tap_table_ui(&h225_stat_table);,not_verified
+epan/dissectors/asn1/kerberos/packet-kerberos-template.c,5592,register_srt_table(,"register_srt_table(proto_kerberos, NULL, 1, krb5stat_packet, krb5stat_init, NULL);",not_verified
+epan/dissectors/asn1/ldap/packet-ldap-template.c,2280,register_srt_table(,"register_srt_table(proto_ldap, NULL, 1, ldapstat_packet, ldapstat_init, NULL);",not_verified
+epan/dissectors/asn1/mpeg-pes/packet-mpeg-pes-template.c,815,register_follow_stream(,"register_follow_stream(proto_mpeg_pes, ""mpeg-pes_follow"", mp2t_follow_conv_filter, mp2t_follow_index_filter, udp_follow_address_filter, udp_port_to_display, follow_tvb_tap_listener, mp2t_get_stream_count, mp2t_get_sub_stream_id);",not_verified
+epan/dissectors/asn1/ngap/packet-ngap-template.c,1257,stats_tree_register(,"stats_tree_register(""ngap"", ""ngap"", ""NGAP"", 0,",not_verified
+epan/dissectors/asn1/snmp/packet-snmp-template.c,2722,register_srt_table(,"register_srt_table(proto_snmp, NULL, 1, snmpstat_packet, snmpstat_init, NULL);",not_verified
+epan/dissectors/asn1/tcap/packet-tcap-template.c,1985,register_conversation_filter(,"register_conversation_filter(""tcap"", ""TCAP"", tcap_conv_valid, tcap_conv_filter, NULL);",not_verified
+epan/dissectors/asn1/x509af/packet-x509af-template.c,244,register_export_object(,"x509af_eo_tap = register_export_object(proto_x509af, x509af_eo_packet, NULL);",not_verified
+epan/dissectors/file-zip.c,1346,register_export_object(,"zip_eo_tap = register_export_object(proto_zip, zip_eo_packet, NULL);",not_verified
+epan/dissectors/packet-afp.c,7262,register_srt_table(,"register_srt_table(proto_afp, NULL, 1, afpstat_packet, afpstat_init, NULL);",not_verified
+epan/dissectors/packet-ancp.c,1036,stats_tree_register(,"stats_tree_register(""ancp"", ""ancp"", ""ANCP"", 0,",not_verified
+epan/dissectors/packet-ansi_a.c,12842,register_stat_tap_table_ui(,register_stat_tap_table_ui(&dtap_stat_table);,not_verified
+epan/dissectors/packet-ansi_a.c,12843,register_stat_tap_table_ui(,register_stat_tap_table_ui(&bsmap_stat_table);,not_verified
+epan/dissectors/packet-ansi_map.c,19468,register_stat_tap_table_ui(,register_stat_tap_table_ui(&stat_table);,not_verified
+epan/dissectors/packet-asap.c,972,register_stat_tap_table_ui(,register_stat_tap_table_ui(&asap_stat_table);,not_verified
+epan/dissectors/packet-bacapp.c,5810,stats_tree_register(,"stats_tree_register(""bacapp"", ""bacapp_ip"", ""BACnet"" STATS_TREE_MENU_SEPARATOR ""Packets sorted by IP"", 0,",not_verified
+epan/dissectors/packet-bacapp.c,5812,stats_tree_register(,"stats_tree_register(""bacapp"", ""bacapp_service"", ""BACnet"" STATS_TREE_MENU_SEPARATOR ""Packets sorted by Service"", 0,",not_verified
+epan/dissectors/packet-bacapp.c,5814,stats_tree_register(,"stats_tree_register(""bacapp"", ""bacapp_objectid"", ""BACnet"" STATS_TREE_MENU_SEPARATOR ""Packets sorted by Object Type"", 0,",not_verified
+epan/dissectors/packet-bacapp.c,5816,stats_tree_register(,"stats_tree_register(""bacapp"", ""bacapp_instanceid"", ""BACnet"" STATS_TREE_MENU_SEPARATOR ""Packets sorted by Instance ID"", 0,",not_verified
+epan/dissectors/packet-bluetooth.c,1079,register_conversation_table(,"register_conversation_table(proto_bluetooth, true, bluetooth_conversation_packet, bluetooth_endpoint_packet);",not_verified
+epan/dissectors/packet-bpv7.c,2572,register_conversation_table(,"register_conversation_table(proto_bp, true, bp_conv_packet, bp_endp_packet);",not_verified
+epan/dissectors/packet-bpv7.c,2573,register_conversation_filter(,"register_conversation_filter(""bpv7"", ""BPv7"", bp_filter_valid, bp_build_filter, NULL);",not_verified
+epan/dissectors/packet-bpv7.c,2588,stats_tree_register(,"stats_tree_register(""bpv7"", ""bpv7"", ""DTN"" STATS_TREE_MENU_SEPARATOR ""BPv7"", 0, bpv7_stats_tree_packet, bpv7_stats_tree_init, NULL);",not_verified
+epan/dissectors/packet-calcappprotocol.c,407,register_stat_tap_table_ui(,register_stat_tap_table_ui(&calcappprotocol_stat_table);,not_verified
+epan/dissectors/packet-camel.c,10804,register_srt_table(,"register_srt_table(proto_camel, ""CAMEL"", 1, camelstat_packet, camelstat_init, NULL);",not_verified
+epan/dissectors/packet-camel.c,10805,register_stat_tap_table_ui(,register_stat_tap_table_ui(&camel_stat_table);,not_verified
+epan/dissectors/packet-collectd.c,420,stats_tree_register (,"stats_tree_register (""collectd"", ""collectd"", ""Collectd"", 0,",not_verified
+epan/dissectors/packet-componentstatus.c,554,register_stat_tap_table_ui(,register_stat_tap_table_ui(&componentstatusprotocol_stat_table);,not_verified
+epan/dissectors/packet-dccp.c,2022,register_conversation_table(,"register_conversation_table(proto_dccp, false, dccpip_conversation_packet, dccpip_endpoint_packet);",not_verified
+epan/dissectors/packet-dccp.c,2023,register_conversation_filter(,"register_conversation_filter(""dccp"", ""DCCP"", dccp_filter_valid, dccp_build_filter, NULL);",not_verified
+epan/dissectors/packet-dccp.c,2024,register_follow_stream(,"register_follow_stream(proto_dccp, ""dccp_follow"", dccp_follow_conv_filter, dccp_follow_index_filter, dccp_follow_address_filter,",not_verified
+epan/dissectors/packet-dcerpc.c,7387,register_srt_table(,"register_srt_table(proto_dcerpc, NULL, 1, dcerpcstat_packet, dcerpcstat_init, dcerpcstat_param);",not_verified
+epan/dissectors/packet-dcm.c,4333,register_export_object(,"dicom_eo_tap = register_export_object(proto_dcm, dcm_eo_packet, NULL);",not_verified
+epan/dissectors/packet-dhcp.c,10831,register_stat_tap_table_ui(,register_stat_tap_table_ui(&dhcp_stat_table);,not_verified
+epan/dissectors/packet-diameter.c,3455,register_srt_table(,"register_srt_table(proto_diameter, NULL, 1, diameterstat_packet, diameterstat_init, NULL);",not_verified
+epan/dissectors/packet-dnp.c,5919,register_conversation_table(,"register_conversation_table(proto_dnp3, true, dnp3_conversation_packet, dnp3_endpoint_packet);",not_verified
+epan/dissectors/packet-dns.c,6490,stats_tree_register(,"stats_tree_cfg *st_config = stats_tree_register(""dns"", ""dns"", ""DNS"", 0, dns_stats_tree_packet, dns_stats_tree_init, NULL);",not_verified
+epan/dissectors/packet-dns.c,6492,stats_tree_register(,"stats_tree_register(""dns"", ""dns_qr"", ""DNS/Query-Response"", 0, dns_qr_stats_tree_packet, dns_qr_stats_tree_init, dns_qr_stats_tree_cleanup);",not_verified
+epan/dissectors/packet-dtls.c,3284,register_follow_stream(,"register_follow_stream(proto_dtls, ""dtls_follow"", dtls_follow_conv_filter, dtls_follow_index_filter,",not_verified
+epan/dissectors/packet-e2ap.c,15069,stats_tree_register(,"stats_tree_register(""e2ap"", ""e2ap"", ""E2AP"", 0,",not_verified
+epan/dissectors/packet-enip.c,6213,register_conversation_filter(,"register_conversation_filter(""enip"", ""CIP Connection"", cip_connection_conv_valid, cip_connection_conv_filter, NULL);",not_verified
+epan/dissectors/packet-enrp.c,1194,register_stat_tap_table_ui(,register_stat_tap_table_ui(&enrp_stat_table);,not_verified
+epan/dissectors/packet-eth.c,1289,register_conversation_table(,"register_conversation_table(proto_eth, true, eth_conversation_packet, eth_endpoint_packet);",not_verified
+epan/dissectors/packet-eth.c,1290,register_conversation_filter(,"register_conversation_filter(""eth"", ""Ethernet"", eth_filter_valid, eth_build_filter, NULL);",not_verified
+epan/dissectors/packet-f1ap.c,61568,stats_tree_register(,"stats_tree_register(""f1ap"", ""f1ap"", ""F1AP"", 0,",not_verified
+epan/dissectors/packet-f5ethtrailer.c,3602,register_tap_listener(,error_string = register_tap_listener(,not_verified
+epan/dissectors/packet-f5ethtrailer.c,3610,register_tap_listener(,error_string = register_tap_listener(,not_verified
+epan/dissectors/packet-f5ethtrailer.c,3618,register_tap_listener(,error_string = register_tap_listener(,not_verified
+epan/dissectors/packet-f5ethtrailer.c,4151,register_conversation_filter(,"register_conversation_filter(""f5ethtrailer"", ""F5 TCP"", f5_tcp_conv_valid, f5_tcp_conv_filter, NULL);",not_verified
+epan/dissectors/packet-f5ethtrailer.c,4152,register_conversation_filter(,"register_conversation_filter(""f5ethtrailer"", ""F5 UDP"", f5_udp_conv_valid, f5_udp_conv_filter, NULL);",not_verified
+epan/dissectors/packet-f5ethtrailer.c,4153,register_conversation_filter(,"register_conversation_filter(""f5ethtrailer"", ""F5 IP"", f5_ip_conv_valid, f5_ip_conv_filter, NULL);",not_verified
+epan/dissectors/packet-f5ethtrailer.c,4158,stats_tree_register_plugin(,"stats_tree_register_plugin(""f5ethtrailer"", ""f5_tmm_dist"", st_str_tmmdist,",not_verified
+epan/dissectors/packet-f5ethtrailer.c,4161,stats_tree_register_plugin(,"stats_tree_register_plugin(""f5ethtrailer"", ""f5_virt_dist"", st_str_virtdist,",not_verified
+epan/dissectors/packet-f5ethtrailer.h,208,register_tap_listener(,"register_tap_listener(""f5fileinfo"", (a), NULL, TL_REQUIRES_NOTHING, f5fileinfo_tap_reset, f5fileinfo_tap_pkt, NULL, NULL)",not_verified
+epan/dissectors/packet-fc.c,1579,register_conversation_table(,"register_conversation_table(proto_fc, true, fc_conversation_packet, fc_endpoint_packet);",not_verified
+epan/dissectors/packet-fc.c,1580,register_srt_table(,"register_srt_table(proto_fc, NULL, 1, fcstat_packet, fcstat_init, NULL);",not_verified
+epan/dissectors/packet-fddi.c,523,register_conversation_table(,"register_conversation_table(proto_fddi, true, fddi_conversation_packet, fddi_endpoint_packet);",not_verified
+epan/dissectors/packet-fractalgeneratorprotocol.c,481,register_stat_tap_table_ui(,register_stat_tap_table_ui(&fgp_stat_table);,not_verified
+epan/dissectors/packet-frame.c,2169,register_conversation_filter(,"register_conversation_filter(""process"", ""Process"",",not_verified
+epan/dissectors/packet-ftp.c,192,register_export_object(,* This is the callback passed to register_export_object(),not_verified
+epan/dissectors/packet-ftp.c,301,register_export_object(,* This is the callback passed to register_export_object(),not_verified
+epan/dissectors/packet-ftp.c,1928,register_export_object(,"ftp_eo_tap = register_export_object(proto_ftp_data, ftp_eo_packet, ftp_eo_cleanup);",not_verified
+epan/dissectors/packet-gsm_a_common.c,4992,register_stat_tap_table_ui(,register_stat_tap_table_ui(&gsm_a_bssmap_stat_table);,not_verified
+epan/dissectors/packet-gsm_a_common.c,4993,register_stat_tap_table_ui(,register_stat_tap_table_ui(&gsm_a_dtap_mm_stat_table);,not_verified
+epan/dissectors/packet-gsm_a_common.c,4994,register_stat_tap_table_ui(,register_stat_tap_table_ui(&gsm_a_dtap_rr_stat_table);,not_verified
+epan/dissectors/packet-gsm_a_common.c,4995,register_stat_tap_table_ui(,register_stat_tap_table_ui(&gsm_a_dtap_cc_stat_table);,not_verified
+epan/dissectors/packet-gsm_a_common.c,4996,register_stat_tap_table_ui(,register_stat_tap_table_ui(&gsm_a_dtap_gmm_stat_table);,not_verified
+epan/dissectors/packet-gsm_a_common.c,4997,register_stat_tap_table_ui(,register_stat_tap_table_ui(&gsm_a_dtap_sms_stat_table);,not_verified
+epan/dissectors/packet-gsm_a_common.c,4998,register_stat_tap_table_ui(,register_stat_tap_table_ui(&gsm_a_dtap_sm_stat_table);,not_verified
+epan/dissectors/packet-gsm_a_common.c,4999,register_stat_tap_table_ui(,register_stat_tap_table_ui(&gsm_a_dtap_ss_stat_table);,not_verified
+epan/dissectors/packet-gsm_a_common.c,5000,register_stat_tap_table_ui(,register_stat_tap_table_ui(&gsm_a_dtap_tp_stat_table);,not_verified
+epan/dissectors/packet-gsm_a_common.c,5001,register_stat_tap_table_ui(,register_stat_tap_table_ui(&gsm_a_sacch_rr_stat_table);,not_verified
+epan/dissectors/packet-gsm_map.c,34640,register_stat_tap_table_ui(,register_stat_tap_table_ui(&gsm_map_stat_table);,not_verified
+epan/dissectors/packet-gsm_osmux.c,608,stats_tree_register(,"stats_tree_register(""osmux"", ""osmux"", ""Osmux"" STATS_TREE_MENU_SEPARATOR ""osmux"", 0,",not_verified
+epan/dissectors/packet-gtp.c,13482,register_srt_table(,"register_srt_table(proto_gtp, NULL, 1, gtpstat_packet, gtpstat_init, NULL);",not_verified
+epan/dissectors/packet-gtpv2.c,13333,register_srt_table(,"register_srt_table(proto_gtpv2, NULL, 1, gtpv2_stat_packet, gtpv2_stat_init, NULL);",not_verified
+epan/dissectors/packet-h225.c,11668,register_rtd_table(,"register_rtd_table(proto_h225_ras, ""h225"", NUM_RAS_STATS, 1, ras_message_category, h225rassrt_packet, NULL);",not_verified
+epan/dissectors/packet-h225.c,11670,register_stat_tap_table_ui(,register_stat_tap_table_ui(&h225_stat_table);,not_verified
+epan/dissectors/packet-hartip.c,2317,stats_tree_register(,"stats_tree_register(""hart_ip"", ""hart_ip"", ""HART-IP"", 0,",not_verified
+epan/dissectors/packet-hpfeeds.c,478,stats_tree_register(,"stats_tree_register(""hpfeeds"", ""hpfeeds"", ""HPFEEDS"", 0, hpfeeds_stats_tree_packet, hpfeeds_stats_tree_init, NULL);",not_verified
+epan/dissectors/packet-http.c,5216,register_follow_stream(,"register_follow_stream(proto_http, ""http_follow"", tcp_follow_conv_filter, tcp_follow_index_filter, tcp_follow_address_filter,",not_verified
+epan/dissectors/packet-http.c,5219,register_export_object(,"http_eo_tap = register_export_object(proto_http, http_eo_packet, NULL);",not_verified
+epan/dissectors/packet-http.c,5298,stats_tree_register(,"st_config = stats_tree_register(""http"", ""http"",     ""HTTP"" STATS_TREE_MENU_SEPARATOR ""Packet Counter"",   0, http_stats_tree_packet,      http_stats_tree_init, NULL );",not_verified
+epan/dissectors/packet-http.c,5300,stats_tree_register(,"st_config = stats_tree_register(""http"", ""http_req"", ""HTTP"" STATS_TREE_MENU_SEPARATOR ""Requests"",         0, http_req_stats_tree_packet,  http_req_stats_tree_init, NULL );",not_verified
+epan/dissectors/packet-http.c,5302,stats_tree_register(,"st_config = stats_tree_register(""http"", ""http_srv"", ""HTTP"" STATS_TREE_MENU_SEPARATOR ""Load Distribution"",0, http_reqs_stats_tree_packet, http_reqs_stats_tree_init, NULL );",not_verified
+epan/dissectors/packet-http.c,5304,stats_tree_register(,"st_config = stats_tree_register(""http"", ""http_seq"", ""HTTP"" STATS_TREE_MENU_SEPARATOR ""Request Sequences"",0, http_seq_stats_tree_packet,  http_seq_stats_tree_init, NULL );",not_verified
+epan/dissectors/packet-http2.c,5558,register_follow_stream(,"register_follow_stream(proto_http2, ""http2_follow"", http2_follow_conv_filter, http2_follow_index_filter, tcp_follow_address_filter,",not_verified
+epan/dissectors/packet-http2.c,5604,stats_tree_register(,"stats_tree_register(""http2"", ""http2"", ""HTTP2"", 0, http2_stats_tree_packet, http2_stats_tree_init, NULL);",not_verified
+epan/dissectors/packet-http3.c,3977,register_follow_stream(,"register_follow_stream(proto_http3, ""http3_follow"", quic_follow_conv_filter, quic_follow_index_filter, udp_follow_address_filter, udp_port_to_display, follow_quic_tap_listener, get_quic_connections_count, quic_get_sub_stream_id);",not_verified
+epan/dissectors/packet-ieee80211.c,63550,register_conversation_table(,"register_conversation_table(proto_wlan, true, wlan_conversation_packet, wlan_endpoint_packet);",not_verified
+epan/dissectors/packet-ieee802154.c,7586,register_conversation_table(,"register_conversation_table(proto_ieee802154, true, ieee802154_conversation_packet, ieee802154_endpoint_packet);",not_verified
+epan/dissectors/packet-ieee802154.c,7587,register_conversation_filter(,"register_conversation_filter(IEEE802154_PROTOABBREV_WPAN, ""IEEE 802.15.4"", ieee802154_filter_valid, ieee802154_build_filter, NULL);",not_verified
+epan/dissectors/packet-ilnp.c,519,register_conversation_table(,"register_conversation_table(proto_ilnp, true, ilnp_conversation_packet, ilnp_endpoint_packet);",not_verified
+epan/dissectors/packet-ilnp.c,520,register_conversation_filter(,"register_conversation_filter(""ilnp"", ""ILNP"", ilnp_filter_valid, ilnp_build_filter, NULL);",not_verified
+epan/dissectors/packet-ilnp.c,523,stats_tree_register_plugin(,"stats_tree_register_plugin(""ilnp"", ""ilnp_nids"", st_str_ilnp_nid, 0, ilnp_nids_stats_tree_packet, ilnp_nids_stats_tree_init, NULL);",not_verified
+epan/dissectors/packet-ilnp.c,524,stats_tree_register_plugin(,"stats_tree_register_plugin(""ilnp"", ""ilnp_l64s"", st_str_ilnp_l64, 0, ilnp_l64s_stats_tree_packet, ilnp_l64s_stats_tree_init, NULL);",not_verified
+epan/dissectors/packet-ilnp.c,525,stats_tree_register_plugin(,"stats_tree_register_plugin(""ilnp"", ""ilnp_ilvs"", st_str_ilnp_ilv, 0, ilnp_ilvs_stats_tree_packet, ilnp_ilvs_stats_tree_init, NULL);",not_verified
+epan/dissectors/packet-ilnp.c,526,stats_tree_register_plugin(,"stats_tree_register_plugin(""ilnp"", ""ilnp_ptype"", st_str_ilnp_ptype, 0, ilnp_ptype_stats_tree_packet, ilnp_ptype_stats_tree_init, NULL);",not_verified
+epan/dissectors/packet-ilnp.c,527,stats_tree_register_plugin(,"stats_tree_register_plugin(""ilnp"", ""ilnp_srcdst_nid"", st_str_ilnp_srcdst_nid, 0, ilnp_srcdst_nid_stats_tree_packet, ilnp_srcdst_nid_stats_tree_init, NULL);",not_verified
+epan/dissectors/packet-ilnp.c,528,stats_tree_register_plugin(,"stats_tree_register_plugin(""ilnp"", ""ilnp_srcdst_l64"", st_str_ilnp_srcdst_l64, 0, ilnp_srcdst_l64_stats_tree_packet, ilnp_srcdst_l64_stats_tree_init, NULL);",not_verified
+epan/dissectors/packet-ilnp.c,529,stats_tree_register_plugin(,"stats_tree_register_plugin(""ilnp"", ""ilnp_srcdst_ilv"", st_str_ilnp_srcdst_ilv, 0, ilnp_srcdst_ilv_stats_tree_packet, ilnp_srcdst_ilv_stats_tree_init, NULL);",not_verified
+epan/dissectors/packet-imf.c,1382,register_export_object(,"imf_eo_tap = register_export_object(proto_imf, imf_eo_packet, NULL);",not_verified
+epan/dissectors/packet-ip.c,3220,register_conversation_table(,"register_conversation_table(proto_ip, true, ip_conversation_packet, ip_endpoint_packet);",not_verified
+epan/dissectors/packet-ip.c,3221,register_conversation_filter(,"register_conversation_filter(""ip"", ""IPv4"", ip_filter_valid, ip_build_filter, NULL);",not_verified
+epan/dissectors/packet-ipv6.c,6012,register_conversation_table(,"register_conversation_table(proto_ipv6, true, ipv6_conversation_packet, ipv6_endpoint_packet);",not_verified
+epan/dissectors/packet-ipv6.c,6013,register_conversation_filter(,"register_conversation_filter(""ipv6"", ""IPv6"", ipv6_filter_valid, ipv6_build_filter, NULL);",not_verified
+epan/dissectors/packet-ipx.c,1597,register_conversation_table(,"register_conversation_table(proto_ipx, true, ipx_conversation_packet, ipx_endpoint_packet);",not_verified
+epan/dissectors/packet-isup.c,12283,stats_tree_register(,"stats_tree_cfg *st_config = stats_tree_register(""isup"", ""isup_msg"", ""_ISUP Messages"",",not_verified
+epan/dissectors/packet-jxta.c,2393,register_conversation_table(,"register_conversation_table(proto_jxta, true, jxta_conversation_packet, jxta_endpoint_packet);",not_verified
+epan/dissectors/packet-kerberos.c,10446,register_srt_table(,"register_srt_table(proto_kerberos, NULL, 1, krb5stat_packet, krb5stat_init, NULL);",not_verified
+epan/dissectors/packet-lbmr.c,6619,stats_tree_register(,"stats_tree_register(LBMR_TOPIC_ADVERTISEMENT_TAP_STRING,",not_verified
+epan/dissectors/packet-lbmr.c,6626,stats_tree_register(,"stats_tree_register(LBMR_TOPIC_ADVERTISEMENT_TAP_STRING,",not_verified
+epan/dissectors/packet-lbmr.c,6633,stats_tree_register(,"stats_tree_register(LBMR_TOPIC_ADVERTISEMENT_TAP_STRING,",not_verified
+epan/dissectors/packet-lbmr.c,6640,stats_tree_register(,"stats_tree_register(LBMR_TOPIC_QUERY_TAP_STRING,",not_verified
+epan/dissectors/packet-lbmr.c,6647,stats_tree_register(,"stats_tree_register(LBMR_TOPIC_QUERY_TAP_STRING,",not_verified
+epan/dissectors/packet-lbmr.c,6654,stats_tree_register(,"stats_tree_register(LBMR_PATTERN_QUERY_TAP_STRING,",not_verified
+epan/dissectors/packet-lbmr.c,6661,stats_tree_register(,"stats_tree_register(LBMR_PATTERN_QUERY_TAP_STRING,",not_verified
+epan/dissectors/packet-lbmr.c,6668,stats_tree_register(,"stats_tree_register(LBMR_QUEUE_ADVERTISEMENT_TAP_STRING,",not_verified
+epan/dissectors/packet-lbmr.c,6675,stats_tree_register(,"stats_tree_register(LBMR_QUEUE_ADVERTISEMENT_TAP_STRING,",not_verified
+epan/dissectors/packet-lbmr.c,6682,stats_tree_register(,"stats_tree_register(LBMR_QUEUE_QUERY_TAP_STRING,",not_verified
+epan/dissectors/packet-lbmr.c,6689,stats_tree_register(,"stats_tree_register(LBMR_QUEUE_QUERY_TAP_STRING,",not_verified
+epan/dissectors/packet-ldap.c,5720,register_srt_table(,"register_srt_table(proto_ldap, NULL, 1, ldapstat_packet, ldapstat_init, NULL);",not_verified
+epan/dissectors/packet-ltp.c,2202,register_conversation_table(,"register_conversation_table(proto_ltp, true, ltp_conv_packet, ltp_endp_packet);",not_verified
+epan/dissectors/packet-ltp.c,2203,register_conversation_filter(,"register_conversation_filter(""ltp"", ""LTP"", ltp_filter_valid, ltp_build_filter, NULL);",not_verified
+epan/dissectors/packet-ltp.c,2230,stats_tree_register(,"stats_tree_register(""ltp"", ""ltp"", ""DTN"" STATS_TREE_MENU_SEPARATOR ""LTP"", 0, ltp_stats_tree_packet, ltp_stats_tree_init, NULL);",not_verified
+epan/dissectors/packet-megaco.c,3860,register_rtd_table(,"register_rtd_table(proto_megaco, NULL, 1, NUM_TIMESTATS, megaco_message_type, megacostat_packet, megacostat_filtercheck);",not_verified
+epan/dissectors/packet-mgcp.c,2729,register_rtd_table(,"register_rtd_table(proto_mgcp, NULL, 1, NUM_TIMESTATS, mgcp_message_type, mgcpstat_packet, NULL);",not_verified
+epan/dissectors/packet-mp2t.c,1998,register_follow_stream(,"register_follow_stream(proto_mp2t, ""mp2t_follow"", mp2t_follow_conv_filter, mp2t_follow_index_filter, udp_follow_address_filter, udp_port_to_display, follow_tvb_tap_listener, mp2t_get_stream_count, mp2t_get_sub_stream_id);",not_verified
+epan/dissectors/packet-mpeg-pes.c,1485,register_follow_stream(,"register_follow_stream(proto_mpeg_pes, ""mpeg-pes_follow"", mp2t_follow_conv_filter, mp2t_follow_index_filter, udp_follow_address_filter, udp_port_to_display, follow_tvb_tap_listener, mp2t_get_stream_count, mp2t_get_sub_stream_id);",not_verified
+epan/dissectors/packet-mtp3.c,1131,register_stat_tap_table_ui(,register_stat_tap_table_ui(&mtp3_stat_table);,not_verified
+epan/dissectors/packet-ncp.c,1615,register_conversation_table(,"register_conversation_table(proto_ncp, false, ncp_conversation_packet, ncp_endpoint_packet);",not_verified
+epan/dissectors/packet-ncp.c,1616,register_srt_table(,"register_srt_table(proto_ncp, ""ncp_srt"", 24, ncpstat_packet, ncpstat_init, NULL);",not_verified
+epan/dissectors/packet-netperfmeter.c,855,register_stat_tap_table_ui(,register_stat_tap_table_ui(&npm_stat_table);,not_verified
+epan/dissectors/packet-nfs.c,15515,register_srt_table(,"register_srt_table(proto_nfsv4, ""nfsv4"", 1, nfsstat_packet, nfsstat_init, NULL);",not_verified
+epan/dissectors/packet-ngap.c,34768,stats_tree_register(,"stats_tree_register(""ngap"", ""ngap"", ""NGAP"", 0,",not_verified
+epan/dissectors/packet-opensafety.c,3104,register_conversation_table(,"register_conversation_table(proto_opensafety, true, opensafety_conversation_packet, opensafety_endpoint_packet);",not_verified
+epan/dissectors/packet-pfcp.c,21551,register_srt_table(,"register_srt_table(proto_pfcp, NULL, 1, pfcp_stat_packet, pfcp_stat_init, NULL);",not_verified
+epan/dissectors/packet-pingpongprotocol.c,443,register_stat_tap_table_ui(,register_stat_tap_table_ui(&pingpongprotocol_stat_table);,not_verified
+epan/dissectors/packet-quic.c,6448,register_follow_stream(,"register_follow_stream(proto_quic, ""quic_follow"", quic_follow_conv_filter, quic_follow_index_filter, udp_follow_address_filter,",not_verified
+epan/dissectors/packet-radius.c,2949,register_rtd_table(,"register_rtd_table(proto_radius, NULL, RADIUS_CAT_NUM_TIMESTATS, 1, radius_message_code, radiusstat_packet, NULL);",not_verified
+epan/dissectors/packet-rpc.c,4437,register_srt_table(,"register_srt_table(proto_rpc, NULL, 1, rpcstat_packet, rpcstat_init, rpcstat_param);",not_verified
+epan/dissectors/packet-rpc.c,4438,register_stat_tap_table_ui(,register_stat_tap_table_ui(&rpc_prog_stat_table);,not_verified
+epan/dissectors/packet-rsvp.c,10092,register_conversation_table(,"register_conversation_table(proto_rsvp, true, rsvp_conversation_packet, rsvp_endpoint_packet);",not_verified
+epan/dissectors/packet-rtsp.c,1791,stats_tree_register(,"stats_tree_register(""rtsp"",""rtsp"",""RTSP"" STATS_TREE_MENU_SEPARATOR ""Packet Counter"", 0, rtsp_stats_tree_packet, rtsp_stats_tree_init, NULL );",not_verified
+epan/dissectors/packet-sametime.c,904,stats_tree_register(,"stats_tree_register(""sametime"", ""sametime"", ""Sametime"" STATS_TREE_MENU_SEPARATOR ""Messages"", 0,",not_verified
+epan/dissectors/packet-scriptingservice.c,478,register_stat_tap_table_ui(,register_stat_tap_table_ui(&ssprotocol_stat_table);,not_verified
+epan/dissectors/packet-scsi.c,7750,register_srt_table(,"register_srt_table(proto_scsi, NULL, 1, scsistat_packet, scsistat_init, scsistat_param);",not_verified
+epan/dissectors/packet-sctp.c,5622,register_conversation_table(,"register_conversation_table(proto_sctp, false, sctp_conversation_packet, sctp_endpoint_packet);",not_verified
+epan/dissectors/packet-sip.c,7745,register_stat_tap_table_ui(,register_stat_tap_table_ui(&sip_stat_table);,not_verified
+epan/dissectors/packet-sip.c,7757,register_follow_stream(,"register_follow_stream(proto_sip, ""sip_follow"", sip_follow_conv_filter, sip_follow_index_filter, sip_follow_address_filter,",not_verified
+epan/dissectors/packet-sll.c,631,register_conversation_table(,"register_conversation_table(proto_sll, true, sll_conversation_packet, sll_endpoint_packet);",not_verified
+epan/dissectors/packet-smb-sidsnooping.c,293,register_tap_listener(,"error_string=register_tap_listener(""dcerpc"",",not_verified
+epan/dissectors/packet-smb-sidsnooping.c,307,register_tap_listener(,"error_string=register_tap_listener(""dcerpc"",",not_verified
+epan/dissectors/packet-smb.c,8049,register_tap_listener(,"error_string = register_tap_listener(""ntlmssp"", NULL, NULL,",not_verified
+epan/dissectors/packet-smb.c,22703,register_srt_table(,"register_srt_table(proto_smb, NULL, 3, smbstat_packet, smbstat_init, NULL);",not_verified
+epan/dissectors/packet-smb.c,22705,register_export_object(,"smb_eo_tap = register_export_object(proto_smb, smb_eo_packet, smb_eo_cleanup);",not_verified
+epan/dissectors/packet-smb2.c,4160,register_tap_listener(,"error_string = register_tap_listener(""ntlmssp"", NULL, NULL,",not_verified
+epan/dissectors/packet-smb2.c,17290,register_srt_table(,"register_srt_table(proto_smb2, NULL, 1, smb2stat_packet, smb2stat_init, NULL);",not_verified
+epan/dissectors/packet-smpp.c,4053,stats_tree_register(,"stats_tree_cfg *st_config = stats_tree_register(""smpp"",""smpp_commands"", ""SM_PP Operations"", 0,",not_verified
+epan/dissectors/packet-snmp.c,4199,register_srt_table(,"register_srt_table(proto_snmp, NULL, 1, snmpstat_packet, snmpstat_init, NULL);",not_verified
+epan/dissectors/packet-someip-sd.c,1323,stats_tree_register(,"stats_tree_register(""someipsd_entries"", ""someipsd_entries"", ""SOME/IP-SD Entries"", 0, someipsd_entries_stats_tree_packet, someipsd_entries_stats_tree_init, NULL);",not_verified
+epan/dissectors/packet-someip.c,5025,stats_tree_register(,"stats_tree_register(""someip_messages"", ""someip_messages"", ""SOME/IP Messages"", 0, someip_messages_stats_tree_packet, someip_messages_stats_tree_init, NULL);",not_verified
+epan/dissectors/packet-tcap.c,3525,register_conversation_filter(,"register_conversation_filter(""tcap"", ""TCAP"", tcap_conv_valid, tcap_conv_filter, NULL);",not_verified
+epan/dissectors/packet-tcp.c,12029,register_conversation_table(,"register_conversation_table(proto_tcp, false, tcpip_conversation_packet, tcpip_endpoint_packet);",not_verified
+epan/dissectors/packet-tcp.c,12030,register_conversation_filter(,"register_conversation_filter(""tcp"", ""TCP"", tcp_filter_valid, tcp_build_filter_by_id, NULL);",not_verified
+epan/dissectors/packet-tcp.c,12074,register_conversation_table(,"register_conversation_table(proto_mptcp, false, mptcpip_conversation_packet, mptcpip_endpoint_packet);",not_verified
+epan/dissectors/packet-tcp.c,12075,register_follow_stream(,"register_follow_stream(proto_tcp, ""tcp_follow"", tcp_follow_conv_filter, tcp_follow_index_filter, tcp_follow_address_filter,",not_verified
+epan/dissectors/packet-tftp.c,1164,register_export_object(,"tftp_eo_tap = register_export_object(proto_tftp, tftp_eo_packet, NULL);",not_verified
+epan/dissectors/packet-tls.c,5272,register_follow_stream(,"register_follow_stream(proto_tls, ""tls_follow"", tls_follow_conv_filter, tls_follow_index_filter, tcp_follow_address_filter,",not_verified
+epan/dissectors/packet-tr.c,794,register_conversation_table(,"register_conversation_table(proto_tr, true, tr_conversation_packet, tr_endpoint_packet);",not_verified
+epan/dissectors/packet-ucp.c,2906,stats_tree_register(,"stats_tree_cfg *st_config = stats_tree_register(""ucp"", ""ucp_messages"", ""_UCP Messages"", 0,",not_verified
+epan/dissectors/packet-udp.c,1564,register_conversation_table(,"register_conversation_table(proto_udp, false, udpip_conversation_packet, udpip_endpoint_packet);",not_verified
+epan/dissectors/packet-udp.c,1565,register_conversation_filter(,"register_conversation_filter(""udp"", ""UDP"", udp_filter_valid, udp_build_filter_by_id, NULL);",not_verified
+epan/dissectors/packet-udp.c,1566,register_follow_stream(,"register_follow_stream(proto_udp, ""udp_follow"", udp_follow_conv_filter, udp_follow_index_filter, udp_follow_address_filter,",not_verified
+epan/dissectors/packet-udx.c,1641,register_follow_stream(,"register_follow_stream(proto_udx, ""udx_follow"",",not_verified
+epan/dissectors/packet-udx.c,1650,register_conversation_table(,"register_conversation_table(proto_udx, false,",not_verified
+epan/dissectors/packet-usb-com.c,1344,register_follow_stream(,"register_follow_stream(proto_usb_com, ""cdc_data_follow"", cdc_data_follow_conv_filter, cdc_data_follow_index_filter,",not_verified
+epan/dissectors/packet-usb.c,7826,register_conversation_table(,"register_conversation_table(proto_usb, true, usb_conversation_packet, usb_endpoint_packet);",not_verified
+epan/dissectors/packet-websocket.c,1174,register_follow_stream(,"register_follow_stream(proto_websocket, ""websocket_follow"", tcp_follow_conv_filter, tcp_follow_index_filter,",not_verified
+epan/dissectors/packet-wsp.c,7394,register_stat_tap_table_ui(,register_stat_tap_table_ui(&wsp_stat_table);,not_verified
+epan/dissectors/packet-x509af.c,1542,register_export_object(,"x509af_eo_tap = register_export_object(proto_x509af, x509af_eo_packet, NULL);",not_verified
+epan/dissectors/packet-zbee-nwk.c,2469,register_conversation_table(,"register_conversation_table(proto_zbee_nwk, true, zbee_nwk_conversation_packet, zbee_nwk_endpoint_packet);",not_verified
+epan/dissectors/packet-zbee-nwk.c,2470,register_conversation_filter(,"register_conversation_filter(ZBEE_PROTOABBREV_NWK, ""ZigBee Network Layer"", zbee_nwk_filter_valid, zbee_nwk_build_filter, NULL);",not_verified
+epan/export_object.c,23,register_tap_listener (,const char* tap_listen_str;          /* string used in register_tap_listener (NULL to use protocol name) */,not_verified
+epan/export_object.c,36,register_export_object(,"register_export_object(const int proto_id, tap_packet_cb export_packet_func, export_object_gui_reset_cb reset_cb)",not_verified
+epan/export_object.h,82,register_export_object(,"WS_DLL_PUBLIC int register_export_object(const int proto_id, tap_packet_cb export_packet_func, export_object_gui_reset_cb reset_cb);",not_verified
+epan/follow.c,42,register_follow_stream(,"void register_follow_stream(const int proto_id, const char* tap_listener,",not_verified
+epan/follow.h,109,register_follow_stream(,"void register_follow_stream(const int proto_id, const char* tap_listener,",not_verified
+epan/funnel.c,120,funnel_register_menu(,"void funnel_register_menu(const char *name,",not_verified
+epan/funnel.h,293,funnel_register_menu(,"WS_DLL_PUBLIC void funnel_register_menu(const char *name,",not_verified
+epan/rtd_table.c,22,register_tap_listener (,const char* tap_listen_str;      /* string used in register_tap_listener (NULL to use protocol name) */,not_verified
+epan/rtd_table.c,65,register_rtd_table(,"register_rtd_table(const int proto_id, const char* tap_listener, unsigned num_tables, unsigned num_timestats, const value_string* vs_type,",not_verified
+epan/rtd_table.h,63,register_tap_listener (,* @param tap_listener string for register_tap_listener (NULL to just use protocol name),not_verified
+epan/rtd_table.h,70,register_rtd_table(,"WS_DLL_PUBLIC void register_rtd_table(const int proto_id, const char* tap_listener, unsigned num_tables, unsigned num_timestats, const value_string* vs_type,",not_verified
+epan/sequence_analysis.c,31,register_tap_listener (,const char* tap_listen_str;      /* string used in register_tap_listener (NULL to use protocol name) */,not_verified
+epan/srt_table.c,22,register_tap_listener (,const char* tap_listen_str;      /* string used in register_tap_listener (NULL to use protocol name) */,not_verified
+epan/srt_table.c,183,register_srt_table(,"register_srt_table(const int proto_id, const char* tap_listener, int max_tables, tap_packet_cb srt_packet_func, srt_init_cb init_cb, srt_param_handler_cb param_cb)",not_verified
+epan/srt_table.h,61,register_tap_listener (,* @param tap_listener string for register_tap_listener (NULL to just use protocol name),not_verified
+epan/srt_table.h,67,register_srt_table(,"WS_DLL_PUBLIC void register_srt_table(const int proto_id, const char* tap_listener, int max_tables,",not_verified
+epan/stat_tap_ui.c,68,register_stat_tap_ui(,"register_stat_tap_ui(stat_tap_ui *ui, void *userdata)",not_verified
+epan/stat_tap_ui.c,152,register_stat_tap_table_ui(,void register_stat_tap_table_ui(stat_tap_table_ui *ui),not_verified
+epan/stat_tap_ui.h,221,register_stat_tap_ui(,"WS_DLL_PUBLIC void register_stat_tap_ui(stat_tap_ui *ui, void *userdata);",not_verified
+epan/stat_tap_ui.h,229,register_stat_tap_table_ui(,WS_DLL_PUBLIC void register_stat_tap_table_ui(stat_tap_table_ui *ui);,not_verified
+epan/stats_tree.c,291,stats_tree_register(,"stats_tree_register(const char *tapname, const char *abbr, const char *path,",not_verified
+epan/stats_tree.c,332,stats_tree_register_plugin(,"stats_tree_register_plugin(const char *tapname, const char *abbr, const char *path,",not_verified
+epan/stats_tree.c,337,stats_tree_register(,"stats_tree_cfg *cfg = stats_tree_register(tapname, abbr, path,",not_verified
+epan/stats_tree.h,95,stats_tree_register(,"WS_DLL_PUBLIC stats_tree_cfg *stats_tree_register(const char *tapname,",not_verified
+epan/stats_tree.h,113,stats_tree_register_plugin(,"WS_DLL_PUBLIC stats_tree_cfg *stats_tree_register_plugin(const char *tapname,",not_verified
+epan/tap.c,121,register_tap_listener(,plug->register_tap_listener();,not_verified
+epan/tap.c,559,register_tap_listener(,"register_tap_listener(const char *tapname, void *tapdata, const char *fstring,",not_verified
+epan/tap.h,297,register_tap_listener(,"WS_DLL_PUBLIC GString *register_tap_listener(const char *tapname, void *tapdata,",not_verified
+epan/wslua/wslua_field.c,569,register_tap_listener(,"GString* error = register_tap_listener(""frame"",",not_verified
+epan/wslua/wslua_gui.c,137,funnel_register_menu(,"funnel_register_menu(name,",not_verified
+epan/wslua/wslua_listener.c,296,register_tap_listener(,"error = register_tap_listener(tap_type, tap, tap->filter, tap_flags, lua_tap_reset, lua_tap_packet, lua_tap_draw, NULL);",not_verified
+epan/wslua/wslua_utility.c,569,register_stat_tap_ui(,"register_stat_tap_ui(&ui_info, sc);",not_verified
+plugins/epan/falco_events/packet-falco-events.c,1874,stats_tree_register_plugin(,"stats_tree_cfg *st_config = stats_tree_register_plugin(""container_io"", ""container_io"", ""Container I/O"", 0, container_io_stats_tree_event, container_io_stats_tree_init, NULL);",not_verified
+plugins/epan/falco_events/packet-falco-events.c,1928,register_follow_stream(,"register_follow_stream(proto_syscalls[SSC_FD], ""fd_follow"", fd_follow_conv_filter, fd_follow_index_filter, fd_follow_address_filter,",not_verified
+plugins/epan/profinet/packet-dcerpc-pn-io.c,25071,register_conversation_filter(,"register_conversation_filter(""pn_io"", ""PN-IO AR"", pn_io_ar_conv_valid, pn_io_ar_conv_filter, NULL);",not_verified
+plugins/epan/profinet/packet-dcerpc-pn-io.c,25072,register_conversation_filter(,"register_conversation_filter(""pn_io"", ""PN-IO AR (with data)"", pn_io_ar_conv_valid, pn_io_ar_conv_data_filter, NULL);",not_verified
+plugins/epan/profinet/packet-dcom-cba-acco.c,5217,register_conversation_filter(,"register_conversation_filter(""cba"", ""PN-CBA"", cba_filter_valid, cba_build_filter, NULL);",not_verified
+plugins/epan/stats_tree/pinfo_stats_tree.c,327,stats_tree_register_plugin(,"stats_tree_register_plugin(""ip"", ""ip_hosts"", st_str_ipv4, 0, ipv4_hosts_stats_tree_packet, ipv4_hosts_stats_tree_init, NULL );",not_verified
+plugins/epan/stats_tree/pinfo_stats_tree.c,328,stats_tree_register_plugin(,"stats_tree_register_plugin(""ip"", ""ip_srcdst"", st_str_ipv4_srcdst, 0, ipv4_srcdst_stats_tree_packet, ipv4_srcdst_stats_tree_init, NULL );",not_verified
+plugins/epan/stats_tree/pinfo_stats_tree.c,329,stats_tree_register_plugin(,"stats_tree_register_plugin(""ip"", ""ptype"", st_str_ipv4_ptype, 0, ipv4_ptype_stats_tree_packet, ipv4_ptype_stats_tree_init, NULL );",not_verified
+plugins/epan/stats_tree/pinfo_stats_tree.c,330,stats_tree_register_plugin(,"stats_tree_register_plugin(""ip"", ""dests"", st_str_ipv4_dsts, 0, ipv4_dsts_stats_tree_packet, ipv4_dsts_stats_tree_init, NULL );",not_verified
+plugins/epan/stats_tree/pinfo_stats_tree.c,331,stats_tree_register_plugin(,"stats_tree_register_plugin(""ip"", ""ip_ttl"", st_str_ipv4_src_ttls, 0, ipv4_src_ttl_stats_tree_packet, ipv4_src_ttl_stats_tree_init, NULL);",not_verified
+plugins/epan/stats_tree/pinfo_stats_tree.c,333,stats_tree_register_plugin(,"stats_tree_register_plugin(""ipv6"", ""ipv6_hosts"", st_str_ipv6, 0, ipv6_hosts_stats_tree_packet, ipv6_hosts_stats_tree_init, NULL );",not_verified
+plugins/epan/stats_tree/pinfo_stats_tree.c,334,stats_tree_register_plugin(,"stats_tree_register_plugin(""ipv6"", ""ipv6_srcdst"", st_str_ipv6_srcdst, 0, ipv6_srcdst_stats_tree_packet, ipv6_srcdst_stats_tree_init, NULL );",not_verified
+plugins/epan/stats_tree/pinfo_stats_tree.c,335,stats_tree_register_plugin(,"stats_tree_register_plugin(""ipv6"", ""ipv6_ptype"", st_str_ipv6_ptype, 0, ipv6_ptype_stats_tree_packet, ipv6_ptype_stats_tree_init, NULL );",not_verified
+plugins/epan/stats_tree/pinfo_stats_tree.c,336,stats_tree_register_plugin(,"stats_tree_register_plugin(""ipv6"", ""ipv6_dests"", st_str_ipv6_dsts, 0, ipv6_dsts_stats_tree_packet, ipv6_dsts_stats_tree_init, NULL );",not_verified
+plugins/epan/stats_tree/pinfo_stats_tree.c,337,stats_tree_register_plugin(,"stats_tree_register_plugin(""ipv6"", ""ipv6_hop"", st_str_ipv6_src_ttls, 0, ipv6_src_ttl_stats_tree_packet, ipv6_src_ttl_stats_tree_init, NULL);",not_verified
+plugins/epan/stats_tree/pinfo_stats_tree.c,340,stats_tree_register(,"stats_tree_cfg *st_config = stats_tree_register(""frame"", ""plen"", st_str_plen, 0, plen_stats_tree_packet, plen_stats_tree_init, NULL);",not_verified
+plugins/ui/pluginifdemo/ui/uihandler.cpp,39,register_tap_listener(,"GString *error_string = register_tap_listener(""frame"", NULL, NULL, 0, reset_dialog, NULL, NULL, NULL);",not_verified

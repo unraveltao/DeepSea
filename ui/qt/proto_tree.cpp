@@ -25,7 +25,7 @@
 #include <ui/qt/utils/color_utils.h>
 #include <ui/qt/utils/coloring_rule_utils.h>
 #include <ui/qt/utils/font_manager.h>
-#include <ui/qt/utils/theme_manager.h>
+#include <ui/qt/utils/deepsea_theme.h>
 #include <ui/qt/utils/variant_pointer.h>
 #include <ui/qt/utils/wireshark_mime_data.h>
 #include <ui/qt/widgets/drag_label.h>
@@ -117,7 +117,10 @@ ProtoTree::ProtoTree(QWidget *parent, epan_dissect_t *edt_fixed) :
 
 void ProtoTree::updateStyleSheet()
 {
-    setStyleSheet(ColorUtils::itemHoverStyleSheet(QStringLiteral("QTreeView")));
+    QString sheet = ColorUtils::itemHoverStyleSheet(QStringLiteral("QTreeView"));
+    if (deepSeaThemeActive())
+        sheet += QStringLiteral("QTreeView {border: none;} QTreeView::item {padding: 4px 0;}");
+    setStyleSheet(sheet);
 }
 
 void ProtoTree::clear() {

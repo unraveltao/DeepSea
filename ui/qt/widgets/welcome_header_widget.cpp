@@ -16,7 +16,7 @@
 #include <ui/qt/main_application.h>
 #include <ui/qt/utils/zoom_scaling.h>
 #include <ui/qt/utils/software_update.h>
-#include <ui/qt/utils/theme_manager.h>
+#include <ui/qt/utils/deepsea_theme.h>
 
 #include <QWidget>
 #include <QLabel>
@@ -49,11 +49,6 @@ WelcomeHeaderWidget::WelcomeHeaderWidget(QWidget *parent) :
     // its zoom-scaled stylesheet automatically, no font handling needed here.
     connect(ThemeManager::instance(), &ThemeManager::themeChanged,
             this, &WelcomeHeaderWidget::updateStyleSheet);
-
-    // Setting the application name in the header.  The labels inherit the
-    // application (regular) font for their family; their sizes come from the
-    // stylesheet applied in updateStyleSheet().
-    header_ui_->headerTitle->setText(mainApp->applicationName());
 
     // Setting the version information
     QString vcsInfo = application_get_vcs_version_info_short();
@@ -186,6 +181,7 @@ bool WelcomeHeaderWidget::event(QEvent *event)
     case QEvent::LanguageChange:
     {
         header_ui_->retranslateUi(this);
+        updateStyleSheet();
         break;
     }
     default:
@@ -199,5 +195,12 @@ void WelcomeHeaderWidget::updateStyleSheet()
 {
     // ThemeManager::styleSheet() already resolves theme tokens and scales font
     // sizes for the current zoom level, so just apply it.
-    setStyleSheet(ThemeManager::styleSheet(QStringLiteral("widgets/welcome-header")));
+    QString sheet = ThemeManager::styleSheet(QStringLiteral("widgets/welcome-header"));
+    if (deepSeaThemeActive()) {
+        header_ui_->headerTitle->setText(tr("DeepSea · Based on Wireshark"));
+        sheet += ThemeManager::styleSheet(QStringLiteral("widgets/deepsea-home"));
+    } else {
+        header_ui_->headerTitle->setText(mainApp->applicationName());
+    }
+    setStyleSheet(sheet);
 }

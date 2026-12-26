@@ -24,6 +24,8 @@
 
 #include <ui/commandline.h>
 #include <ui/qt/utils/software_update.h>
+#include <ui/qt/utils/deepsea_theme.h>
+#include <ui/qt/utils/themes/themed_icon.h>
 
 #include <QAction>
 #include <QClipboard>
@@ -509,7 +511,7 @@ void MainWindow::setMainWindowTitle(QString title)
 {
     if (title.isEmpty()) {
         if (application_flavor_is_wireshark()) {
-            title = tr("The Wireshark Network Analyzer");
+            title = deepSeaThemeActive() ? QStringLiteral("DeepSea") : tr("The Wireshark Network Analyzer");
         } else {
             title = tr("The Stratoshark System Call and Log Analyzer");
         }
@@ -534,6 +536,10 @@ void MainWindow::setMainWindowTitle(QString title)
         }
     }
 
+#ifndef Q_OS_MACOS
+    if (deepSeaThemeActive() && title != QStringLiteral("DeepSea"))
+        title += QStringLiteral(" — DeepSea");
+#endif
     setWindowTitle(title);
     setWindowFilePath(NULL);
 }
@@ -573,7 +579,9 @@ void MainWindow::setIconForCaptureInProgress(bool capture_in_progress)
 #ifdef Q_OS_MACOS
     CocoaBridge::setCaptureIcon(capture_in_progress);
 #else
-    const QIcon &icon = capture_in_progress ? mainApp->captureIcon() : mainApp->normalIcon();
+    QIcon icon = capture_in_progress ? mainApp->captureIcon() : mainApp->normalIcon();
+    if (deepSeaThemeActive() && !capture_in_progress)
+        icon = ThemedIcon(QStringLiteral(":/svg_icons/deepsea-fin.svg"), ThemeManager::BrandPrimary);
     mainApp->setWindowIcon(icon);
     QMainWindow::setWindowIcon(icon);
 #endif

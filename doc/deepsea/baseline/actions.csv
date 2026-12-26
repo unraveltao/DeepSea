@@ -1,0 +1,622 @@
+﻿source,action_id,label,shortcut,tooltip,status_tip,checkable,containers,parity_status
+ui/qt/bluetooth_att_server_attributes_dialog.ui,actionCopy_Cell,Copy Cell,,,,false,,not_verified
+ui/qt/bluetooth_att_server_attributes_dialog.ui,actionCopy_Rows,Copy Rows,,,,false,,not_verified
+ui/qt/bluetooth_att_server_attributes_dialog.ui,actionCopy_All,Copy All,,,,false,,not_verified
+ui/qt/bluetooth_att_server_attributes_dialog.ui,actionSave_as_image,Save as image,,,,false,,not_verified
+ui/qt/bluetooth_att_server_attributes_dialog.ui,actionMark_Unmark_Row,Mark/Unmark Row,Ctrl-M,Mark/Unmark Row,,false,,not_verified
+ui/qt/bluetooth_att_server_attributes_dialog.ui,actionMark_Unmark_Cell,Mark/Unmark Cell,,,,false,,not_verified
+ui/qt/bluetooth_device_dialog.ui,actionCopy_Cell,Copy Cell,,,,false,,not_verified
+ui/qt/bluetooth_device_dialog.ui,actionCopy_Rows,Copy Rows,,,,false,,not_verified
+ui/qt/bluetooth_device_dialog.ui,actionCopy_All,Copy All,,,,false,,not_verified
+ui/qt/bluetooth_device_dialog.ui,actionSave_as_image,Save as image,,,,false,,not_verified
+ui/qt/bluetooth_device_dialog.ui,actionMark_Unmark_Row,Mark/Unmark Row,Ctrl+M,Mark/Unmark Row,,false,,not_verified
+ui/qt/bluetooth_device_dialog.ui,actionMark_Unmark_Cell,Mark/Unmark Cell,,,,false,,not_verified
+ui/qt/bluetooth_devices_dialog.ui,actionCopy_Cell,Copy Cell,,,,false,,not_verified
+ui/qt/bluetooth_devices_dialog.ui,actionCopy_Rows,Copy Rows,,,,false,,not_verified
+ui/qt/bluetooth_devices_dialog.ui,actionCopy_All,Copy All,,,,false,,not_verified
+ui/qt/bluetooth_devices_dialog.ui,actionSave_as_image,Save as image,,,,false,,not_verified
+ui/qt/bluetooth_devices_dialog.ui,actionMark_Unmark_Row,Mark/Unmark Row,Ctrl-M,Mark/Unmark Row,,false,,not_verified
+ui/qt/bluetooth_devices_dialog.ui,actionMark_Unmark_Cell,Mark/Unmark Cell,,,,false,,not_verified
+ui/qt/bluetooth_hci_summary_dialog.ui,actionCopy_Cell,Copy Cell,,,,false,,not_verified
+ui/qt/bluetooth_hci_summary_dialog.ui,actionCopy_Rows,Copy Rows,,,,false,,not_verified
+ui/qt/bluetooth_hci_summary_dialog.ui,actionCopy_All,Copy All,,,,false,,not_verified
+ui/qt/bluetooth_hci_summary_dialog.ui,actionSave_as_image,Save as image,,,,false,,not_verified
+ui/qt/bluetooth_hci_summary_dialog.ui,actionMark_Unmark_Row,Mark/Unmark Row,Ctrl+M,Mark/Unmark Row,,false,,not_verified
+ui/qt/bluetooth_hci_summary_dialog.ui,actionMark_Unmark_Cell,Mark/Unmark Cell,,,,false,,not_verified
+ui/qt/distribution_dialog.ui,actionCopy,Copy,Ctrl+C,Copy the selected rows as text,,false,,not_verified
+ui/qt/distribution_dialog.ui,actionSaveAs,Save as…,Ctrl+S,Save the table in various formats,,false,,not_verified
+ui/qt/distribution_dialog.ui,actionShowInIOGraph,Show in I/O Graph,,,,false,,not_verified
+ui/qt/expert_info_dialog.ui,actionShowError,Error,,Show error packets.,,true,,not_verified
+ui/qt/expert_info_dialog.ui,actionShowWarning,Warning,,Show warning packets.,,true,,not_verified
+ui/qt/expert_info_dialog.ui,actionShowNote,Note,,Show note packets.,,true,,not_verified
+ui/qt/expert_info_dialog.ui,actionShowChat,Chat,,Show chat packets.,,true,,not_verified
+ui/qt/expert_info_dialog.ui,actionShowComment,Comment,,Show comment packets.,,true,,not_verified
+ui/qt/iax2_analysis_dialog.ui,actionSaveAudio,Audio,,Save the audio data for both channels.,,false,,not_verified
+ui/qt/iax2_analysis_dialog.ui,actionSaveForwardAudio,Forward Stream Audio,,Save the forward stream audio data.,,false,,not_verified
+ui/qt/iax2_analysis_dialog.ui,actionSaveReverseAudio,Reverse Stream Audio,,Save the reverse stream audio data.,,false,,not_verified
+ui/qt/iax2_analysis_dialog.ui,actionSaveCsv,CSV,,Save both tables as CSV.,,false,,not_verified
+ui/qt/iax2_analysis_dialog.ui,actionSaveForwardCsv,Forward Stream CSV,,Save the forward table as CSV.,,false,,not_verified
+ui/qt/iax2_analysis_dialog.ui,actionSaveReverseCsv,Reverse Stream CSV,,Save the reverse table as CSV.,,false,,not_verified
+ui/qt/iax2_analysis_dialog.ui,actionSaveGraph,Save Graph,,Save the graph image.,,false,,not_verified
+ui/qt/iax2_analysis_dialog.ui,actionGoToPacket,Go to Packet,G,Select the corresponding packet in the packet list.,,false,,not_verified
+ui/qt/iax2_analysis_dialog.ui,actionNextProblem,Next Problem Packet,N,Go to the next problem packet,,false,,not_verified
+ui/qt/io_graph_dialog.ui,actionReset,Reset Graph,0,Reset the graph to its initial state.,,false,,not_verified
+ui/qt/io_graph_dialog.ui,actionZoomIn,Zoom In,+,Zoom In,,false,,not_verified
+ui/qt/io_graph_dialog.ui,actionZoomOut,Zoom Out,-,Zoom Out,,false,,not_verified
+ui/qt/io_graph_dialog.ui,actionMoveUp10,Move Up 10 Pixels,Up,Move Up 10 Pixels,,false,,not_verified
+ui/qt/io_graph_dialog.ui,actionMoveLeft10,Move Left 10 Pixels,Left,Move Left 10 Pixels,,false,,not_verified
+ui/qt/io_graph_dialog.ui,actionMoveRight10,Move Right 10 Pixels,Right,Move Right 10 Pixels,,false,,not_verified
+ui/qt/io_graph_dialog.ui,actionMoveDown10,Move Down 10 Pixels,Down,Move Down 10 Pixels,,false,,not_verified
+ui/qt/io_graph_dialog.ui,actionMoveUp1,Move Up 1 Pixel,Shift+Up,Move Up 1 Pixel,,false,,not_verified
+ui/qt/io_graph_dialog.ui,actionMoveLeft1,Move Left 1 Pixel,Shift+Left,Move Left 1 Pixel,,false,,not_verified
+ui/qt/io_graph_dialog.ui,actionMoveRight1,Move Right 1 Pixel,Shift+Right,Move Right 1 Pixel,,false,,not_verified
+ui/qt/io_graph_dialog.ui,actionMoveDown1,Move Down 1 Pixel,Shift+Down,Move down 1 Pixel,,false,,not_verified
+ui/qt/io_graph_dialog.ui,actionMoveUp100,Move Up 100 Pixels,Alt+Up,Move Up 100 Pixels,,false,,not_verified
+ui/qt/io_graph_dialog.ui,actionMoveLeft100,Move Left 100 Pixels,Alt+Left,Move Left 100 Pixels,,false,,not_verified
+ui/qt/io_graph_dialog.ui,actionMoveRight100,Move Right 100 Pixels,Alt+Right,Move Right 100 Pixels,,false,,not_verified
+ui/qt/io_graph_dialog.ui,actionMoveDown100,Move Down 100 Pixels,Alt+Down,Move Down 100 Pixels,,false,,not_verified
+ui/qt/io_graph_dialog.ui,actionGoToPacket,Go To Packet Under Cursor,G,Go to packet currently under the cursor,,false,,not_verified
+ui/qt/io_graph_dialog.ui,actionDragZoom,Drag / Zoom,Z,Toggle mouse drag / zoom behavior,,false,,not_verified
+ui/qt/io_graph_dialog.ui,actionToggleTimeOrigin,Capture / Session Time Origin,T,Toggle capture / session time origin,,false,,not_verified
+ui/qt/io_graph_dialog.ui,actionTimeOfDay,Time of day,,Toggle X-axis between relative time and time of day,,true,,not_verified
+ui/qt/io_graph_dialog.ui,actionLogScale,Log scale,,Toggle Y-axis between logarithmic and linear scale,,true,,not_verified
+ui/qt/io_graph_dialog.ui,actionMA,EWMA moving average,,Toggle Moving Average algorithm between EWMA and SMA,,true,,not_verified
+ui/qt/io_graph_dialog.ui,actionCrosshairs,Crosshairs,Space,Toggle crosshairs,,false,,not_verified
+ui/qt/io_graph_dialog.ui,actionLegend,Legend,,Toggle legend,,true,,not_verified
+ui/qt/io_graph_dialog.ui,actionZoomInX,Zoom In X Axis,X,Zoom In X Axis,,false,,not_verified
+ui/qt/io_graph_dialog.ui,actionZoomOutX,Zoom Out X Axis,Shift+X,Zoom Out X Axis,,false,,not_verified
+ui/qt/io_graph_dialog.ui,actionZoomInY,Zoom In Y Axis,Y,Zoom In Y Axis,,false,,not_verified
+ui/qt/io_graph_dialog.ui,actionZoomOutY,Zoom Out Y Axis,Shift+Y,Zoom Out Y Axis,,false,,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.ui,actionCopyAsCSV,Copy as CSV,Ctrl+C,Copy the tree as CSV,,false,,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.ui,actionCopyAsYAML,Copy as YAML,Ctrl+Y,Copy the tree as YAML,,false,,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.ui,action_SourceDataFrames,Data frames,,Show the data frames column,,true,,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.ui,action_SourceDataBytes,Data bytes,,Show the data bytes column,,true,,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.ui,action_SourceDataFramesBytes,Data frames/bytes,,Show the data frames/bytes column,,true,,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.ui,action_SourceRXDataFrames,RX data frames,,Show the RX data frames column,,true,,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.ui,action_SourceRXDataBytes,RX data bytes,,Show the RX data bytes column,,true,,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.ui,action_SourceRXDataFramesBytes,RX data frames/bytes,,Show the RX data frames/bytes column,,true,,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.ui,action_SourceNCFFrames,NCF frames,,Show the NCF frames column,,true,,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.ui,action_SourceNCFBytes,NCF bytes,,Show the NCF bytes column,,true,,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.ui,action_SourceNCFCount,NCF count,,Show the NCF count column,,true,,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.ui,action_SourceDataRate,Data rate,,Show the data rate column,,true,,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.ui,action_SourceRXDataRate,RX data rate,,Show the RX data rate column,,true,,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.ui,action_SourceNCFFramesBytes,NCF frames/bytes,,Show the NCF frames/bytes column,,true,,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.ui,action_SourceNCFCountBytes,NCF count/bytes,,Show the NCF count/bytes column,,true,,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.ui,action_SourceNCFFramesCount,NCF frames/count,,Show the NCF frames/count column,,true,,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.ui,action_SourceNCFFramesCountBytes,NCF frames/count/bytes,,Show the NCF frames/count/bytes column,,true,,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.ui,action_SourceNCFRate,NCF rate,,Show the NCF rate column,,true,,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.ui,action_SourceSMFrames,SM frames,,Show the SM frames column,,true,,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.ui,action_SourceSMBytes,SM bytes,,Show the SM bytes column,,true,,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.ui,action_SourceSMFramesBytes,SM frames/bytes,,Show the SM frames/bytes column,,true,,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.ui,action_SourceSMRate,SM rate,,Show the SM rate column,,true,,not_verified
+ui/qt/lbm_lbtrm_transport_dialog.ui,action_SourceAutoResizeColumns,Auto-resize columns to content,,Resize columns to content size,,false,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,actionCopyAsCSV,Copy as CSV,Ctrl+C,Copy the tree as CSV,,false,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,actionCopyAsYAML,Copy as YAML,Ctrl+Y,Copy the tree as YAML,,false,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_SourceDataFrames,Data frames,,Show the data frames column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_SourceDataBytes,Data bytes,,Show the data bytes column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_SourceDataFramesBytes,Data frames/bytes,,Show the data frames/bytes column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_SourceDataRate,Data rate,,Show the data rate column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_SourceRXDataFrames,RX data frames,,Show the RX data frames column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_SourceRXDataBytes,RX data bytes,,Show the RX data bytes column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_SourceRXDataFramesBytes,RX data frames/bytes,,Show the RX data frames/bytes column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_SourceRXDataRate,RX data rate,,Show the RX data rate column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_SourceNCFFrames,NCF frames,,Show the NCF frames column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_SourceNCFCount,NCF count,,Show the NCF count column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_SourceNCFBytes,NCF bytes,,Show the NCF bytes column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_SourceNCFFramesBytes,NCF frames/bytes,,Show the NCF frames/bytes column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_SourceNCFCountBytes,NCF count/bytes,,Show the NCF count/bytes column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_SourceNCFFramesCount,NCF frames/count,,Show the NCF frames/count column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_SourceNCFFramesCountBytes,NCF frames/count/bytes,,Show the NCF frames/count/bytes column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_SourceSMFrames,SM frames,,Show the SM frames column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_SourceSMBytes,SM bytes,,Show the SM bytes column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_SourceSMFramesBytes,SM frames/bytes,,Show the SM frames/bytes column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_SourceSMRate,SM rate,,Show the SM rate column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_SourceRSTFrames,RST frames,,Show the RST frames column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_SourceRSTBytes,RST bytes,,Show the RST bytes column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_SourceRSTFramesBytes,RST frames/bytes,,Show the RST frames/bytes column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_SourceRSTRate,RST rate,,Show the RST rate column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_ReceiverNAKFrames,NAK frames,,Show the NAK frames column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_ReceiverNAKCount,NAK count,,Show the NAK count column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_ReceiverNAKBytes,NAK bytes,,Show the NAK bytes column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_ReceiverNAKFramesCount,NAK frames/count,,Show the NAK frames/count column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_ReceiverNAKCountBytes,NAK count/bytes,,Show the NAK count/bytes column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_ReceiverNAKFramesBytes,NAK frames/bytes,,Show the NAK frames/bytes column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_ReceiverNAKFramesCountBytes,NAK frames/count/bytes,,Show the NAK frames/count/bytes column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_ReceiverNAKRate,NAK rate,,Show the NAK rate column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_ReceiverACKFrames,ACK frames,,Show the ACK frames column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_ReceiverACKBytes,ACK bytes,,Show the ACK bytes column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_ReceiverACKFramesBytes,ACK frames/bytes,,Show the ACK frames/bytes column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_ReceiverACKRate,ACK rate,,Show the ACK rate column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_ReceiverCREQFrames,CREQ frames,,Show the CREQ frames column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_ReceiverCREQBytes,CREQ bytes,,Show the CREQ bytes column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_ReceiverCREQFramesBytes,CREQ frames/bytes,,Show the CREQ frames/bytes column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_ReceiverCREQRate,CREQ rate,,Show the CREQ rate column,,true,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_SourceAutoResizeColumns,Auto-resize columns to content,,Resize columns to content size,,false,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_ReceiverAutoResizeColumns,Auto-resize columns to content,,Resize columns to content size,,false,,not_verified
+ui/qt/lbm_lbtru_transport_dialog.ui,action_SourceNCFRate,NCF rate,,Show the NCF rate column,,true,,not_verified
+ui/qt/lbm_stream_dialog.ui,actionCopyAsCSV,Copy as CSV,Ctrl+C,Copy the tree as CSV,,false,,not_verified
+ui/qt/lbm_stream_dialog.ui,actionCopyAsYAML,Copy as YAML,Ctrl+Y,Copy the tree as YAML,,false,,not_verified
+ui/qt/lte_rlc_graph_dialog.ui,actionReset,Reset Graph,0,Reset the graph to its initial state.,,false,,not_verified
+ui/qt/lte_rlc_graph_dialog.ui,actionZoomIn,Zoom In,+,Zoom In,,false,,not_verified
+ui/qt/lte_rlc_graph_dialog.ui,actionZoomOut,Zoom Out,-,Zoom Out,,false,,not_verified
+ui/qt/lte_rlc_graph_dialog.ui,actionMoveUp10,Move Up 10 Pixels,Up,Move Up 10 Pixels,,false,,not_verified
+ui/qt/lte_rlc_graph_dialog.ui,actionMoveLeft10,Move Left 10 Pixels,Left,Move Left 10 Pixels,,false,,not_verified
+ui/qt/lte_rlc_graph_dialog.ui,actionMoveRight10,Move Right 10 Pixels,Right,Move Right 10 Pixels,,false,,not_verified
+ui/qt/lte_rlc_graph_dialog.ui,actionMoveDown10,Move Down 10 Pixels,Down,Move Down 10 Pixels,,false,,not_verified
+ui/qt/lte_rlc_graph_dialog.ui,actionMoveUp1,Move Up 1 Pixel,Shift+Up,Move Up 1 Pixel,,false,,not_verified
+ui/qt/lte_rlc_graph_dialog.ui,actionMoveLeft1,Move Left 1 Pixel,Shift+Left,Move Left 1 Pixel,,false,,not_verified
+ui/qt/lte_rlc_graph_dialog.ui,actionMoveRight1,Move Right 1 Pixel,Shift+Right,Move Right 1 Pixel,,false,,not_verified
+ui/qt/lte_rlc_graph_dialog.ui,actionMoveDown1,Move Down 1 Pixel,Shift+Down,Move down 1 Pixel,,false,,not_verified
+ui/qt/lte_rlc_graph_dialog.ui,actionDragZoom,Drag / Zoom,Z,Toggle mouse drag / zoom behavior,,false,,not_verified
+ui/qt/lte_rlc_graph_dialog.ui,actionCrosshairs,Crosshairs,Space,Toggle crosshairs,,false,,not_verified
+ui/qt/lte_rlc_graph_dialog.ui,actionMoveUp100,Move Up 100 Pixels,PgUp,Move Up 100 Pixels,,false,,not_verified
+ui/qt/lte_rlc_graph_dialog.ui,actionMoveDown100,Move Up 100 Pixels,PgDown,Move Up 100 Pixels,,false,,not_verified
+ui/qt/lte_rlc_graph_dialog.ui,actionGoToPacket,Go To Packet Under Cursor,G,Go to packet currently under the cursor,,false,,not_verified
+ui/qt/lte_rlc_graph_dialog.ui,actionZoomInX,Zoom In X Axis,X,Zoom In X Axis,,false,,not_verified
+ui/qt/lte_rlc_graph_dialog.ui,actionZoomOutY,Zoom Out Y Axis,Shift+Y,Zoom Out Y Axis,,false,,not_verified
+ui/qt/lte_rlc_graph_dialog.ui,actionZoomInY,Zoom In Y Axis,Y,Zoom In Y Axis,,false,,not_verified
+ui/qt/lte_rlc_graph_dialog.ui,actionZoomOutX,Zoom Out X Axis,Shift+X,Zoom Out X Axis,,false,,not_verified
+ui/qt/lte_rlc_graph_dialog.ui,actionSwitchDirection,Switch Direction,D,Switch direction (swap between UL and DL),,false,,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.ui,actionContinue,Continue,F5,,,false,toolBar,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.ui,actionSepBeforeContinue,,,,,false,toolBar,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.ui,actionSepAfterStep,,,,,false,toolBar,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.ui,actionStepOver,Step Over,F10,,,false,toolBar,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.ui,actionStepIn,Step Into,F11,,,false,toolBar,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.ui,actionStepOut,Step Out,Shift+F11,,,false,toolBar,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.ui,actionRunToLine,Run to this line,,Run to this line,,false,toolBar,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.ui,actionOpenFile,Open File,,,,false,toolBar,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.ui,actionSaveFile,Save,Ctrl+S,,,false,toolBar,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.ui,actionSepAfterSave,,,,,false,toolBar,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.ui,actionFind,Find…,Ctrl+F,,,false,,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.ui,actionGoToLine,Go to Line…,Ctrl+G,,,false,,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.ui,actionSepAfterEditor,,,,,false,,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.ui,actionReloadLuaPlugins,Reload Lua Plugins,Ctrl+Shift+L,,,false,toolBar,not_verified
+ui/qt/lua_debugger/lua_debugger_dialog.ui,actionAddWatch,Add Watch,Ctrl+Shift+W,Add Watch,,false,,not_verified
+ui/qt/packet_dialog.ui,actionFindInPacket,Find in &Packet,Ctrl+Alt+F,,,false,,not_verified
+ui/qt/plot_dialog.ui,actionReset,Reset Plot,0,Reset the plot to its initial state.,,false,,not_verified
+ui/qt/plot_dialog.ui,actionZoomIn,Zoom In,+,Zoom In,,false,,not_verified
+ui/qt/plot_dialog.ui,actionZoomOut,Zoom Out,-,Zoom Out,,false,,not_verified
+ui/qt/plot_dialog.ui,actionMoveUp10,Move Up 10 Pixels,Up,Move Up 10 Pixels,,false,,not_verified
+ui/qt/plot_dialog.ui,actionMoveLeft10,Move Left 10 Pixels,Left,Move Left 10 Pixels,,false,,not_verified
+ui/qt/plot_dialog.ui,actionMoveRight10,Move Right 10 Pixels,Right,Move Right 10 Pixels,,false,,not_verified
+ui/qt/plot_dialog.ui,actionMoveDown10,Move Down 10 Pixels,Down,Move Down 10 Pixels,,false,,not_verified
+ui/qt/plot_dialog.ui,actionMoveUp1,Move Up 1 Pixel,Shift+Up,Move Up 1 Pixel,,false,,not_verified
+ui/qt/plot_dialog.ui,actionMoveLeft1,Move Left 1 Pixel,Shift+Left,Move Left 1 Pixel,,false,,not_verified
+ui/qt/plot_dialog.ui,actionMoveRight1,Move Right 1 Pixel,Shift+Right,Move Right 1 Pixel,,false,,not_verified
+ui/qt/plot_dialog.ui,actionMoveDown1,Move Down 1 Pixel,Shift+Down,Move down 1 Pixel,,false,,not_verified
+ui/qt/plot_dialog.ui,actionMoveUp100,Move Up 100 Pixels,Alt+Up,Move Up 100 Pixels,,false,,not_verified
+ui/qt/plot_dialog.ui,actionMoveLeft100,Move Left 100 Pixels,Alt+Left,Move Left 100 Pixels,,false,,not_verified
+ui/qt/plot_dialog.ui,actionMoveRight100,Move Right 100 Pixels,Alt+Right,Move Right 100 Pixels,,false,,not_verified
+ui/qt/plot_dialog.ui,actionMoveDown100,Move Down 100 Pixels,Alt+Down,Move Down 100 Pixels,,false,,not_verified
+ui/qt/plot_dialog.ui,actionGoToPacket,Go To Packet Under Cursor,G,Go to packet currently under the cursor,,false,,not_verified
+ui/qt/plot_dialog.ui,actionToggleTimeOrigin,Time origin,T,Toggle between time relative to first data point and time relative to capture start,,false,,not_verified
+ui/qt/plot_dialog.ui,actionLogScale,Log scale,,Toggle Y-axis between logarithmic and linear scale,,true,,not_verified
+ui/qt/plot_dialog.ui,actionCrosshairs,Crosshairs,Space,Toggle crosshairs,,true,,not_verified
+ui/qt/plot_dialog.ui,actionTopAxis,Top axis,A,Toggle top axis on and off,,true,,not_verified
+ui/qt/plot_dialog.ui,actionLegend,Legend,,Toggle legend,,true,,not_verified
+ui/qt/plot_dialog.ui,actionZoomInX,Zoom In X Axis,X,Zoom In X Axis,,false,,not_verified
+ui/qt/plot_dialog.ui,actionZoomOutX,Zoom Out X Axis,Shift+X,Zoom Out X Axis,,false,,not_verified
+ui/qt/plot_dialog.ui,actionZoomInY,Zoom In Y Axis,Y,Zoom In Y Axis,,false,,not_verified
+ui/qt/plot_dialog.ui,actionZoomOutY,Zoom Out Y Axis,Shift+Y,Zoom Out Y Axis,,false,,not_verified
+ui/qt/plot_dialog.ui,actionAddMarker,Add Marker,,,,false,,not_verified
+ui/qt/plot_dialog.ui,actionMoveMarker,Move Marker,,,,false,,not_verified
+ui/qt/plot_dialog.ui,actionShowPosMarker,Show Pos Marker,,,,true,,not_verified
+ui/qt/plot_dialog.ui,actionShowMarkersDifference,Show Markers Difference,,,,true,,not_verified
+ui/qt/plot_dialog.ui,actionDeleteMarker,Delete Marker,,,,false,,not_verified
+ui/qt/plot_dialog.ui,actionDeleteAllMarkers,Delete All,,,,false,,not_verified
+ui/qt/plot_dialog.ui,actionShowDataPointMarker,Show Markers DataPoints,,,,true,,not_verified
+ui/qt/plot_dialog.ui,actionAutoScroll,Auto Scroll,,,,true,,not_verified
+ui/qt/plot_dialog.ui,actionEnableMultiYAxes,Multiple Value Axes,,,,true,,not_verified
+ui/qt/protocol_hierarchy_dialog.ui,actionCopyAsCsv,Copy as CSV,,Copy stream list as CSV.,,false,,not_verified
+ui/qt/protocol_hierarchy_dialog.ui,actionCopyAsYaml,Copy as YAML,,Copy stream list as YAML.,,false,,not_verified
+ui/qt/protocol_hierarchy_dialog.ui,actionCopyProtoList,Copy short names,,Copy short protocol names in use.,,false,,not_verified
+ui/qt/protocol_hierarchy_dialog.ui,actionDisableProtos,Disable unused protocols,,Disable all protocols but those listed.,,false,,not_verified
+ui/qt/protocol_hierarchy_dialog.ui,actionRevertProtos,Re-enable unused protocols,,Re-enable protocols that were disabled in this dialog.,,false,,not_verified
+ui/qt/resolved_addresses_dialog.ui,actionComment,Comment,,Show the comment.,,true,,not_verified
+ui/qt/resolved_addresses_dialog.ui,actionIPv4HashTable,IPv4 Hash Table,,Show the IPv4 hash table entries.,,true,,not_verified
+ui/qt/resolved_addresses_dialog.ui,actionIPv6HashTable,IPv6 Hash Table,,Show the IPv6 hash table entries.,,true,,not_verified
+ui/qt/resolved_addresses_dialog.ui,actionShowAll,Show All,,Show all address types.,,false,,not_verified
+ui/qt/resolved_addresses_dialog.ui,actionHideAll,Hide All,,Hide all address types.,,false,,not_verified
+ui/qt/resolved_addresses_dialog.ui,actionAddressesHosts,IPv4 and IPv6 Addresses (hosts),,"Show resolved IPv4 and IPv6 host names in ""hosts"" format.",,true,,not_verified
+ui/qt/resolved_addresses_dialog.ui,actionPortNames,Port names (services),,"Show resolved port names in ""services"" format.",,true,,not_verified
+ui/qt/resolved_addresses_dialog.ui,actionEthernetAddresses,Ethernet Addresses,,"Show resolved Ethernet addresses in ""ethers"" format.",,true,,not_verified
+ui/qt/resolved_addresses_dialog.ui,actionEthernetWKA,Ethernet Well-Known Addresses,,"Show well-known Ethernet addresses in ""ethers"" format.",,true,,not_verified
+ui/qt/resolved_addresses_dialog.ui,actionEthernetManufacturers,Ethernet Manufacturers,,"Show Ethernet manufacturers in ""ethers"" format.",,true,,not_verified
+ui/qt/rtp_analysis_dialog.ui,actionExportButton,&Export,,Open export menu,,false,,not_verified
+ui/qt/rtp_analysis_dialog.ui,actionSaveCsv,CSV,,Save tables as CSV.,,false,,not_verified
+ui/qt/rtp_analysis_dialog.ui,actionSaveOneCsv,Current Tab Stream CSV,,Save the table on the current tab as CSV.,,false,,not_verified
+ui/qt/rtp_analysis_dialog.ui,actionSaveAllCsv,All Tab Streams CSV,,Save the table from all tabs as CSV.,,false,,not_verified
+ui/qt/rtp_analysis_dialog.ui,actionSaveGraph,Save Graph,,Save the graph image.,,false,,not_verified
+ui/qt/rtp_analysis_dialog.ui,actionGoToPacket,Go to Packet,G,Select the corresponding packet in the packet list.,,false,,not_verified
+ui/qt/rtp_analysis_dialog.ui,actionNextProblem,Next Problem Packet,N,Go to the next problem packet,,false,,not_verified
+ui/qt/rtp_analysis_dialog.ui,actionPrepareButton,Prepare &Filter,,Prepare a filter matching the selected streams.,,false,,not_verified
+ui/qt/rtp_analysis_dialog.ui,actionPrepareFilterOne,&Current Tab,,Prepare a filter matching current tab.,,false,,not_verified
+ui/qt/rtp_analysis_dialog.ui,actionPrepareFilterAll,&All Tabs,,Prepare a filter matching all tabs.,,false,,not_verified
+ui/qt/rtp_player_dialog.ui,actionExportButton,&Export,,Export audio of all unmuted selected channels or export payload of one channel.,,false,,not_verified
+ui/qt/rtp_player_dialog.ui,actionSaveAudioFromCursor,From &cursor,,Save audio data started at the cursor,,false,,not_verified
+ui/qt/rtp_player_dialog.ui,actionSaveAudioSyncStream,&Stream Synchronized Audio,,Save audio data synchronized to start of the earliest stream.,,false,,not_verified
+ui/qt/rtp_player_dialog.ui,actionSaveAudioSyncFile,&File Synchronized Audio,,Save audio data synchronized to start of the capture file.,,false,,not_verified
+ui/qt/rtp_player_dialog.ui,actionSavePayload,&Payload,,Save RTP payload of selected stream.,,false,,not_verified
+ui/qt/rtp_player_dialog.ui,actionReset,Reset Graph,0,Reset the graph to its initial state.,,false,,not_verified
+ui/qt/rtp_player_dialog.ui,actionZoomIn,Zoom In,+,Zoom In,,false,,not_verified
+ui/qt/rtp_player_dialog.ui,actionZoomOut,Zoom Out,-,Zoom Out,,false,,not_verified
+ui/qt/rtp_player_dialog.ui,actionMoveLeft10,Move Left 10 Pixels,Left,Move Left 10 Pixels,,false,,not_verified
+ui/qt/rtp_player_dialog.ui,actionMoveRight10,Move Right 10 Pixels,Right,Move Right 10 Pixels,,false,,not_verified
+ui/qt/rtp_player_dialog.ui,actionMoveLeft1,Move Left 1 Pixels,Shift+Left,Move Left 1 Pixels,,false,,not_verified
+ui/qt/rtp_player_dialog.ui,actionMoveRight1,Move Right 1 Pixels,Shift+Right,Move Right 1 Pixels,,false,,not_verified
+ui/qt/rtp_player_dialog.ui,actionGoToPacket,Go To Packet Under Cursor,G,Go to packet currently under the cursor,,false,,not_verified
+ui/qt/rtp_player_dialog.ui,actionGoToSetupPacketPlot,Go To Setup Packet,Shift+G,Go to setup packet of stream currently under the cursor,,false,,not_verified
+ui/qt/rtp_player_dialog.ui,actionGoToSetupPacketTree,Go To Setup Packet,Shift+G,Go to setup packet of stream currently under the cursor,,false,,not_verified
+ui/qt/rtp_player_dialog.ui,actionAudioRoutingMute,Mute,M,Mute selected streams,,false,,not_verified
+ui/qt/rtp_player_dialog.ui,actionAudioRoutingUnmute,Unmute,Shift+M,Unmute selected streams,,false,,not_verified
+ui/qt/rtp_player_dialog.ui,actionAudioRoutingMuteInvert,Invert Muting,Ctrl+M,Invert muting of selected streams,,false,,not_verified
+ui/qt/rtp_player_dialog.ui,actionAudioRoutingP,Play,,Play the stream,,false,,not_verified
+ui/qt/rtp_player_dialog.ui,actionAudioRoutingL,To Left,,Route audio to left channel of selected streams,,false,,not_verified
+ui/qt/rtp_player_dialog.ui,actionAudioRoutingLR,Left + Right,,Route audio to left and right channel of selected streams,,false,,not_verified
+ui/qt/rtp_player_dialog.ui,actionAudioRoutingR,To Right,,Route audio to right channel of selected streams,,false,,not_verified
+ui/qt/rtp_player_dialog.ui,actionRemoveStream,Remove Streams,Delete,Remove selected streams from the list,,false,,not_verified
+ui/qt/rtp_player_dialog.ui,actionSelectAll,All,Ctrl+A,Select all,,false,,not_verified
+ui/qt/rtp_player_dialog.ui,actionSelectNone,None,Ctrl+Shift+A,Clear selection,,false,,not_verified
+ui/qt/rtp_player_dialog.ui,actionSelectInvert,Invert,Ctrl+I,Invert selection,,false,,not_verified
+ui/qt/rtp_player_dialog.ui,actionPlay,Play/Pause,P,Start playing or pause playing,,false,,not_verified
+ui/qt/rtp_player_dialog.ui,actionStop,Stop,S,Stop playing,,false,,not_verified
+ui/qt/rtp_player_dialog.ui,actionInaudibleButton,I&naudible streams,,Select/Deselect inaudible streams,,false,,not_verified
+ui/qt/rtp_player_dialog.ui,actionSelectInaudible,&Select,N,Select inaudible streams,,false,,not_verified
+ui/qt/rtp_player_dialog.ui,actionDeselectInaudible,&Deselect,Shift+N,Deselect inaudible streams,,false,,not_verified
+ui/qt/rtp_player_dialog.ui,actionPrepareFilter,Prepare &Filter,,Prepare a filter matching the selected streams.,,false,,not_verified
+ui/qt/rtp_player_dialog.ui,actionReadCapture,R&efresh streams,,Read captured packets from capture in progress to player,,false,,not_verified
+ui/qt/rtp_stream_dialog.ui,actionFindReverse,Find &Reverse,,All forward/reverse stream actions,,false,,not_verified
+ui/qt/rtp_stream_dialog.ui,actionFindReverseNormal,Find &Reverse,R,Find the reverse stream matching the selected forward stream.,,false,,not_verified
+ui/qt/rtp_stream_dialog.ui,actionFindReversePair,Find All &Pairs,Shift+R,Select all streams which are paired in forward/reverse relation,,false,,not_verified
+ui/qt/rtp_stream_dialog.ui,actionFindReverseSingle,Find Only &Singles,Ctrl+R,Find all streams which don't have paired reverse stream,,false,,not_verified
+ui/qt/rtp_stream_dialog.ui,actionMarkPackets,Mark Packets,M,Mark the packets of the selected streams.,,false,,not_verified
+ui/qt/rtp_stream_dialog.ui,actionSelectAll,All,Ctrl+A,Select all,,false,,not_verified
+ui/qt/rtp_stream_dialog.ui,actionSelectNone,None,Ctrl+Shift+A,Clear selection,,false,,not_verified
+ui/qt/rtp_stream_dialog.ui,actionSelectInvert,Invert,Ctrl+I,Invert selection,,false,,not_verified
+ui/qt/rtp_stream_dialog.ui,actionGoToSetup,Go To Setup,G,Go to the setup packet for this stream.,,false,,not_verified
+ui/qt/rtp_stream_dialog.ui,actionPrepareFilter,Prepare &Filter,P,Prepare a filter matching the selected streams.,,false,,not_verified
+ui/qt/rtp_stream_dialog.ui,actionExportAsRtpDump,&Export,E,Export the stream payload as rtpdump,,false,,not_verified
+ui/qt/rtp_stream_dialog.ui,actionAnalyze,&Analyze,A,Open the analysis window for the selected streams and add it to it,,false,,not_verified
+ui/qt/rtp_stream_dialog.ui,actionCopyButton,Cop&y,,Open copy menu,,false,,not_verified
+ui/qt/rtp_stream_dialog.ui,actionCopyAsCsv,Copy as CSV,,Copy stream list as CSV.,,false,,not_verified
+ui/qt/rtp_stream_dialog.ui,actionCopyAsYaml,Copy as YAML,,Copy stream list as YAML.,,false,,not_verified
+ui/qt/sctp_chunk_statistics_dialog.ui,actionHideChunkType,Hide Chunk Type,,Remove the chunk type from the table,,false,,not_verified
+ui/qt/sctp_chunk_statistics_dialog.ui,actionChunkTypePreferences,Chunk Type Preferences,,Go to the chunk type preferences dialog to show or hide other chunk types,,false,,not_verified
+ui/qt/sctp_chunk_statistics_dialog.ui,actionShowAllChunkTypes,Show All Registered Chunk Types,,Show all chunk types with defined names,,false,,not_verified
+ui/qt/sctp_graph_arwnd_dialog.ui,actionGoToPacket,goToPacket,,Go to Packet,,false,,not_verified
+ui/qt/sctp_graph_byte_dialog.ui,actionGoToPacket,goToPacket,,Go to Packet,,false,,not_verified
+ui/qt/sctp_graph_dialog.ui,actionGoToPacket,goToPacket,,Go to Packet,,false,,not_verified
+ui/qt/sequence_dialog.ui,actionReset,Reset &Diagram,0,Reset the diagram to its initial state.,,false,,not_verified
+ui/qt/sequence_dialog.ui,actionResetDiagram,&Reset Diagram,,Reset the diagram to its initial state,,false,,not_verified
+ui/qt/sequence_dialog.ui,actionExportDiagram,&Export,,Export diagram,,false,,not_verified
+ui/qt/sequence_dialog.ui,actionZoomIn,Zoom In,+,Zoom In,,false,,not_verified
+ui/qt/sequence_dialog.ui,actionZoomOut,Zoom Out,-,Zoom Out,,false,,not_verified
+ui/qt/sequence_dialog.ui,actionMoveUp10,Move Up 10 Pixels,Up,Move Up 10 Pixels,,false,,not_verified
+ui/qt/sequence_dialog.ui,actionMoveLeft10,Move Left 10 Pixels,Left,Move Left 10 Pixels,,false,,not_verified
+ui/qt/sequence_dialog.ui,actionMoveRight10,Move Right 10 Pixels,Right,Move Right 10 Pixels,,false,,not_verified
+ui/qt/sequence_dialog.ui,actionMoveDown10,Move Down 10 Pixels,Down,Move Down 10 Pixels,,false,,not_verified
+ui/qt/sequence_dialog.ui,actionMoveUp1,Move Up 1 Pixel,Shift+Up,Move Up 1 Pixel,,false,,not_verified
+ui/qt/sequence_dialog.ui,actionMoveLeft1,Move Left 1 Pixel,Shift+Left,Move Left 1 Pixel,,false,,not_verified
+ui/qt/sequence_dialog.ui,actionMoveRight1,Move Right 1 Pixel,Shift+Right,Move Right 1 Pixel,,false,,not_verified
+ui/qt/sequence_dialog.ui,actionMoveDown1,Move Down 1 Pixel,Shift+Down,Move Down 1 Pixel,,false,,not_verified
+ui/qt/sequence_dialog.ui,actionGoToPacket,Go To Packet Under Cursor,G,Go to packet currently under the cursor,,false,,not_verified
+ui/qt/sequence_dialog.ui,actionFlowAny,All Flows,1,Show flows for all packets,,false,,not_verified
+ui/qt/sequence_dialog.ui,actionFlowTcp,TCP Flows,1,Show only TCP flow information,,false,,not_verified
+ui/qt/sequence_dialog.ui,actionGoToNextPacket,Go To Next Packet,N,Go to the next packet,,false,,not_verified
+ui/qt/sequence_dialog.ui,actionGoToPreviousPacket,Go To Previous Packet,P,Go to the previous packet,,false,,not_verified
+ui/qt/sequence_dialog.ui,actionSelectRtpStreams,Select RTP Stream,S,Select RTP stream in RTP Streams dialog,,false,,not_verified
+ui/qt/sequence_dialog.ui,actionDeselectRtpStreams,Deselect RTP Stream,D,Deselect RTP stream in RTP Streams dialog,,false,,not_verified
+ui/qt/tap_parameter_dialog.ui,actionCopyToClipboard,Copy,Ctrl+C,Copy a text representation of the tree to the clipboard,,false,,not_verified
+ui/qt/tap_parameter_dialog.ui,actionSaveAs,Save as…,Ctrl+S,Save the displayed data in various formats,,false,,not_verified
+ui/qt/tcp_stream_dialog.ui,actionReset,Reset Graph,0,Reset the graph to its initial state.,,false,,not_verified
+ui/qt/tcp_stream_dialog.ui,actionZoomIn,Zoom In,+,Zoom In,,false,,not_verified
+ui/qt/tcp_stream_dialog.ui,actionZoomOut,Zoom Out,-,Zoom Out,,false,,not_verified
+ui/qt/tcp_stream_dialog.ui,actionMoveUp10,Move Up 10 Pixels,Up,Move Up 10 Pixels,,false,,not_verified
+ui/qt/tcp_stream_dialog.ui,actionMoveLeft10,Move Left 10 Pixels,Left,Move Left 10 Pixels,,false,,not_verified
+ui/qt/tcp_stream_dialog.ui,actionMoveRight10,Move Right 10 Pixels,Right,Move Right 10 Pixels,,false,,not_verified
+ui/qt/tcp_stream_dialog.ui,actionMoveDown10,Move Down 10 Pixels,Down,Move Down 10 Pixels,,false,,not_verified
+ui/qt/tcp_stream_dialog.ui,actionMoveUp1,Move Up 1 Pixel,Shift+Up,Move Up 1 Pixel,,false,,not_verified
+ui/qt/tcp_stream_dialog.ui,actionMoveLeft1,Move Left 1 Pixel,Shift+Left,Move Left 1 Pixel,,false,,not_verified
+ui/qt/tcp_stream_dialog.ui,actionMoveRight1,Move Right 1 Pixel,Shift+Right,Move Right 1 Pixel,,false,,not_verified
+ui/qt/tcp_stream_dialog.ui,actionMoveDown1,Move Down 1 Pixel,Shift+Down,Move Down 1 Pixel,,false,,not_verified
+ui/qt/tcp_stream_dialog.ui,actionNextStream,Next Stream,PgUp,Go to the next stream in the capture,,false,,not_verified
+ui/qt/tcp_stream_dialog.ui,actionPreviousStream,Previous Stream,PgDown,Go to the previous stream in the capture,,false,,not_verified
+ui/qt/tcp_stream_dialog.ui,actionSwitchDirection,Switch Direction,D,Switch direction (swap TCP endpoints),,false,,not_verified
+ui/qt/tcp_stream_dialog.ui,actionGoToPacket,Go To Packet Under Cursor,G,Go to packet currently under the cursor,,false,,not_verified
+ui/qt/tcp_stream_dialog.ui,actionDragZoom,Drag / Zoom,Z,Toggle mouse drag / zoom behavior,,false,,not_verified
+ui/qt/tcp_stream_dialog.ui,actionLegend,Legend,,Toggle legend,,true,,not_verified
+ui/qt/tcp_stream_dialog.ui,actionToggleSequenceNumbers,Relative / Absolute Sequence Numbers,S,Toggle relative / absolute sequence numbers,,false,,not_verified
+ui/qt/tcp_stream_dialog.ui,actionToggleTimeOrigin,Capture / Session Time Origin,T,Toggle capture / session time origin,,false,,not_verified
+ui/qt/tcp_stream_dialog.ui,actionToggleUnits,Axis SI Units,U,Toggle axis SI units,,false,,not_verified
+ui/qt/tcp_stream_dialog.ui,actionCrosshairs,Crosshairs,Space,Toggle crosshairs,,false,,not_verified
+ui/qt/tcp_stream_dialog.ui,actionRoundTripTime,Round Trip Time,1,Switch to the Round Trip Time graph,,false,,not_verified
+ui/qt/tcp_stream_dialog.ui,actionThroughput,Throughput,2,Switch to the Throughput graph,,false,,not_verified
+ui/qt/tcp_stream_dialog.ui,actionStevens,Time / Sequence (Stevens),3,Switch to the Stevens-style Time / Sequence graph,,false,,not_verified
+ui/qt/tcp_stream_dialog.ui,actionWindowScaling,Window Scaling,5,Switch to the Window Scaling graph,,false,,not_verified
+ui/qt/tcp_stream_dialog.ui,actionTcptrace,Time / Sequence (tcptrace),4,Switch to the tcptrace-style Time / Sequence graph,,false,,not_verified
+ui/qt/tcp_stream_dialog.ui,actionSamplingAllPackets,All Data Packets,1,Sampling from all data packets,,false,,not_verified
+ui/qt/tcp_stream_dialog.ui,actionSamplingAllPacketsSACK,All Data Packets w/ SACK,2,Sampling from all data packets w/ SACK,,false,,not_verified
+ui/qt/tcp_stream_dialog.ui,actionSamplingRTT,Data Packets matching RTT,3,Sampling from RTT packets,,false,,not_verified
+ui/qt/tcp_stream_dialog.ui,actionSamplingKarn,Data Packets matching Karn RTT,4,Sampling from Karn RTT packets,,false,,not_verified
+ui/qt/tcp_stream_dialog.ui,actionZoomInX,Zoom In X Axis,X,Zoom In X Axis,,false,,not_verified
+ui/qt/tcp_stream_dialog.ui,actionZoomOutX,Zoom Out X Axis,Shift+X,Zoom Out X Axis,,false,,not_verified
+ui/qt/tcp_stream_dialog.ui,actionZoomInY,Zoom In Y Axis,Y,Zoom In Y Axis,,false,,not_verified
+ui/qt/tcp_stream_dialog.ui,actionZoomOutY,Zoom Out Y Axis,Shift+Y,Zoom Out Y Axis,,false,,not_verified
+ui/qt/voip_calls_dialog.ui,actionFlowSequence,Flow &Sequence,,Show flow sequence for selected calls.,,false,,not_verified
+ui/qt/voip_calls_dialog.ui,actionPrepareFilter,Prepare &Filter,,Prepare a filter matching the selected calls.,,false,,not_verified
+ui/qt/voip_calls_dialog.ui,actionCopyButton,Cop&y,,Open copy menu,,false,,not_verified
+ui/qt/voip_calls_dialog.ui,actionSelectAll,All,Ctrl+A,Select all,,false,,not_verified
+ui/qt/voip_calls_dialog.ui,actionSelectNone,None,Ctrl+Shift+A,Clear selection,,false,,not_verified
+ui/qt/voip_calls_dialog.ui,actionSelectInvert,Invert,Ctrl+I,Invert selection,,false,,not_verified
+ui/qt/voip_calls_dialog.ui,actionSelectRtpStreams,Select related RTP streams,S,Select RTP streams related to selected calls in RTP Streams dialog,,false,,not_verified
+ui/qt/voip_calls_dialog.ui,actionDeselectRtpStreams,Deselect related RTP Streams,D,Select RTP streams related to selected calls in RTP Streams dialog,,false,,not_verified
+ui/qt/wireshark_main_window.ui,actionFileOpen,&Open,Ctrl+O,Open a capture file,,false,mainToolBar | menuBar > &File,not_verified
+ui/qt/wireshark_main_window.ui,actionFileQuit,&Quit,Ctrl+Q,Quit Wireshark,,false,menuBar > &File,not_verified
+ui/qt/wireshark_main_window.ui,actionCaptureStart,&Start,Ctrl+E,Start capturing packets,,true,mainToolBar | menuBar > &Capture,not_verified
+ui/qt/wireshark_main_window.ui,actionCaptureStop,S&top,Ctrl+E,Stop capturing packets,,false,mainToolBar | menuBar > &Capture,not_verified
+ui/qt/wireshark_main_window.ui,actionFileClose,&Close,Ctrl+W,Close this capture file,,false,mainToolBar | menuBar > &File,not_verified
+ui/qt/wireshark_main_window.ui,actionDummyNoFilesFound,No files found,,,,false,menuBar > &File > Open &Recent,not_verified
+ui/qt/wireshark_main_window.ui,actionHelpContents,&User's Guide,F1,Wireshark User's Guide,,false,menuBar > &Help,not_verified
+ui/qt/wireshark_main_window.ui,actionHelpMPWireshark,Wireshark,,,,false,menuBar > &Help > Manual pages,not_verified
+ui/qt/wireshark_main_window.ui,actionHelpMPWireshark_Filter,Display Filters,,,,false,menuBar > &Help > Manual pages,not_verified
+ui/qt/wireshark_main_window.ui,actionHelpMPWireshark_FilterReference,Display Filter Reference,,,,false,menuBar > &Help > Manual pages,not_verified
+ui/qt/wireshark_main_window.ui,actionHelpMPTShark,TShark,,,,false,menuBar > &Help > Manual pages,not_verified
+ui/qt/wireshark_main_window.ui,actionHelpMPRawshark,Rawshark,,,,false,menuBar > &Help > Manual pages,not_verified
+ui/qt/wireshark_main_window.ui,actionHelpMPDumpcap,Dumpcap,,,,false,menuBar > &Help > Manual pages,not_verified
+ui/qt/wireshark_main_window.ui,actionHelpMPMergecap,Mergecap,,,,false,menuBar > &Help > Manual pages,not_verified
+ui/qt/wireshark_main_window.ui,actionHelpMPEditcap,Editcap,,,,false,menuBar > &Help > Manual pages,not_verified
+ui/qt/wireshark_main_window.ui,actionHelpMPText2pcap,Text2pcap,,,,false,menuBar > &Help > Manual pages,not_verified
+ui/qt/wireshark_main_window.ui,actionHelpWebsite,Website,,,,false,menuBar > &Help,not_verified
+ui/qt/wireshark_main_window.ui,actionHelpFAQ,FAQs,,,,false,menuBar > &Help,not_verified
+ui/qt/wireshark_main_window.ui,actionHelpDownloads,Downloads,,,,false,menuBar > &Help,not_verified
+ui/qt/wireshark_main_window.ui,actionHelpWiki,Wiki,,,,false,menuBar > &Help,not_verified
+ui/qt/wireshark_main_window.ui,actionHelpSampleCaptures,Sample Captures,,,,false,menuBar > &Help,not_verified
+ui/qt/wireshark_main_window.ui,actionHelpAbout,&About Wireshark,,,,false,menuBar > &Help,not_verified
+ui/qt/wireshark_main_window.ui,actionHelpDiscord,Discord,,,,false,menuBar > &Help,not_verified
+ui/qt/wireshark_main_window.ui,actionGoNextPacket,Next Packet,Ctrl+Down,Go to the next packet,,false,mainToolBar | menuBar > &Go,not_verified
+ui/qt/wireshark_main_window.ui,actionGoPreviousPacket,Previous Packet,Ctrl+Up,Go to the previous packet,,false,mainToolBar | menuBar > &Go,not_verified
+ui/qt/wireshark_main_window.ui,actionGoNextConversationPacket,Next Packet in Conversation,Ctrl+.,Go to the next packet in this conversation,,false,menuBar > &Go,not_verified
+ui/qt/wireshark_main_window.ui,actionGoPreviousConversationPacket,Previous Packet in Conversation,"Ctrl+,",Go to the previous packet in this conversation,,false,menuBar > &Go,not_verified
+ui/qt/wireshark_main_window.ui,actionGoNextHistoryPacket,Next Packet In History,Alt+Right,Go to the next packet in your selection history,,false,menuBar > &Go,not_verified
+ui/qt/wireshark_main_window.ui,actionGoPreviousHistoryPacket,Previous Packet In History,Alt+Left,Go to the previous packet in your selection history,,false,menuBar > &Go,not_verified
+ui/qt/wireshark_main_window.ui,actionGoFirstPacket,First Packet,Ctrl+Home,Go to the first packet,,false,mainToolBar | menuBar > &Go,not_verified
+ui/qt/wireshark_main_window.ui,actionGoLastPacket,Last Packet,Ctrl+End,Go to the last packet,,false,mainToolBar | menuBar > &Go,not_verified
+ui/qt/wireshark_main_window.ui,actionGoFirstConversationPacket,First Packet in Conversation,,Go to the first packet in this conversation,,false,menuBar > &Go,not_verified
+ui/qt/wireshark_main_window.ui,actionGoLastConversationPacket,Last Packet in Conversation,,Go to the last packet in this conversation,,false,menuBar > &Go,not_verified
+ui/qt/wireshark_main_window.ui,actionViewExpandSubtrees,E&xpand Subtrees,Shift+Right,Expand the current packet detail,,false,menuBar > &View,not_verified
+ui/qt/wireshark_main_window.ui,actionViewCollapseSubtrees,Collapse Subtrees,Shift+Left,Collapse the current packet detail,,false,menuBar > &View,not_verified
+ui/qt/wireshark_main_window.ui,actionViewExpandAll,&Expand All,Ctrl+Right,Expand packet details,,false,menuBar > &View,not_verified
+ui/qt/wireshark_main_window.ui,actionViewCollapseAll,Collapse &All,Ctrl+Left,Collapse all packet details,,false,menuBar > &View,not_verified
+ui/qt/wireshark_main_window.ui,actionGoGoToPacket,Go to Packet…,Ctrl+G,Go to specified packet,,true,mainToolBar | menuBar > &Go,not_verified
+ui/qt/wireshark_main_window.ui,actionFileMerge,&Merge…,,Merge one or more files,,false,menuBar > &File,not_verified
+ui/qt/wireshark_main_window.ui,actionFileImportFromHexDump,&Import from Hex Dump…,,Import a file,,false,menuBar > &File,not_verified
+ui/qt/wireshark_main_window.ui,actionFileSave,&Save,Ctrl+S,Save this capture file,,false,mainToolBar | menuBar > &File,not_verified
+ui/qt/wireshark_main_window.ui,actionFileSaveAs,Save &As…,Ctrl+Shift+S,Save as a different file,,false,menuBar > &File,not_verified
+ui/qt/wireshark_main_window.ui,actionFileExportPackets,Export Specified Packets…,,Export specified packets,,false,menuBar > &File,not_verified
+ui/qt/wireshark_main_window.ui,actionFileExportPacketBytes,Export Packet &Bytes…,Ctrl+Shift+X,,,false,menuBar > &File,not_verified
+ui/qt/wireshark_main_window.ui,actionFileExportTLSSessionKeys,Export TLS Session Keys…,,,,false,menuBar > &File,not_verified
+ui/qt/wireshark_main_window.ui,actionFilePrint,&Print…,Ctrl+P,,,false,menuBar > &File,not_verified
+ui/qt/wireshark_main_window.ui,actionFileSetListFiles,List Files,,,,false,menuBar > &File > File Set,not_verified
+ui/qt/wireshark_main_window.ui,actionFileSetNextFile,Next File,,,,false,menuBar > &File > File Set,not_verified
+ui/qt/wireshark_main_window.ui,actionFileSetPreviousFile,Previous File,,,,false,menuBar > &File > File Set,not_verified
+ui/qt/wireshark_main_window.ui,actionViewRedissect,Redissect Packets,,,,false,menuBar > &View,not_verified
+ui/qt/wireshark_main_window.ui,actionViewReload,&Reload,Ctrl+R,Reload this file,,false,mainToolBar | menuBar > &View,not_verified
+ui/qt/wireshark_main_window.ui,actionViewReload_as_File_Format_or_Capture,Reload as File Format/Capture,Ctrl+Shift+F,,,false,menuBar > &View,not_verified
+ui/qt/wireshark_main_window.ui,actionCaptureOptions,&Options…,Ctrl+K,Capture options,,false,mainToolBar | menuBar > &Capture,not_verified
+ui/qt/wireshark_main_window.ui,actionCaptureCaptureFilters,Capture &Filters…,,Capture filters,,false,menuBar > &Capture,not_verified
+ui/qt/wireshark_main_window.ui,actionCaptureRefreshInterfaces,Refresh Interfaces,F5,Refresh interfaces,,false,menuBar > &Capture,not_verified
+ui/qt/wireshark_main_window.ui,actionCaptureRestart,&Restart,Ctrl+R,Restart current capture,,false,mainToolBar | menuBar > &Capture,not_verified
+ui/qt/wireshark_main_window.ui,actionFileExportAsPlainText,As Plain &Text…,,,,false,menuBar > &File > Export Packet Dissections,not_verified
+ui/qt/wireshark_main_window.ui,actionFileExportAsCSV,As &CSV…,,,,false,menuBar > &File > Export Packet Dissections,not_verified
+ui/qt/wireshark_main_window.ui,actionFileExportAsCArrays,"As ""C"" &Arrays…",,,,false,menuBar > &File > Export Packet Dissections,not_verified
+ui/qt/wireshark_main_window.ui,actionFileExportAsPSML,As P&SML XML…,,,,false,menuBar > &File > Export Packet Dissections,not_verified
+ui/qt/wireshark_main_window.ui,actionFileExportAsPDML,As P&DML XML…,,,,false,menuBar > &File > Export Packet Dissections,not_verified
+ui/qt/wireshark_main_window.ui,actionFileExportAsJSON,As &JSON…,,,,false,menuBar > &File > Export Packet Dissections,not_verified
+ui/qt/wireshark_main_window.ui,actionEditCopyDescription,Description,Ctrl+Alt+Shift+D,Copy this item's description,,false,menuBar > &Edit > Copy,not_verified
+ui/qt/wireshark_main_window.ui,actionCopyListAsText,As Plain &Text,,,,false,menuBar > &Edit > Copy,not_verified
+ui/qt/wireshark_main_window.ui,actionCopyListAsCSV,As &CSV,,,,false,menuBar > &Edit > Copy,not_verified
+ui/qt/wireshark_main_window.ui,actionCopyListAsYAML,As &YAML,,,,false,menuBar > &Edit > Copy,not_verified
+ui/qt/wireshark_main_window.ui,actionCopyListAsHTML,As &HTML,,,,false,menuBar > &Edit > Copy,not_verified
+ui/qt/wireshark_main_window.ui,actionCopyAllVisibleItems,All Visible Items,Ctrl+Alt+Shift+A,,,false,menuBar > &Edit > Copy,not_verified
+ui/qt/wireshark_main_window.ui,actionCopyAllVisibleSelectedTreeItems,All Visible Selected Tree Items,,,,false,menuBar > &Edit > Copy,not_verified
+ui/qt/wireshark_main_window.ui,actionEditCopyFieldName,Field Name,Ctrl+Alt+Shift+F,Copy this item's field name,,false,menuBar > &Edit > Copy,not_verified
+ui/qt/wireshark_main_window.ui,actionEditCopyValue,Value,Ctrl+Alt+Shift+V,Copy this item's value,,false,menuBar > &Edit > Copy,not_verified
+ui/qt/wireshark_main_window.ui,actionEditCopyAsFilter,As Filter,Ctrl+Shift+C,Copy this item as a display filter,,false,menuBar > &Edit > Copy,not_verified
+ui/qt/wireshark_main_window.ui,actionAnalyzeDisplayFilters,Display &Filters…,,,,false,menuBar > &Analyze,not_verified
+ui/qt/wireshark_main_window.ui,actionAnalyzeDisplayFilterMacros,Display Filter &Macros…,,,,false,menuBar > &Analyze,not_verified
+ui/qt/wireshark_main_window.ui,actionAnalyzeApplyAsColumn,Apply as Column,Ctrl+Shift+I,Create a packet list column from the selected field.,,false,menuBar > &Analyze,not_verified
+ui/qt/wireshark_main_window.ui,actionEditFindPacket,&Find Packet…,Ctrl+F,Find a packet,,false,mainToolBar | menuBar > &Edit,not_verified
+ui/qt/wireshark_main_window.ui,actionEditFindNext,Find Ne&xt,Ctrl+N,Find the next packet,,false,menuBar > &Edit,not_verified
+ui/qt/wireshark_main_window.ui,actionEditFindPrevious,Find Pre&vious,Ctrl+B,Find the previous packet,,false,menuBar > &Edit,not_verified
+ui/qt/wireshark_main_window.ui,actionEditMarkSelected,&Mark/Unmark Selected,Ctrl+M,Mark or unmark each selected packet,,false,menuBar > &Edit,not_verified
+ui/qt/wireshark_main_window.ui,actionEditMarkAllDisplayed,Mark All Displayed,Ctrl+Shift+M,Mark all displayed packets,,false,menuBar > &Edit,not_verified
+ui/qt/wireshark_main_window.ui,actionEditUnmarkAllDisplayed,&Unmark All Displayed,Ctrl+Alt+M,Unmark all displayed packets,,false,menuBar > &Edit,not_verified
+ui/qt/wireshark_main_window.ui,actionEditNextMark,Next Mark,Ctrl+Shift+N,Go to the next marked packet,,false,menuBar > &Edit,not_verified
+ui/qt/wireshark_main_window.ui,actionEditPreviousMark,Previous Mark,Ctrl+Shift+B,Go to the previous marked packet,,false,menuBar > &Edit,not_verified
+ui/qt/wireshark_main_window.ui,actionEditIgnoreSelected,&Ignore/Unignore Selected,Ctrl+D,Ignore or unignore each selected packet,,false,menuBar > &Edit,not_verified
+ui/qt/wireshark_main_window.ui,actionEditIgnoreAllDisplayed,Ignore All Displayed,Ctrl+Shift+D,Ignore all displayed packets,,false,menuBar > &Edit,not_verified
+ui/qt/wireshark_main_window.ui,actionEditUnignoreAllDisplayed,U&nignore All Displayed,Ctrl+Alt+D,Unignore all displayed packets,,false,menuBar > &Edit,not_verified
+ui/qt/wireshark_main_window.ui,actionEditSetTimeReference,Set/Unset Time Reference,Ctrl+T,Set or unset a time reference for this packet,,false,menuBar > &Edit,not_verified
+ui/qt/wireshark_main_window.ui,actionEditUnsetAllTimeReferences,Unset All Time References,Ctrl+Alt+T,Remove all time references,,false,menuBar > &Edit,not_verified
+ui/qt/wireshark_main_window.ui,actionEditNextTimeReference,Next Time Reference,Ctrl+Alt+N,Go to the next time reference,,false,menuBar > &Edit,not_verified
+ui/qt/wireshark_main_window.ui,actionEditPreviousTimeReference,Previous Time Reference,Ctrl+Alt+B,Go to the previous time reference,,false,menuBar > &Edit,not_verified
+ui/qt/wireshark_main_window.ui,actionEditTimeShift,Time Shift…,Ctrl+Shift+T,Shift or change packet timestamps,,false,menuBar > &Edit,not_verified
+ui/qt/wireshark_main_window.ui,actionDeleteAllPacketComments,Delete All Packet Comments,,Remove all packet comments in the capture file,,false,menuBar > &Edit,not_verified
+ui/qt/wireshark_main_window.ui,actionEditInjectTLSSecrets,Inject TLS Secrets,,Embed used TLS secrets in the capture file,,false,menuBar > &Edit,not_verified
+ui/qt/wireshark_main_window.ui,actionEditInjectESPSecrets,Inject ESP Secrets,,Embed used ESP secrets in the capture file,,false,menuBar > &Edit,not_verified
+ui/qt/wireshark_main_window.ui,actionEditDiscardAllSecrets,Discard All Secrets,,Discard all decryption secrets in the capture file,,false,menuBar > &Edit,not_verified
+ui/qt/wireshark_main_window.ui,actionEditConfigurationProfiles,&Configuration Profiles…,Ctrl+Shift+A,Manage your configuration profiles,,false,menuBar > &Edit,not_verified
+ui/qt/wireshark_main_window.ui,actionEditPreferences,&Preferences…,Ctrl+Shift+P,Manage Wireshark's preferences,,false,menuBar > &Edit,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsCaptureFileProperties,Capture File Properties,Ctrl+Alt+Shift+C,Capture file properties,,false,menuBar > &Statistics,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsProtocolHierarchy,&Protocol Hierarchy,,Show a summary of protocols present in the capture file.,,false,menuBar > &Statistics,not_verified
+ui/qt/wireshark_main_window.ui,actionHelpMPCapinfos,Capinfos,,,,false,menuBar > &Help > Manual pages,not_verified
+ui/qt/wireshark_main_window.ui,actionHelpMPReordercap,Reordercap,,,,false,menuBar > &Help > Manual pages,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsTcpStreamStevens,Time Sequence (Stevens),,TCP time sequence graph (Stevens),,false,menuBar > &Statistics > TCP Stream Graphs,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsTcpStreamThroughput,Throughput,,TCP throughput,,false,menuBar > &Statistics > TCP Stream Graphs,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsTcpStreamRoundTripTime,Round Trip Time,,TCP round trip time,,false,menuBar > &Statistics > TCP Stream Graphs,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsTcpStreamWindowScaling,Window Scaling,,TCP window scaling,,false,menuBar > &Statistics > TCP Stream Graphs,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsTcpStreamTcptrace,Time Sequence (tcptrace),,TCP time sequence graph (tcptrace),,false,menuBar > &Statistics > TCP Stream Graphs,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsTcpStreamDedupTable,Duplication Table,,TCP capture-level duplicate packet table,,false,menuBar > &Statistics > TCP Stream Graphs,not_verified
+ui/qt/wireshark_main_window.ui,actionSCTPAnalyseThisAssociation,Analyse this Association,,,,false,menuBar > &Analyze > SCTP | menuBar > Telephon&y > S&CTP,not_verified
+ui/qt/wireshark_main_window.ui,actionSCTPShowAllAssociations,Show All Associations,,,,false,menuBar > &Analyze > SCTP | menuBar > Telephon&y > S&CTP,not_verified
+ui/qt/wireshark_main_window.ui,actionSCTPFilterThisAssociation,Filter this Association,,,,false,menuBar > &Analyze > SCTP | menuBar > Telephon&y > S&CTP,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsFlowGraph,Flow Graph,,Flow sequence diagram,,false,menuBar > &Statistics,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsANCP,ANCP,,ANCP statistics,,false,menuBar > &Statistics,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsBACappInstanceId,Packets sorted by Instance ID,,BACapp statistics sorted by instance ID,,false,menuBar > &Statistics > BACnet,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsBACappIP,Packets sorted by IP,,BACapp statistics sorted by IP,,false,menuBar > &Statistics > BACnet,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsBACappObjectId,Packets sorted by object type,,BACapp statistics sorted by object type,,false,menuBar > &Statistics > BACnet,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsBACappService,Packets sorted by service,,BACapp statistics sorted by service,,false,menuBar > &Statistics > BACnet,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsCollectd,Collectd,,Collectd statistics,,false,menuBar > &Statistics,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsDistribution,Distribution,,Distribution statistics,,false,menuBar > &Statistics,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsDNS,General,,DNS statistics,,false,menuBar > &Statistics > DNS,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsDNS_QR,Query-Response,,DNS Query-Response Statistics,,false,menuBar > &Statistics > DNS,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsHART_IP,HART-IP,,HART-IP statistics,,false,menuBar > &Statistics,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsHpfeeds,HPFEEDS,,hpfeeds statistics,,false,menuBar > &Statistics,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsHTTP2,HTTP2,,HTTP2 statistics,,false,menuBar > &Statistics,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsHTTPPacketCounter,Packet Counter,,HTTP packet counter,,false,menuBar > &Statistics > HTTP,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsHTTPRequests,Requests,,HTTP requests,,false,menuBar > &Statistics > HTTP,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsHTTPLoadDistribution,Load Distribution,,HTTP load distribution,,false,menuBar > &Statistics > HTTP,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsHTTPRequestSequences,Request Sequences,,HTTP Request Sequences,,false,menuBar > &Statistics > HTTP,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsPacketLengths,Packet Lengths,,Packet length statistics,,false,menuBar > &Statistics,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsSametime,Sametime,,Sametime statistics,,false,menuBar > &Statistics,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsSOMEIPmessages,SOME/IP Messages,,SOME/IP Message statistics,,false,menuBar > &Statistics > SOME/IP,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsSOMEIPSDentries,SOME/IP-SD Entries,,SOME/IP-SD Entries statistics,,false,menuBar > &Statistics > SOME/IP,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsLTP,&LTP,,LTP segment and block statistics,,false,menuBar > &Statistics > &DTN,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsBPv7,&BPv7,,BPv7 PDU and block statistics,,false,menuBar > &Statistics > &DTN,not_verified
+ui/qt/wireshark_main_window.ui,actionTelephonyISUPMessages,&ISUP Messages,,ISUP message statistics,,false,menuBar > Telephon&y,not_verified
+ui/qt/wireshark_main_window.ui,actionTelephonyOsmuxPacketCounter,Packet Counter,,Osmux packet counts,,false,menuBar > Telephon&y > Osmux,not_verified
+ui/qt/wireshark_main_window.ui,actionTelephonyRTSPPacketCounter,Packet Counter,,RTSP packet counts,,false,menuBar > Telephon&y > RTSP,not_verified
+ui/qt/wireshark_main_window.ui,actionTelephonySMPPOperations,SM&PP Operations,,SMPP operation statistics,,false,menuBar > Telephon&y,not_verified
+ui/qt/wireshark_main_window.ui,actionTelephonyUCPMessages,&UCP Messages,,UCP message statistics,,false,menuBar > Telephon&y,not_verified
+ui/qt/wireshark_main_window.ui,actionTelephonyF1APMessages,F1AP,,F1AP Messages,,false,menuBar > Telephon&y,not_verified
+ui/qt/wireshark_main_window.ui,actionTelephonyNGAPMessages,NGAP,,NGAP Messages,,false,menuBar > Telephon&y,not_verified
+ui/qt/wireshark_main_window.ui,actionTelephonyE2APMessages,E2AP,,E2AP Messages,,false,menuBar > Telephon&y,not_verified
+ui/qt/wireshark_main_window.ui,actionAnalyzeDecodeAs,Decode &As…,Ctrl+Shift+U,Change the way packets are dissected,,false,menuBar > &Analyze,not_verified
+ui/qt/wireshark_main_window.ui,actionAnalyzeReloadLuaPlugins,Reload Lua Plugins,Ctrl+Shift+L,Reload Lua plugins,,false,menuBar > &Analyze,not_verified
+ui/qt/wireshark_main_window.ui,action29West,29West,,,,false,,not_verified
+ui/qt/wireshark_main_window.ui,actionStatistics29WestTopics_Advertisements_by_Topic,Advertisements by Topic,,,,false,menuBar > &Statistics > 29West > Topics,not_verified
+ui/qt/wireshark_main_window.ui,actionStatistics29WestTopics_Advertisements_by_Source,Advertisements by Source,,,,false,menuBar > &Statistics > 29West > Topics,not_verified
+ui/qt/wireshark_main_window.ui,actionStatistics29WestTopics_Advertisements_by_Transport,Advertisements by Transport,,,,false,menuBar > &Statistics > 29West > Topics,not_verified
+ui/qt/wireshark_main_window.ui,actionStatistics29WestTopics_Queries_by_Topic,Queries by Topic,,,,false,menuBar > &Statistics > 29West > Topics,not_verified
+ui/qt/wireshark_main_window.ui,actionStatistics29WestTopics_Queries_by_Receiver,Queries by Receiver,,,,false,menuBar > &Statistics > 29West > Topics,not_verified
+ui/qt/wireshark_main_window.ui,actionStatistics29WestTopics_Wildcard_Queries_by_Pattern,Wildcard Queries by Pattern,,,,false,menuBar > &Statistics > 29West > Topics,not_verified
+ui/qt/wireshark_main_window.ui,actionStatistics29WestTopics_Wildcard_Queries_by_Receiver,Wildcard Queries by Receiver,,,,false,menuBar > &Statistics > 29West > Topics,not_verified
+ui/qt/wireshark_main_window.ui,actionStatistics29WestQueues_Advertisements_by_Queue,Advertisements by Queue,,,,false,menuBar > &Statistics > 29West > Queues,not_verified
+ui/qt/wireshark_main_window.ui,actionStatistics29WestQueues_Advertisements_by_Source,Advertisements by Source,,,,false,menuBar > &Statistics > 29West > Queues,not_verified
+ui/qt/wireshark_main_window.ui,actionStatistics29WestQueues_Queries_by_Queue,Queries by Queue,,,,false,menuBar > &Statistics > 29West > Queues,not_verified
+ui/qt/wireshark_main_window.ui,actionStatistics29WestQueues_Queries_by_Receiver,Queries by Receiver,,,,false,menuBar > &Statistics > 29West > Queues,not_verified
+ui/qt/wireshark_main_window.ui,actionStatistics29WestUIM_Streams,Streams,,,,false,menuBar > &Statistics > 29West > UIM,not_verified
+ui/qt/wireshark_main_window.ui,actionStatistics29WestLBTRM,LBT-RM,,,,false,menuBar > &Statistics > 29West,not_verified
+ui/qt/wireshark_main_window.ui,actionStatistics29WestLBTRU,LBT-RU,,,,false,menuBar > &Statistics > 29West,not_verified
+ui/qt/wireshark_main_window.ui,actionFileExportPDU,Export PDUs to File…,,,,false,menuBar > &File,not_verified
+ui/qt/wireshark_main_window.ui,actionFileStripHeaders,Strip Headers…,,Strip headers and export higher level encapsulations to file,,false,menuBar > &File,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsIOGraph,&I/O Graphs,,Create graphs based on display filter fields,,false,menuBar > &Statistics,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsPlot,Plots,,Plot display filter fields over time,,false,menuBar > &Statistics,not_verified
+ui/qt/wireshark_main_window.ui,actionViewMainToolbar,&Main Toolbar,,Show or hide the main toolbar,,true,menuBar > &View,not_verified
+ui/qt/wireshark_main_window.ui,actionViewFilterToolbar,&Filter Toolbar,,Show or hide the display filter toolbar,,true,menuBar > &View,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsConversations,&Conversations,,Conversations at different protocol levels,,false,menuBar > &Statistics,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsEndpoints,&Endpoints,,Endpoints at different protocol levels,,false,menuBar > &Statistics,not_verified
+ui/qt/wireshark_main_window.ui,actionViewColorizePacketList,Colorize Packet List,,Draw packets using your coloring rules,,true,mainToolBar | menuBar > &View,not_verified
+ui/qt/wireshark_main_window.ui,actionViewZoomIn,&Zoom In,Ctrl++,Enlarge the main window text,,false,mainToolBar | menuBar > &View > &Zoom,not_verified
+ui/qt/wireshark_main_window.ui,actionViewZoomOut,Zoom Out,Ctrl+-,Shrink the main window text,,false,mainToolBar | menuBar > &View > &Zoom,not_verified
+ui/qt/wireshark_main_window.ui,actionViewNormalSize,Normal Size,Ctrl+0,Return the main window text to its normal size,,false,mainToolBar | menuBar > &View > &Zoom,not_verified
+ui/qt/wireshark_main_window.ui,actionViewPinSelectedRows,Pin Selected Rows,,"Keep the selected packets at the top of the packet list, or unpin them if they are all pinned",,false,menuBar > &View,not_verified
+ui/qt/wireshark_main_window.ui,actionViewUnpinAllRows,Unpin All Rows,,Unpin all of the packets pinned to the top of the packet list,,false,menuBar > &View,not_verified
+ui/qt/wireshark_main_window.ui,actionViewResetLayout,Reset Layout,Ctrl+Shift+W,Reset layout to default size,,false,mainToolBar | menuBar > &View,not_verified
+ui/qt/wireshark_main_window.ui,actionViewResizeColumns,Resize Columns,Ctrl+Shift+R,Resize packet list columns to fit contents,,false,mainToolBar | menuBar > &View,not_verified
+ui/qt/wireshark_main_window.ui,actionViewTimeDisplayFormatDateYMDandTimeOfDay,Date and Time of Day (1970-01-01 01:02:03.123456),Ctrl+Alt+1,Show packet times as the date and time of day.,,true,menuBar > &View > &Time Display Format,not_verified
+ui/qt/wireshark_main_window.ui,actionViewTimeDisplayFormatDateYDOYandTimeOfDay,"Year, Day of Year, and Time of Day (1970/001 01:02:03.123456)",,"Show packet times as the year, day of the year and time of day.",,true,menuBar > &View > &Time Display Format,not_verified
+ui/qt/wireshark_main_window.ui,actionViewTimeDisplayFormatTimeOfDay,Time of Day (01:02:03.123456),Ctrl+Alt+2,Show packet times as the date and time of day.,,true,menuBar > &View > &Time Display Format,not_verified
+ui/qt/wireshark_main_window.ui,actionViewTimeDisplayFormatSecondsSinceEpoch,Seconds Since 1970-01-01,Ctrl+Alt+3,Show packet times as the seconds since the UNIX / POSIX epoch (1970-01-01).,,true,menuBar > &View > &Time Display Format,not_verified
+ui/qt/wireshark_main_window.ui,actionViewTimeDisplayFormatSecondsSinceCaptureStart,Seconds Since Capture Start,,Show packet times as seconds since the start of the capture file.,,true,menuBar > &View > &Time Display Format,not_verified
+ui/qt/wireshark_main_window.ui,actionViewTimeDisplayFormatSecondsSinceFirstCapturedPacket,Seconds Since First Captured Packet,Ctrl+Alt+4,Show packet times as the seconds since the first captured packet.,,true,menuBar > &View > &Time Display Format,not_verified
+ui/qt/wireshark_main_window.ui,actionViewTimeDisplayFormatSecondsSincePreviousCapturedPacket,Seconds Since Previous Captured Packet,Ctrl+Alt+5,Show packet times as the seconds since the previous captured packet.,,true,menuBar > &View > &Time Display Format,not_verified
+ui/qt/wireshark_main_window.ui,actionViewTimeDisplayFormatSecondsSincePreviousDisplayedPacket,Seconds Since Previous Displayed Packet,Ctrl+Alt+6,Show packet times as the seconds since the previous displayed packet.,,true,menuBar > &View > &Time Display Format,not_verified
+ui/qt/wireshark_main_window.ui,actionViewTimeDisplayFormatUTCDateYMDandTimeOfDay,UTC Date and Time of Day (1970-01-01 01:02:03.123456Z),Ctrl+Alt+7,Show packet times as the UTC date and time of day.,,true,menuBar > &View > &Time Display Format,not_verified
+ui/qt/wireshark_main_window.ui,actionViewTimeDisplayFormatUTCDateYDOYandTimeOfDay,"UTC Year, Day of Year, and Time of Day (1970/001 01:02:03.123456Z)",,"Show packet times as the UTC year, day of the year and time of day.",,true,menuBar > &View > &Time Display Format,not_verified
+ui/qt/wireshark_main_window.ui,actionViewTimeDisplayFormatUTCTimeOfDay,UTC Time of Day (01:02:03.123456Z),Ctrl+Alt+8,Show packet times as the UTC time of day.,,true,menuBar > &View > &Time Display Format,not_verified
+ui/qt/wireshark_main_window.ui,actionViewTimeDisplayFormatPrecisionAutomatic,Automatic (from capture file),,Use the time precision indicated in the capture file.,,true,menuBar > &View > &Time Display Format,not_verified
+ui/qt/wireshark_main_window.ui,actionViewTimeDisplayFormatPrecisionSeconds,Seconds,,,,true,menuBar > &View > &Time Display Format,not_verified
+ui/qt/wireshark_main_window.ui,actionViewTimeDisplayFormatPrecision100Milliseconds,Tenths of a second,,,,true,menuBar > &View > &Time Display Format,not_verified
+ui/qt/wireshark_main_window.ui,actionViewTimeDisplayFormatPrecision10Milliseconds,Hundredths of a second,,,,true,menuBar > &View > &Time Display Format,not_verified
+ui/qt/wireshark_main_window.ui,actionViewTimeDisplayFormatPrecisionMilliseconds,Milliseconds,,,,true,menuBar > &View > &Time Display Format,not_verified
+ui/qt/wireshark_main_window.ui,actionViewTimeDisplayFormatPrecision100Microseconds,Tenths of a millisecond,,,,true,menuBar > &View > &Time Display Format,not_verified
+ui/qt/wireshark_main_window.ui,actionViewTimeDisplayFormatPrecision10Microseconds,Hundredths of a millisecond,,,,true,menuBar > &View > &Time Display Format,not_verified
+ui/qt/wireshark_main_window.ui,actionViewTimeDisplayFormatPrecisionMicroseconds,Microseconds,,,,true,menuBar > &View > &Time Display Format,not_verified
+ui/qt/wireshark_main_window.ui,actionViewTimeDisplayFormatPrecision100Nanoseconds,Tenths of a microsecond,,,,true,menuBar > &View > &Time Display Format,not_verified
+ui/qt/wireshark_main_window.ui,actionViewTimeDisplayFormatPrecision10Nanoseconds,Hundredths of a microsecond,,,,true,menuBar > &View > &Time Display Format,not_verified
+ui/qt/wireshark_main_window.ui,actionViewTimeDisplayFormatPrecisionNanoseconds,Nanoseconds,,,,true,menuBar > &View > &Time Display Format,not_verified
+ui/qt/wireshark_main_window.ui,actionViewTimeDisplaySecondsWithHoursAndMinutes,Display Seconds With Hours and Minutes,,Display seconds with hours and minutes,,true,menuBar > &View > &Time Display Format,not_verified
+ui/qt/wireshark_main_window.ui,actionViewNameResolutionPhysical,Resolve &Physical Addresses,,Show names for known MAC addresses. Lookups use a local database.,,true,menuBar > &View > Name Resol&ution,not_verified
+ui/qt/wireshark_main_window.ui,actionViewNameResolutionNetwork,Resolve &Network Addresses,,"Show names for known IPv4, IPv6, and IPX addresses. Lookups can generate network traffic.",,true,menuBar > &View > Name Resol&ution,not_verified
+ui/qt/wireshark_main_window.ui,actionViewNameResolutionTransport,Resolve &Transport Addresses,,"Show names for known TCP, UDP, and SCTP services. Lookups can generate traffic on some systems.",,true,menuBar > &View > Name Resol&ution,not_verified
+ui/qt/wireshark_main_window.ui,actionViewWirelessToolbar,Wire&less Toolbar,,Show or hide the wireless toolbar,,true,menuBar > &View,not_verified
+ui/qt/wireshark_main_window.ui,actionViewStatusBar,&Status Bar,,Show or hide the status bar,,true,menuBar > &View,not_verified
+ui/qt/wireshark_main_window.ui,actionViewPacketList,Packet &List,,Show or hide the packet list,,true,menuBar > &View,not_verified
+ui/qt/wireshark_main_window.ui,actionViewPacketDetails,Packet &Details,,Show or hide the packet details,,true,menuBar > &View,not_verified
+ui/qt/wireshark_main_window.ui,actionViewPacketBytes,Packet &Bytes,,Show or hide the packet bytes,,true,menuBar > &View,not_verified
+ui/qt/wireshark_main_window.ui,actionViewPacketDiagram,Packet &Diagram,,Show or hide the packet diagram,,true,menuBar > &View,not_verified
+ui/qt/wireshark_main_window.ui,actionViewInternalsConversationHashTables,&Conversation Hash Tables,,Show each conversation hash table,,false,menuBar > &View > Internals,not_verified
+ui/qt/wireshark_main_window.ui,actionViewInternalsDissectorTables,&Dissector Tables,,Show each dissector table and its entries,,false,menuBar > &View > Internals,not_verified
+ui/qt/wireshark_main_window.ui,actionViewInternalsSupportedProtocols,&Supported Protocols,,Show the currently supported protocols and display filter fields,,false,menuBar > &View > Internals,not_verified
+ui/qt/wireshark_main_window.ui,actionViewInternalsKeyboardShortcuts,&Keyboard Shortcuts,,Show the current keyboard shortcuts,,false,menuBar > &View > Internals,not_verified
+ui/qt/wireshark_main_window.ui,actionViewInternalsThemeDebug,&Theme Debug,,"Show the active theme, main window geometry, and live widget info",,false,menuBar > &View > Internals,not_verified
+ui/qt/wireshark_main_window.ui,actionViewInternalsThemeDesigner,Theme D&esigner…,,"Create, copy, edit, import and export personal themes",,false,menuBar > &View > Internals,not_verified
+ui/qt/wireshark_main_window.ui,actionTelephonyGsmMapSummary,MAP Summary,,GSM MAP summary statistics,,false,,not_verified
+ui/qt/wireshark_main_window.ui,actionTelephonyLteMacStatistics,MAC Statistics,,LTE MAC statistics,,false,,not_verified
+ui/qt/wireshark_main_window.ui,actionTelephonyLteRlcStatistics,RLC Statistics,,LTE RLC statistics,,false,,not_verified
+ui/qt/wireshark_main_window.ui,actionTelephonyLteRlcGraph,RLC &Graph,,LTE RLC graph,,false,,not_verified
+ui/qt/wireshark_main_window.ui,actionTelephonyMtp3Summary,MTP3 Summary,,MTP3 summary statistics,,false,,not_verified
+ui/qt/wireshark_main_window.ui,actionTelephonyVoipCalls,&VoIP Calls,,All VoIP Calls,,false,menuBar > Telephon&y,not_verified
+ui/qt/wireshark_main_window.ui,actionTelephonySipFlows,SIP &Flows,,SIP Flows,,false,,not_verified
+ui/qt/wireshark_main_window.ui,actionTelephonyRtpStreams,RTP Streams,,,,false,menuBar > Telephon&y > &RTP,not_verified
+ui/qt/wireshark_main_window.ui,actionViewColoringRules,&Coloring Rules…,,Edit the packet list coloring rules.,,false,menuBar > &View,not_verified
+ui/qt/wireshark_main_window.ui,actionViewTaggingRules,&Tagging Rules…,,Edit the packet tagging rules.,,false,menuBar > &View,not_verified
+ui/qt/wireshark_main_window.ui,actionBluetoothATT_Server_Attributes,Bluetooth ATT Server Attributes,,,,false,menuBar > &Wireless,not_verified
+ui/qt/wireshark_main_window.ui,actionBluetoothDevices,Bluetooth Devices,,,,false,menuBar > &Wireless,not_verified
+ui/qt/wireshark_main_window.ui,actionBluetoothHCI_Summary,Bluetooth HCI Summary,,,,false,menuBar > &Wireless,not_verified
+ui/qt/wireshark_main_window.ui,actionViewShowPacketInNewWindow,Show Packet in New &Window,,Show this packet in a separate window.,,false,menuBar > &View,not_verified
+ui/qt/wireshark_main_window.ui,actionContextShowLinkedPacketInNewWindow,Show Linked Packet in New Window,,Show the linked packet in a separate window.,,false,,not_verified
+ui/qt/wireshark_main_window.ui,actionGoAutoScroll,Auto Scroll in Li&ve Capture,,Automatically scroll to the last packet during a live capture.,,true,mainToolBar | menuBar > &Go,not_verified
+ui/qt/wireshark_main_window.ui,actionAggregationView,Aggregate Packets,,,,true,mainToolBar | menuBar > &View,not_verified
+ui/qt/wireshark_main_window.ui,actionAnalyzeExpertInfo,Expert Information,,Show expert notifications,,false,menuBar > &Analyze,not_verified
+ui/qt/wireshark_main_window.ui,actionDisplayFilterExpression,Display Filter &Expression…,,Add an expression to the display filter.,,false,menuBar > &Analyze,not_verified
+ui/qt/wireshark_main_window.ui,actionStatistics_REGISTER_STAT_GROUP_UNSORTED,REGISTER_STAT_GROUP_UNSORTED,,"Start of ""REGISTER_STAT_GROUP_UNSORTED""",,false,menuBar > &Statistics,not_verified
+ui/qt/wireshark_main_window.ui,actionStatistics_REGISTER_STAT_GROUP_RSERPOOL,REGISTER_STAT_GROUP_RSERPOOL,,"Start of ""REGISTER_STAT_GROUP_RSERPOOL""",,false,menuBar > &Statistics,not_verified
+ui/qt/wireshark_main_window.ui,actionTelephonyANSIPlaceholder,No ANSI statistics registered,,,,false,menuBar > Telephon&y > &ANSI,not_verified
+ui/qt/wireshark_main_window.ui,actionTelephonyGSMPlaceholder,No GSM statistics registered,,,,false,menuBar > Telephon&y > &GSM,not_verified
+ui/qt/wireshark_main_window.ui,actionTelephonyLTEPlaceholder,No LTE statistics registered,,,,false,menuBar > Telephon&y > &3GPP Uu,not_verified
+ui/qt/wireshark_main_window.ui,actionTelephonyMTP3Placeholder,No MTP3 statistics registered,,,,false,menuBar > Telephon&y > &MTP3,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsResolvedAddresses,Resolved Addresses,,Show each table of resolved addresses as copyable text.,,false,menuBar > &Statistics,not_verified
+ui/qt/wireshark_main_window.ui,actionViewColorizeConversation1,Color &1,Ctrl+1,Mark the current conversation with its own color.,,false,menuBar > &View > Colorize Conversation,not_verified
+ui/qt/wireshark_main_window.ui,actionViewColorizeConversation2,Color &2,Ctrl+2,Mark the current conversation with its own color.,,false,menuBar > &View > Colorize Conversation,not_verified
+ui/qt/wireshark_main_window.ui,actionViewColorizeConversation3,Color &3,Ctrl+3,Mark the current conversation with its own color.,,false,menuBar > &View > Colorize Conversation,not_verified
+ui/qt/wireshark_main_window.ui,actionViewColorizeConversation4,Color &4,Ctrl+4,Mark the current conversation with its own color.,,false,menuBar > &View > Colorize Conversation,not_verified
+ui/qt/wireshark_main_window.ui,actionViewColorizeConversation5,Color &5,Ctrl+5,Mark the current conversation with its own color.,,false,menuBar > &View > Colorize Conversation,not_verified
+ui/qt/wireshark_main_window.ui,actionViewColorizeConversation6,Color &6,Ctrl+6,Mark the current conversation with its own color.,,false,menuBar > &View > Colorize Conversation,not_verified
+ui/qt/wireshark_main_window.ui,actionViewColorizeConversation7,Color &7,Ctrl+7,Mark the current conversation with its own color.,,false,menuBar > &View > Colorize Conversation,not_verified
+ui/qt/wireshark_main_window.ui,actionViewColorizeConversation8,Color &8,Ctrl+8,Mark the current conversation with its own color.,,false,menuBar > &View > Colorize Conversation,not_verified
+ui/qt/wireshark_main_window.ui,actionViewColorizeConversation9,Color &9,Ctrl+9,Mark the current conversation with its own color.,,false,menuBar > &View > Colorize Conversation,not_verified
+ui/qt/wireshark_main_window.ui,actionViewColorizeConversation10,Color 1&0,,Mark the current conversation with its own color.,,false,menuBar > &View > Colorize Conversation,not_verified
+ui/qt/wireshark_main_window.ui,actionViewColorizeNewColoringRule,New Coloring Rule…,,Create a new coloring rule based on this field.,,false,menuBar > &View > Colorize Conversation,not_verified
+ui/qt/wireshark_main_window.ui,actionViewColorizeResetColorization,Reset Colorization,Ctrl+Space,Reset colorized conversations.,,false,menuBar > &View > Colorize Conversation,not_verified
+ui/qt/wireshark_main_window.ui,actionTelephonyRtpStreamAnalysis,RTP Stream Analysis,,RTP Stream Analysis for selected stream. Press CTRL key for adding reverse stream too.,,false,menuBar > Telephon&y > &RTP,not_verified
+ui/qt/wireshark_main_window.ui,actionTelephonyRtpPlayer,RTP Player,,Play selected stream. Press CTRL key for playing reverse stream too.,,false,menuBar > Telephon&y > &RTP,not_verified
+ui/qt/wireshark_main_window.ui,actionTelephonyIax2StreamAnalysis,IA&X2 Stream Analysis,,IAX2 Stream Analysis,,false,menuBar > Telephon&y,not_verified
+ui/qt/wireshark_main_window.ui,actionViewEditResolvedName,Edit Resolved Name,,Manually edit a name resolution entry.,,false,menuBar > &View > Name Resol&ution,not_verified
+ui/qt/wireshark_main_window.ui,actionAnalyzeEnabledProtocols,Enabled Protocols…,Ctrl+Shift+E,Enable and disable specific protocols,,false,menuBar > &Analyze,not_verified
+ui/qt/wireshark_main_window.ui,actionAnalyzeShowPacketBytes,Show Packet Bytes…,Ctrl+Shift+O,,,false,menuBar > &Analyze,not_verified
+ui/qt/wireshark_main_window.ui,actionContextWikiProtocolPage,Wiki Protocol Page,,Open the Wireshark wiki page for this protocol.,,false,,not_verified
+ui/qt/wireshark_main_window.ui,actionContextFilterFieldReference,Filter Field Reference,,Open the display filter reference page for this filter field.,,false,,not_verified
+ui/qt/wireshark_main_window.ui,actionGoGoToLinkedPacket,Go to &Linked Packet,,Go to the packet referenced by the selected field.,,false,menuBar > &Go,not_verified
+ui/qt/wireshark_main_window.ui,actionStatisticsUdpMulticastStreams,UDP Multicast Streams,,Show UTP multicast stream statistics.,,false,menuBar > &Statistics,not_verified
+ui/qt/wireshark_main_window.ui,actionWirelessWlanStatistics,WLAN Traffic,,Show IEEE 802.11 wireless LAN statistics.,,false,menuBar > &Wireless,not_verified
+ui/qt/wireshark_main_window.ui,actionNewDisplayFilterExpression,,,Add a display filter button.,,false,displayFilterToolBar,not_verified
+ui/qt/wireshark_main_window.ui,actionToolsFirewallAclRules,Firewall ACL Rules,,Create firewall ACL rules,,false,menuBar > &Tools,not_verified
+ui/qt/wireshark_main_window.ui,actionViewFullScreen,&Full Screen,,,,true,menuBar > &View,not_verified
+ui/qt/wireshark_main_window.ui,actionViewAppearanceMode,Appearance Mode,,"Switch between the System, Light and Dark appearance modes",,false,,not_verified
+ui/qt/wireshark_main_window.ui,actionToolsCredentials,Credentials,,,,false,menuBar > &Tools,not_verified
+ui/qt/wireshark_main_window.ui,actionToolsMacLookup,MAC Address Blocks,,,,false,menuBar > &Tools,not_verified
+ui/qt/wireshark_main_window.ui,actionToolsTLSKeylog,TLS Keylog Launcher,,,,false,menuBar > &Tools,not_verified
+ui/qt/wireshark_main_window.ui,actionHelpReleaseNotes,Release Notes,,,,false,menuBar > &Help,not_verified
+ui/qt/wireshark_main_window.ui,actionHelpCheckUpdates,Check for Updates…,,,,false,menuBar > &Help,not_verified

@@ -13,6 +13,8 @@ resources/themes/
     wireshark/              ← built-in Wireshark theme (classic Wireshark colors)
         theme.jsonc         ← color definitions (required)
         images/             ← theme-specific images (optional, future)
+    deepsea/                ← DeepSea neutral light/dark surfaces and ocean accents
+        theme.jsonc
     stratoshark/            ← built-in Stratoshark theme (Cloud teal)
         theme.jsonc
     inverted/               ← diagnostic inverted-color theme

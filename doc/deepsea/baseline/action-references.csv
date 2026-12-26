@@ -1,0 +1,296 @@
+﻿source,container,action_id,declared_in_form
+ui/qt/lua_debugger/lua_debugger_dialog.ui,toolBar,actionSepBeforeContinue,true
+ui/qt/lua_debugger/lua_debugger_dialog.ui,toolBar,actionContinue,true
+ui/qt/lua_debugger/lua_debugger_dialog.ui,toolBar,actionStepOver,true
+ui/qt/lua_debugger/lua_debugger_dialog.ui,toolBar,actionStepIn,true
+ui/qt/lua_debugger/lua_debugger_dialog.ui,toolBar,actionStepOut,true
+ui/qt/lua_debugger/lua_debugger_dialog.ui,toolBar,actionRunToLine,true
+ui/qt/lua_debugger/lua_debugger_dialog.ui,toolBar,actionSepAfterStep,true
+ui/qt/lua_debugger/lua_debugger_dialog.ui,toolBar,actionOpenFile,true
+ui/qt/lua_debugger/lua_debugger_dialog.ui,toolBar,actionSaveFile,true
+ui/qt/lua_debugger/lua_debugger_dialog.ui,toolBar,actionSepAfterSave,true
+ui/qt/lua_debugger/lua_debugger_dialog.ui,toolBar,actionReloadLuaPlugins,true
+ui/qt/wireshark_main_window.ui,menuBar > &File,actionFileOpen,true
+ui/qt/wireshark_main_window.ui,menuBar > &File > Open &Recent,actionDummyNoFilesFound,true
+ui/qt/wireshark_main_window.ui,menuBar > &File,actionFileMerge,true
+ui/qt/wireshark_main_window.ui,menuBar > &File,actionFileImportFromHexDump,true
+ui/qt/wireshark_main_window.ui,menuBar > &File,actionFileClose,true
+ui/qt/wireshark_main_window.ui,menuBar > &File,actionFileSave,true
+ui/qt/wireshark_main_window.ui,menuBar > &File,actionFileSaveAs,true
+ui/qt/wireshark_main_window.ui,menuBar > &File > File Set,actionFileSetListFiles,true
+ui/qt/wireshark_main_window.ui,menuBar > &File > File Set,actionFileSetNextFile,true
+ui/qt/wireshark_main_window.ui,menuBar > &File > File Set,actionFileSetPreviousFile,true
+ui/qt/wireshark_main_window.ui,menuBar > &File,actionFileExportPackets,true
+ui/qt/wireshark_main_window.ui,menuBar > &File > Export Packet Dissections,actionFileExportAsPlainText,true
+ui/qt/wireshark_main_window.ui,menuBar > &File > Export Packet Dissections,actionFileExportAsCSV,true
+ui/qt/wireshark_main_window.ui,menuBar > &File > Export Packet Dissections,actionFileExportAsCArrays,true
+ui/qt/wireshark_main_window.ui,menuBar > &File > Export Packet Dissections,actionFileExportAsPSML,true
+ui/qt/wireshark_main_window.ui,menuBar > &File > Export Packet Dissections,actionFileExportAsPDML,true
+ui/qt/wireshark_main_window.ui,menuBar > &File > Export Packet Dissections,actionFileExportAsJSON,true
+ui/qt/wireshark_main_window.ui,menuBar > &File,actionFileExportPacketBytes,true
+ui/qt/wireshark_main_window.ui,menuBar > &File,actionFileExportPDU,true
+ui/qt/wireshark_main_window.ui,menuBar > &File,actionFileStripHeaders,true
+ui/qt/wireshark_main_window.ui,menuBar > &File,actionFileExportTLSSessionKeys,true
+ui/qt/wireshark_main_window.ui,menuBar > &File,actionFilePrint,true
+ui/qt/wireshark_main_window.ui,menuBar > &File,actionFileQuit,true
+ui/qt/wireshark_main_window.ui,menuBar > &Edit > Copy,actionCopyListAsText,true
+ui/qt/wireshark_main_window.ui,menuBar > &Edit > Copy,actionCopyListAsCSV,true
+ui/qt/wireshark_main_window.ui,menuBar > &Edit > Copy,actionCopyListAsYAML,true
+ui/qt/wireshark_main_window.ui,menuBar > &Edit > Copy,actionCopyListAsHTML,true
+ui/qt/wireshark_main_window.ui,menuBar > &Edit > Copy,actionCopyAllVisibleItems,true
+ui/qt/wireshark_main_window.ui,menuBar > &Edit > Copy,actionCopyAllVisibleSelectedTreeItems,true
+ui/qt/wireshark_main_window.ui,menuBar > &Edit > Copy,actionEditCopyDescription,true
+ui/qt/wireshark_main_window.ui,menuBar > &Edit > Copy,actionEditCopyFieldName,true
+ui/qt/wireshark_main_window.ui,menuBar > &Edit > Copy,actionEditCopyValue,true
+ui/qt/wireshark_main_window.ui,menuBar > &Edit > Copy,actionEditCopyAsFilter,true
+ui/qt/wireshark_main_window.ui,menuBar > &Edit,actionEditFindPacket,true
+ui/qt/wireshark_main_window.ui,menuBar > &Edit,actionEditFindNext,true
+ui/qt/wireshark_main_window.ui,menuBar > &Edit,actionEditFindPrevious,true
+ui/qt/wireshark_main_window.ui,menuBar > &Edit,actionEditMarkSelected,true
+ui/qt/wireshark_main_window.ui,menuBar > &Edit,actionEditMarkAllDisplayed,true
+ui/qt/wireshark_main_window.ui,menuBar > &Edit,actionEditUnmarkAllDisplayed,true
+ui/qt/wireshark_main_window.ui,menuBar > &Edit,actionEditNextMark,true
+ui/qt/wireshark_main_window.ui,menuBar > &Edit,actionEditPreviousMark,true
+ui/qt/wireshark_main_window.ui,menuBar > &Edit,actionEditIgnoreSelected,true
+ui/qt/wireshark_main_window.ui,menuBar > &Edit,actionEditIgnoreAllDisplayed,true
+ui/qt/wireshark_main_window.ui,menuBar > &Edit,actionEditUnignoreAllDisplayed,true
+ui/qt/wireshark_main_window.ui,menuBar > &Edit,actionEditSetTimeReference,true
+ui/qt/wireshark_main_window.ui,menuBar > &Edit,actionEditUnsetAllTimeReferences,true
+ui/qt/wireshark_main_window.ui,menuBar > &Edit,actionEditNextTimeReference,true
+ui/qt/wireshark_main_window.ui,menuBar > &Edit,actionEditPreviousTimeReference,true
+ui/qt/wireshark_main_window.ui,menuBar > &Edit,actionEditTimeShift,true
+ui/qt/wireshark_main_window.ui,menuBar > &Edit,actionDeleteAllPacketComments,true
+ui/qt/wireshark_main_window.ui,menuBar > &Edit,actionEditInjectTLSSecrets,true
+ui/qt/wireshark_main_window.ui,menuBar > &Edit,actionEditInjectESPSecrets,true
+ui/qt/wireshark_main_window.ui,menuBar > &Edit,actionEditDiscardAllSecrets,true
+ui/qt/wireshark_main_window.ui,menuBar > &Edit,actionEditConfigurationProfiles,true
+ui/qt/wireshark_main_window.ui,menuBar > &Edit,actionEditPreferences,true
+ui/qt/wireshark_main_window.ui,menuBar > &View,actionViewMainToolbar,true
+ui/qt/wireshark_main_window.ui,menuBar > &View,actionViewFilterToolbar,true
+ui/qt/wireshark_main_window.ui,menuBar > &View,actionViewWirelessToolbar,true
+ui/qt/wireshark_main_window.ui,menuBar > &View,actionViewStatusBar,true
+ui/qt/wireshark_main_window.ui,menuBar > &View,actionViewFullScreen,true
+ui/qt/wireshark_main_window.ui,menuBar > &View,actionViewPacketList,true
+ui/qt/wireshark_main_window.ui,menuBar > &View,actionViewPacketDetails,true
+ui/qt/wireshark_main_window.ui,menuBar > &View,actionViewPacketBytes,true
+ui/qt/wireshark_main_window.ui,menuBar > &View,actionViewPacketDiagram,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > &Time Display Format,actionViewTimeDisplayFormatDateYMDandTimeOfDay,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > &Time Display Format,actionViewTimeDisplayFormatDateYDOYandTimeOfDay,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > &Time Display Format,actionViewTimeDisplayFormatTimeOfDay,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > &Time Display Format,actionViewTimeDisplayFormatSecondsSinceEpoch,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > &Time Display Format,actionViewTimeDisplayFormatSecondsSinceCaptureStart,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > &Time Display Format,actionViewTimeDisplayFormatSecondsSinceFirstCapturedPacket,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > &Time Display Format,actionViewTimeDisplayFormatSecondsSincePreviousCapturedPacket,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > &Time Display Format,actionViewTimeDisplayFormatSecondsSincePreviousDisplayedPacket,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > &Time Display Format,actionViewTimeDisplayFormatUTCDateYMDandTimeOfDay,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > &Time Display Format,actionViewTimeDisplayFormatUTCDateYDOYandTimeOfDay,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > &Time Display Format,actionViewTimeDisplayFormatUTCTimeOfDay,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > &Time Display Format,actionViewTimeDisplayFormatPrecisionAutomatic,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > &Time Display Format,actionViewTimeDisplayFormatPrecisionSeconds,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > &Time Display Format,actionViewTimeDisplayFormatPrecision100Milliseconds,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > &Time Display Format,actionViewTimeDisplayFormatPrecision10Milliseconds,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > &Time Display Format,actionViewTimeDisplayFormatPrecisionMilliseconds,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > &Time Display Format,actionViewTimeDisplayFormatPrecision100Microseconds,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > &Time Display Format,actionViewTimeDisplayFormatPrecision10Microseconds,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > &Time Display Format,actionViewTimeDisplayFormatPrecisionMicroseconds,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > &Time Display Format,actionViewTimeDisplayFormatPrecision100Nanoseconds,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > &Time Display Format,actionViewTimeDisplayFormatPrecision10Nanoseconds,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > &Time Display Format,actionViewTimeDisplayFormatPrecisionNanoseconds,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > &Time Display Format,actionViewTimeDisplaySecondsWithHoursAndMinutes,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > Name Resol&ution,actionViewEditResolvedName,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > Name Resol&ution,actionViewNameResolutionPhysical,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > Name Resol&ution,actionViewNameResolutionNetwork,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > Name Resol&ution,actionViewNameResolutionTransport,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > &Zoom,actionViewZoomIn,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > &Zoom,actionViewZoomOut,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > &Zoom,actionViewNormalSize,true
+ui/qt/wireshark_main_window.ui,menuBar > &View,actionViewExpandSubtrees,true
+ui/qt/wireshark_main_window.ui,menuBar > &View,actionViewCollapseSubtrees,true
+ui/qt/wireshark_main_window.ui,menuBar > &View,actionViewExpandAll,true
+ui/qt/wireshark_main_window.ui,menuBar > &View,actionViewCollapseAll,true
+ui/qt/wireshark_main_window.ui,menuBar > &View,actionViewColorizePacketList,true
+ui/qt/wireshark_main_window.ui,menuBar > &View,actionViewColoringRules,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > Colorize Conversation,actionViewColorizeConversation1,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > Colorize Conversation,actionViewColorizeConversation2,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > Colorize Conversation,actionViewColorizeConversation3,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > Colorize Conversation,actionViewColorizeConversation4,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > Colorize Conversation,actionViewColorizeConversation5,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > Colorize Conversation,actionViewColorizeConversation6,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > Colorize Conversation,actionViewColorizeConversation7,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > Colorize Conversation,actionViewColorizeConversation8,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > Colorize Conversation,actionViewColorizeConversation9,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > Colorize Conversation,actionViewColorizeConversation10,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > Colorize Conversation,actionViewColorizeResetColorization,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > Colorize Conversation,actionViewColorizeNewColoringRule,true
+ui/qt/wireshark_main_window.ui,menuBar > &View,actionViewTaggingRules,true
+ui/qt/wireshark_main_window.ui,menuBar > &View,actionAggregationView,true
+ui/qt/wireshark_main_window.ui,menuBar > &View,actionViewPinSelectedRows,true
+ui/qt/wireshark_main_window.ui,menuBar > &View,actionViewUnpinAllRows,true
+ui/qt/wireshark_main_window.ui,menuBar > &View,actionViewResetLayout,true
+ui/qt/wireshark_main_window.ui,menuBar > &View,actionViewResizeColumns,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > Internals,actionViewInternalsConversationHashTables,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > Internals,actionViewInternalsDissectorTables,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > Internals,actionViewInternalsSupportedProtocols,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > Internals,actionViewInternalsKeyboardShortcuts,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > Internals,actionViewInternalsThemeDebug,true
+ui/qt/wireshark_main_window.ui,menuBar > &View > Internals,actionViewInternalsThemeDesigner,true
+ui/qt/wireshark_main_window.ui,menuBar > &View,actionViewShowPacketInNewWindow,true
+ui/qt/wireshark_main_window.ui,menuBar > &View,actionViewRedissect,true
+ui/qt/wireshark_main_window.ui,menuBar > &View,actionViewReload_as_File_Format_or_Capture,true
+ui/qt/wireshark_main_window.ui,menuBar > &View,actionViewReload,true
+ui/qt/wireshark_main_window.ui,menuBar > &Go,actionGoGoToPacket,true
+ui/qt/wireshark_main_window.ui,menuBar > &Go,actionGoGoToLinkedPacket,true
+ui/qt/wireshark_main_window.ui,menuBar > &Go,actionGoNextPacket,true
+ui/qt/wireshark_main_window.ui,menuBar > &Go,actionGoPreviousPacket,true
+ui/qt/wireshark_main_window.ui,menuBar > &Go,actionGoFirstPacket,true
+ui/qt/wireshark_main_window.ui,menuBar > &Go,actionGoLastPacket,true
+ui/qt/wireshark_main_window.ui,menuBar > &Go,actionGoNextConversationPacket,true
+ui/qt/wireshark_main_window.ui,menuBar > &Go,actionGoPreviousConversationPacket,true
+ui/qt/wireshark_main_window.ui,menuBar > &Go,actionGoFirstConversationPacket,true
+ui/qt/wireshark_main_window.ui,menuBar > &Go,actionGoLastConversationPacket,true
+ui/qt/wireshark_main_window.ui,menuBar > &Go,actionGoNextHistoryPacket,true
+ui/qt/wireshark_main_window.ui,menuBar > &Go,actionGoPreviousHistoryPacket,true
+ui/qt/wireshark_main_window.ui,menuBar > &Go,actionGoAutoScroll,true
+ui/qt/wireshark_main_window.ui,menuBar > &Capture,actionCaptureOptions,true
+ui/qt/wireshark_main_window.ui,menuBar > &Capture,actionCaptureStart,true
+ui/qt/wireshark_main_window.ui,menuBar > &Capture,actionCaptureStop,true
+ui/qt/wireshark_main_window.ui,menuBar > &Capture,actionCaptureRestart,true
+ui/qt/wireshark_main_window.ui,menuBar > &Capture,actionCaptureCaptureFilters,true
+ui/qt/wireshark_main_window.ui,menuBar > &Capture,actionCaptureRefreshInterfaces,true
+ui/qt/wireshark_main_window.ui,menuBar > &Analyze,actionAnalyzeDisplayFilters,true
+ui/qt/wireshark_main_window.ui,menuBar > &Analyze,actionAnalyzeDisplayFilterMacros,true
+ui/qt/wireshark_main_window.ui,menuBar > &Analyze,actionDisplayFilterExpression,true
+ui/qt/wireshark_main_window.ui,menuBar > &Analyze,actionAnalyzeApplyAsColumn,true
+ui/qt/wireshark_main_window.ui,menuBar > &Analyze,actionAnalyzeEnabledProtocols,true
+ui/qt/wireshark_main_window.ui,menuBar > &Analyze,actionAnalyzeDecodeAs,true
+ui/qt/wireshark_main_window.ui,menuBar > &Analyze,actionAnalyzeReloadLuaPlugins,true
+ui/qt/wireshark_main_window.ui,menuBar > &Analyze > SCTP,actionSCTPAnalyseThisAssociation,true
+ui/qt/wireshark_main_window.ui,menuBar > &Analyze > SCTP,actionSCTPShowAllAssociations,true
+ui/qt/wireshark_main_window.ui,menuBar > &Analyze > SCTP,actionSCTPFilterThisAssociation,true
+ui/qt/wireshark_main_window.ui,menuBar > &Analyze,actionAnalyzeShowPacketBytes,true
+ui/qt/wireshark_main_window.ui,menuBar > &Analyze,actionAnalyzeExpertInfo,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics,actionStatisticsCaptureFileProperties,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics,actionStatisticsResolvedAddresses,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics,actionStatisticsProtocolHierarchy,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics,actionStatisticsConversations,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics,actionStatisticsEndpoints,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics,actionStatisticsPacketLengths,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics,actionStatisticsIOGraph,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics,actionStatisticsPlot,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics,actionStatisticsDistribution,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics,actionStatistics_REGISTER_STAT_GROUP_UNSORTED,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics > 29West > Topics,actionStatistics29WestTopics_Advertisements_by_Topic,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics > 29West > Topics,actionStatistics29WestTopics_Advertisements_by_Source,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics > 29West > Topics,actionStatistics29WestTopics_Advertisements_by_Transport,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics > 29West > Topics,actionStatistics29WestTopics_Queries_by_Topic,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics > 29West > Topics,actionStatistics29WestTopics_Queries_by_Receiver,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics > 29West > Topics,actionStatistics29WestTopics_Wildcard_Queries_by_Pattern,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics > 29West > Topics,actionStatistics29WestTopics_Wildcard_Queries_by_Receiver,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics > 29West > Queues,actionStatistics29WestQueues_Advertisements_by_Queue,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics > 29West > Queues,actionStatistics29WestQueues_Advertisements_by_Source,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics > 29West > Queues,actionStatistics29WestQueues_Queries_by_Queue,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics > 29West > Queues,actionStatistics29WestQueues_Queries_by_Receiver,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics > 29West > UIM,actionStatistics29WestUIM_Streams,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics > 29West,actionStatistics29WestLBTRM,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics > 29West,actionStatistics29WestLBTRU,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics,actionStatisticsANCP,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics > BACnet,actionStatisticsBACappInstanceId,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics > BACnet,actionStatisticsBACappIP,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics > BACnet,actionStatisticsBACappObjectId,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics > BACnet,actionStatisticsBACappService,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics,actionStatisticsCollectd,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics > DNS,actionStatisticsDNS,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics > DNS,actionStatisticsDNS_QR,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics,actionStatisticsFlowGraph,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics,actionStatisticsHART_IP,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics,actionStatisticsHpfeeds,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics > HTTP,actionStatisticsHTTPPacketCounter,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics > HTTP,actionStatisticsHTTPRequests,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics > HTTP,actionStatisticsHTTPLoadDistribution,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics > HTTP,actionStatisticsHTTPRequestSequences,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics,actionStatisticsHTTP2,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics,actionStatisticsSametime,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics > TCP Stream Graphs,actionStatisticsTcpStreamStevens,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics > TCP Stream Graphs,actionStatisticsTcpStreamTcptrace,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics > TCP Stream Graphs,actionStatisticsTcpStreamThroughput,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics > TCP Stream Graphs,actionStatisticsTcpStreamRoundTripTime,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics > TCP Stream Graphs,actionStatisticsTcpStreamWindowScaling,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics > TCP Stream Graphs,actionStatisticsTcpStreamDedupTable,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics,actionStatisticsUdpMulticastStreams,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics,actionStatistics_REGISTER_STAT_GROUP_RSERPOOL,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics > SOME/IP,actionStatisticsSOMEIPmessages,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics > SOME/IP,actionStatisticsSOMEIPSDentries,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics > &DTN,actionStatisticsLTP,true
+ui/qt/wireshark_main_window.ui,menuBar > &Statistics > &DTN,actionStatisticsBPv7,true
+ui/qt/wireshark_main_window.ui,menuBar > Telephon&y,actionTelephonyVoipCalls,true
+ui/qt/wireshark_main_window.ui,menuBar > Telephon&y > &ANSI,actionTelephonyANSIPlaceholder,true
+ui/qt/wireshark_main_window.ui,menuBar > Telephon&y > &GSM,actionTelephonyGSMPlaceholder,true
+ui/qt/wireshark_main_window.ui,menuBar > Telephon&y,actionTelephonyIax2StreamAnalysis,true
+ui/qt/wireshark_main_window.ui,menuBar > Telephon&y,actionTelephonyISUPMessages,true
+ui/qt/wireshark_main_window.ui,menuBar > Telephon&y > &3GPP Uu,actionTelephonyLTEPlaceholder,true
+ui/qt/wireshark_main_window.ui,menuBar > Telephon&y > &MTP3,actionTelephonyMTP3Placeholder,true
+ui/qt/wireshark_main_window.ui,menuBar > Telephon&y > Osmux,actionTelephonyOsmuxPacketCounter,true
+ui/qt/wireshark_main_window.ui,menuBar > Telephon&y > &RTP,actionTelephonyRtpStreams,true
+ui/qt/wireshark_main_window.ui,menuBar > Telephon&y > &RTP,actionTelephonyRtpStreamAnalysis,true
+ui/qt/wireshark_main_window.ui,menuBar > Telephon&y > &RTP,actionTelephonyRtpPlayer,true
+ui/qt/wireshark_main_window.ui,menuBar > Telephon&y > RTSP,actionTelephonyRTSPPacketCounter,true
+ui/qt/wireshark_main_window.ui,menuBar > Telephon&y > S&CTP,actionSCTPAnalyseThisAssociation,true
+ui/qt/wireshark_main_window.ui,menuBar > Telephon&y > S&CTP,actionSCTPShowAllAssociations,true
+ui/qt/wireshark_main_window.ui,menuBar > Telephon&y > S&CTP,actionSCTPFilterThisAssociation,true
+ui/qt/wireshark_main_window.ui,menuBar > Telephon&y,actionTelephonySMPPOperations,true
+ui/qt/wireshark_main_window.ui,menuBar > Telephon&y,actionTelephonyUCPMessages,true
+ui/qt/wireshark_main_window.ui,menuBar > Telephon&y,actionTelephonyF1APMessages,true
+ui/qt/wireshark_main_window.ui,menuBar > Telephon&y,actionTelephonyNGAPMessages,true
+ui/qt/wireshark_main_window.ui,menuBar > Telephon&y,actionTelephonyE2APMessages,true
+ui/qt/wireshark_main_window.ui,menuBar > &Wireless,actionBluetoothATT_Server_Attributes,true
+ui/qt/wireshark_main_window.ui,menuBar > &Wireless,actionBluetoothDevices,true
+ui/qt/wireshark_main_window.ui,menuBar > &Wireless,actionBluetoothHCI_Summary,true
+ui/qt/wireshark_main_window.ui,menuBar > &Wireless,actionWirelessWlanStatistics,true
+ui/qt/wireshark_main_window.ui,menuBar > &Tools,actionToolsFirewallAclRules,true
+ui/qt/wireshark_main_window.ui,menuBar > &Tools,actionToolsCredentials,true
+ui/qt/wireshark_main_window.ui,menuBar > &Tools,actionToolsMacLookup,true
+ui/qt/wireshark_main_window.ui,menuBar > &Tools,actionToolsTLSKeylog,true
+ui/qt/wireshark_main_window.ui,menuBar > &Help,actionHelpContents,true
+ui/qt/wireshark_main_window.ui,menuBar > &Help > Manual pages,actionHelpMPWireshark,true
+ui/qt/wireshark_main_window.ui,menuBar > &Help > Manual pages,actionHelpMPWireshark_Filter,true
+ui/qt/wireshark_main_window.ui,menuBar > &Help > Manual pages,actionHelpMPWireshark_FilterReference,true
+ui/qt/wireshark_main_window.ui,menuBar > &Help > Manual pages,actionHelpMPCapinfos,true
+ui/qt/wireshark_main_window.ui,menuBar > &Help > Manual pages,actionHelpMPDumpcap,true
+ui/qt/wireshark_main_window.ui,menuBar > &Help > Manual pages,actionHelpMPEditcap,true
+ui/qt/wireshark_main_window.ui,menuBar > &Help > Manual pages,actionHelpMPMergecap,true
+ui/qt/wireshark_main_window.ui,menuBar > &Help > Manual pages,actionHelpMPRawshark,true
+ui/qt/wireshark_main_window.ui,menuBar > &Help > Manual pages,actionHelpMPReordercap,true
+ui/qt/wireshark_main_window.ui,menuBar > &Help > Manual pages,actionHelpMPText2pcap,true
+ui/qt/wireshark_main_window.ui,menuBar > &Help > Manual pages,actionHelpMPTShark,true
+ui/qt/wireshark_main_window.ui,menuBar > &Help,actionHelpWebsite,true
+ui/qt/wireshark_main_window.ui,menuBar > &Help,actionHelpFAQ,true
+ui/qt/wireshark_main_window.ui,menuBar > &Help,actionHelpDiscord,true
+ui/qt/wireshark_main_window.ui,menuBar > &Help,actionHelpDownloads,true
+ui/qt/wireshark_main_window.ui,menuBar > &Help,actionHelpWiki,true
+ui/qt/wireshark_main_window.ui,menuBar > &Help,actionHelpSampleCaptures,true
+ui/qt/wireshark_main_window.ui,menuBar > &Help,actionHelpReleaseNotes,true
+ui/qt/wireshark_main_window.ui,menuBar > &Help,actionHelpCheckUpdates,true
+ui/qt/wireshark_main_window.ui,menuBar > &Help,actionHelpAbout,true
+ui/qt/wireshark_main_window.ui,mainToolBar,actionCaptureStart,true
+ui/qt/wireshark_main_window.ui,mainToolBar,actionCaptureStop,true
+ui/qt/wireshark_main_window.ui,mainToolBar,actionCaptureRestart,true
+ui/qt/wireshark_main_window.ui,mainToolBar,actionCaptureOptions,true
+ui/qt/wireshark_main_window.ui,mainToolBar,actionFileOpen,true
+ui/qt/wireshark_main_window.ui,mainToolBar,actionFileSave,true
+ui/qt/wireshark_main_window.ui,mainToolBar,actionFileClose,true
+ui/qt/wireshark_main_window.ui,mainToolBar,actionViewReload,true
+ui/qt/wireshark_main_window.ui,mainToolBar,actionEditFindPacket,true
+ui/qt/wireshark_main_window.ui,mainToolBar,actionGoPreviousPacket,true
+ui/qt/wireshark_main_window.ui,mainToolBar,actionGoNextPacket,true
+ui/qt/wireshark_main_window.ui,mainToolBar,actionGoGoToPacket,true
+ui/qt/wireshark_main_window.ui,mainToolBar,actionGoFirstPacket,true
+ui/qt/wireshark_main_window.ui,mainToolBar,actionGoLastPacket,true
+ui/qt/wireshark_main_window.ui,mainToolBar,actionGoAutoScroll,true
+ui/qt/wireshark_main_window.ui,mainToolBar,actionViewColorizePacketList,true
+ui/qt/wireshark_main_window.ui,mainToolBar,actionAggregationView,true
+ui/qt/wireshark_main_window.ui,mainToolBar,actionViewZoomIn,true
+ui/qt/wireshark_main_window.ui,mainToolBar,actionViewZoomOut,true
+ui/qt/wireshark_main_window.ui,mainToolBar,actionViewNormalSize,true
+ui/qt/wireshark_main_window.ui,mainToolBar,actionViewResizeColumns,true
+ui/qt/wireshark_main_window.ui,mainToolBar,actionViewResetLayout,true
+ui/qt/wireshark_main_window.ui,displayFilterToolBar,actionNewDisplayFilterExpression,true

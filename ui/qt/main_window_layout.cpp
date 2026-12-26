@@ -57,9 +57,9 @@ QWidget* MainWindow::getLayoutWidget(layout_pane_content_e type) {
         case layout_pane_content_plist:
             return packet_list_pane_;
         case layout_pane_content_pdetails:
-            return proto_tree_;
+            return details_pane_ ? details_pane_ : proto_tree_;
         case layout_pane_content_pbytes:
-            return data_source_tab_;
+            return bytes_pane_ ? bytes_pane_ : data_source_tab_;
         case layout_pane_content_pdiagram:
             return packet_diagram_ ? packet_diagram_ : &empty_pane_;
         default:
@@ -124,8 +124,10 @@ void MainWindow::layoutPanes()
     // This hides each widget as well.
     bool frozen = packet_list_->freeze(); // Clears tree, byte view tabs, and diagram.
     packet_list_pane_->setParent(main_stack_);
-    proto_tree_->setParent(main_stack_);
-    data_source_tab_->setParent(main_stack_);
+    QWidget *details = getLayoutWidget(layout_pane_content_pdetails);
+    QWidget *bytes = getLayoutWidget(layout_pane_content_pbytes);
+    details->setParent(main_stack_);
+    bytes->setParent(main_stack_);
     if (packet_diagram_) {
         packet_diagram_->setParent(main_stack_);
     }
@@ -201,8 +203,8 @@ void MainWindow::layoutPanes()
 
     extra_split_.setVisible(ms_children.contains(&extra_split_));
     packet_list_pane_->setVisible(ms_children.contains(packet_list_pane_) && recent.packet_list_show);
-    proto_tree_->setVisible(ms_children.contains(proto_tree_) && recent.tree_view_show);
-    data_source_tab_->setVisible(ms_children.contains(data_source_tab_) && recent.byte_view_show);
+    details->setVisible(ms_children.contains(details) && recent.tree_view_show);
+    bytes->setVisible(ms_children.contains(bytes) && recent.byte_view_show);
     if (packet_diagram_) {
         packet_diagram_->setVisible(ms_children.contains(packet_diagram_) && recent.packet_diagram_show);
     }

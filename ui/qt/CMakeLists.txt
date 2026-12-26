@@ -748,6 +748,8 @@ set(WIRESHARK_QT_SRC
 	wireless_frame.cpp
 	wireshark_application.cpp
 	wireshark_dialog.cpp
+	deepsea_workspace.cpp
+	deepsea_commands.cpp
 	wireshark_main_window.cpp
 	wireshark_main_window_slots.cpp
 	${WIRESHARK_CUSTOM_QT_SRCS}
@@ -998,6 +1000,9 @@ qrc_add_files(
 	BASE_DIR "${CMAKE_SOURCE_DIR}/ui/stylesheets"
 	FILES
 	${CMAKE_SOURCE_DIR}/ui/stylesheets/application.qss
+	${CMAKE_SOURCE_DIR}/ui/stylesheets/deepsea.qss
+	${CMAKE_SOURCE_DIR}/ui/stylesheets/deepsea-dialogs.qss
+	${CMAKE_SOURCE_DIR}/ui/stylesheets/widgets/deepsea-home.qss
 	${CMAKE_SOURCE_DIR}/ui/stylesheets/welcome-page.qss
 	${CMAKE_SOURCE_DIR}/ui/stylesheets/widgets/accordion-frame.qss
 	${CMAKE_SOURCE_DIR}/ui/stylesheets/widgets/capture-card.qss

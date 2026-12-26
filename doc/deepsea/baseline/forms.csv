@@ -1,0 +1,115 @@
+﻿source,form,widget_class,window_title,action_count
+ui/qt/about_dialog.ui,AboutDialog,QDialog,About Wireshark,0
+ui/qt/address_editor_frame.ui,AddressEditorFrame,AccordionFrame,Frame,0
+ui/qt/bluetooth_att_server_attributes_dialog.ui,BluetoothAttServerAttributesDialog,QDialog,Bluetooth ATT Server Attributes,6
+ui/qt/bluetooth_device_dialog.ui,BluetoothDeviceDialog,QDialog,Bluetooth Device,6
+ui/qt/bluetooth_devices_dialog.ui,BluetoothDevicesDialog,QDialog,Bluetooth Devices,6
+ui/qt/bluetooth_hci_summary_dialog.ui,BluetoothHciSummaryDialog,QDialog,Bluetooth HCI Summary,6
+ui/qt/capture_comment_dialog.ui,CaptureCommentDialog,QDialog,,0
+ui/qt/capture_file_properties_dialog.ui,CaptureFilePropertiesDialog,QDialog,,0
+ui/qt/capture_info_dialog.ui,CaptureInfoDialog,QDialog,,0
+ui/qt/capture_options_dialog.ui,CaptureOptionsDialog,QDialog,,0
+ui/qt/capture_preferences_frame.ui,CapturePreferencesFrame,QFrame,Frame,0
+ui/qt/coloring_rules_dialog.ui,ColoringRulesDialog,QDialog,Dialog,0
+ui/qt/column_editor_frame.ui,ColumnEditorFrame,AccordionFrame,Frame,0
+ui/qt/column_preferences_frame.ui,ColumnPreferencesFrame,QFrame,Frame,0
+ui/qt/compiled_filter_output.ui,CompiledFilterOutput,QDialog,Compiled Filter Output,0
+ui/qt/conversation_hash_tables_dialog.ui,ConversationHashTablesDialog,QDialog,Dialog,0
+ui/qt/credentials_dialog.ui,CredentialsDialog,QDialog,Wireshark - Credentials,0
+ui/qt/decode_as_dialog.ui,DecodeAsDialog,QDialog,,0
+ui/qt/display_filter_expression_dialog.ui,DisplayFilterExpressionDialog,QDialog,Dialog,0
+ui/qt/dissector_tables_dialog.ui,DissectorTablesDialog,QDialog,Dialog,0
+ui/qt/distribution_dialog.ui,DistributionDialog,QDialog,Dialog,3
+ui/qt/enabled_protocols_dialog.ui,EnabledProtocolsDialog,QDialog,Dialog,0
+ui/qt/expert_info_dialog.ui,ExpertInfoDialog,QDialog,Dialog,5
+ui/qt/export_object_dialog.ui,ExportObjectDialog,QDialog,Dialog,0
+ui/qt/export_pdu_dialog.ui,ExportPDUDialog,QDialog,Dialog,0
+ui/qt/extcap_options_dialog.ui,ExtcapOptionsDialog,QDialog,,0
+ui/qt/file_set_dialog.ui,FileSetDialog,QDialog,Dialog,0
+ui/qt/filter_dialog.ui,FilterDialog,QDialog,Dialog,0
+ui/qt/filter_expression_frame.ui,FilterExpressionFrame,AccordionFrame,Frame,0
+ui/qt/firewall_rules_dialog.ui,FirewallRulesDialog,QDialog,,0
+ui/qt/follow_stream_dialog.ui,FollowStreamDialog,QDialog,Follow Stream,0
+ui/qt/font_color_preferences_frame.ui,FontColorPreferencesFrame,QFrame,Frame,0
+ui/qt/font_preferences_frame.ui,FontPreferencesFrame,QFrame,Frame,0
+ui/qt/font_selection_dialog.ui,FontSelectionDialog,QDialog,Font,0
+ui/qt/funnel_string_dialog.ui,FunnelStringDialog,QDialog,Dialog,0
+ui/qt/funnel_text_dialog.ui,FunnelTextDialog,QDialog,Dialog,0
+ui/qt/gsm_map_summary_dialog.ui,GsmMapSummaryDialog,QDialog,Dialog,0
+ui/qt/iax2_analysis_dialog.ui,Iax2AnalysisDialog,QDialog,Dialog,9
+ui/qt/import_text_dialog.ui,ImportTextDialog,QDialog,,0
+ui/qt/imsi_list_dialog.ui,ImsiListDialog,QDialog,IMSI List,0
+ui/qt/in_packet_find_bar.ui,InPacketFindBar,QWidget,,0
+ui/qt/interface_frame.ui,InterfaceFrame,QFrame,Frame,0
+ui/qt/interface_toolbar.ui,InterfaceToolbar,QFrame,Frame,0
+ui/qt/io_console_dialog.ui,IOConsoleDialog,QDialog,Dialog,0
+ui/qt/io_graph_dialog.ui,IOGraphDialog,QDialog,Dialog,27
+ui/qt/keyboard_shortcuts_dialog.ui,KeyboardShortcutsDialog,QDialog,Keyboard Shortcuts,0
+ui/qt/layout_preferences_frame.ui,LayoutPreferencesFrame,QFrame,Frame,0
+ui/qt/lbm_lbtrm_transport_dialog.ui,LBMLBTRMTransportDialog,QDialog,LBT-RM Transport Statistics,23
+ui/qt/lbm_lbtru_transport_dialog.ui,LBMLBTRUTransportDialog,QDialog,LBT-RU Transport Statistics,44
+ui/qt/lbm_stream_dialog.ui,LBMStreamDialog,QDialog,Dialog,2
+ui/qt/lte_rlc_graph_dialog.ui,LteRlcGraphDialog,QDialog,Dialog,21
+ui/qt/lua_debugger/lua_debugger_dialog.ui,LuaDebuggerDialog,QDialog,Lua Debugger,15
+ui/qt/lua_debugger/lua_debugger_error_frame.ui,LuaDebuggerErrorFrame,QFrame,,0
+ui/qt/lua_debugger/lua_debugger_find_frame.ui,LuaDebuggerFindFrame,AccordionFrame,,0
+ui/qt/lua_debugger/lua_debugger_goto_line_frame.ui,LuaDebuggerGoToLineFrame,AccordionFrame,,0
+ui/qt/main_window_preferences_frame.ui,MainWindowPreferencesFrame,QFrame,Frame,0
+ui/qt/manage_interfaces_dialog.ui,ManageInterfacesDialog,QDialog,Manage Interfaces,0
+ui/qt/manuf_dialog.ui,ManufDialog,QDialog,MAC Address Blocks,0
+ui/qt/module_preferences_scroll_area.ui,ModulePreferencesScrollArea,QScrollArea,ScrollArea,0
+ui/qt/mtp3_summary_dialog.ui,Mtp3SummaryDialog,QDialog,Dialog,0
+ui/qt/packet_comment_dialog.ui,PacketCommentDialog,QDialog,,0
+ui/qt/packet_dialog.ui,PacketDialog,QDialog,Dialog,1
+ui/qt/packet_format_carrays_group_box.ui,PacketFormatCArraysGroupBox,QGroupBox,GroupBox,0
+ui/qt/packet_format_csv_group_box.ui,PacketFormatCSVGroupBox,QGroupBox,GroupBox,0
+ui/qt/packet_format_group_box.ui,PacketFormatTextGroupBox,QGroupBox,GroupBox,0
+ui/qt/packet_format_json_group_box.ui,PacketFormatJSONGroupBox,QGroupBox,GroupBox,0
+ui/qt/packet_range_group_box.ui,PacketRangeGroupBox,QGroupBox,Form,0
+ui/qt/plot_dialog.ui,PlotDialog,QDialog,Dialog,34
+ui/qt/preference_editor_frame.ui,PreferenceEditorFrame,AccordionFrame,Frame,0
+ui/qt/preferences_dialog.ui,PreferencesDialog,QDialog,,0
+ui/qt/print_dialog.ui,PrintDialog,QDialog,,0
+ui/qt/profile_dialog.ui,ProfileDialog,QDialog,,0
+ui/qt/progress_frame.ui,ProgressFrame,QFrame,Frame,0
+ui/qt/protocol_hierarchy_dialog.ui,ProtocolHierarchyDialog,QDialog,Dialog,5
+ui/qt/remote_capture_dialog.ui,RemoteCaptureDialog,QDialog,Remote Interface,0
+ui/qt/remote_settings_dialog.ui,RemoteSettingsDialog,QDialog,Remote Capture Settings,0
+ui/qt/resolved_addresses_dialog.ui,ResolvedAddressesDialog,QDialog,Dialog,10
+ui/qt/rsa_keys_frame.ui,RsaKeysFrame,QFrame,,0
+ui/qt/rtp_analysis_dialog.ui,RtpAnalysisDialog,QDialog,Dialog,10
+ui/qt/rtp_player_dialog.ui,RtpPlayerDialog,QDialog,RTP Player,33
+ui/qt/rtp_stream_dialog.ui,RtpStreamDialog,QDialog,Dialog,15
+ui/qt/sctp_all_assocs_dialog.ui,SCTPAllAssocsDialog,QDialog,Wireshark - SCTP Associations,0
+ui/qt/sctp_assoc_analyse_dialog.ui,SCTPAssocAnalyseDialog,QDialog,Wireshark - Analyse Association,0
+ui/qt/sctp_chunk_statistics_dialog.ui,SCTPChunkStatisticsDialog,QDialog,Dialog,3
+ui/qt/sctp_graph_arwnd_dialog.ui,SCTPGraphArwndDialog,QDialog,SCTP Graph,1
+ui/qt/sctp_graph_byte_dialog.ui,SCTPGraphByteDialog,QDialog,SCTP Graph,1
+ui/qt/sctp_graph_dialog.ui,SCTPGraphDialog,QDialog,SCTP Graph,1
+ui/qt/search_frame.ui,SearchFrame,AccordionFrame,Frame,0
+ui/qt/sequence_dialog.ui,SequenceDialog,QDialog,,20
+ui/qt/show_packet_bytes_dialog.ui,ShowPacketBytesDialog,QDialog,Show Packet Bytes,0
+ui/qt/strip_headers_dialog.ui,StripHeadersDialog,QDialog,Dialog,0
+ui/qt/supported_protocols_dialog.ui,SupportedProtocolsDialog,QDialog,Dialog,0
+ui/qt/tagging_rules_dialog.ui,TaggingRulesDialog,QDialog,Dialog,0
+ui/qt/tap_parameter_dialog.ui,TapParameterDialog,QDialog,Dialog,2
+ui/qt/tcp_stream_dialog.ui,TCPStreamDialog,QDialog,Dialog,34
+ui/qt/theme_designer_dialog.ui,ThemeDesignerDialog,QDialog,Theme Designer,0
+ui/qt/theme_import_error_dialog.ui,ThemeImportErrorDialog,QDialog,,0
+ui/qt/theme_name_dialog.ui,ThemeNameDialog,QDialog,,0
+ui/qt/time_shift_dialog.ui,TimeShiftDialog,QDialog,,0
+ui/qt/tlskeylog_launcher_dialog.ui,TLSKeylogDialog,QDialog,Dialog,0
+ui/qt/traffic_table_dialog.ui,TrafficTableDialog,QDialog,,0
+ui/qt/uat_dialog.ui,UatDialog,QDialog,,0
+ui/qt/uat_frame.ui,UatFrame,QFrame,Frame,0
+ui/qt/voip_calls_dialog.ui,VoipCallsDialog,QDialog,VoIP Calls,8
+ui/qt/welcome_page.ui,WelcomePage,QWidget,Form,0
+ui/qt/welcome_page_preferences_frame.ui,WelcomePagePreferencesFrame,QFrame,Frame,0
+ui/qt/widgets/capture_card_widget.ui,CaptureCardWidget,QFrame,,0
+ui/qt/widgets/font_selection_widget.ui,FontSelectionWidget,QWidget,,0
+ui/qt/widgets/learn_card_widget.ui,LearnCardWidget,QFrame,,0
+ui/qt/widgets/theme_color_editor.ui,ThemeColorEditor,QWidget,,0
+ui/qt/widgets/theme_welcome_preview.ui,ThemeWelcomePreview,QFrame,,0
+ui/qt/widgets/welcome_header_widget.ui,WelcomeHeaderWidget,QWidget,Form,0
+ui/qt/wireless_frame.ui,WirelessFrame,QFrame,Frame,0
+ui/qt/wireshark_main_window.ui,WiresharkMainWindow,QMainWindow,Wireshark,270

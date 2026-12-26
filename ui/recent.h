@@ -267,6 +267,8 @@ typedef struct recent_settings_tag {
      * welcome-page sidebar settings.
      */
     char       *gui_theme_name;
+    bool        gui_deepsea_sidebar_hidden; /**< Collapse DeepSea navigation. */
+    bool        gui_deepsea_classic_colors; /**< Keep stock full-row coloring in DeepSea. */
 
     /**
      * Object name of the Theme Designer preview tab shown last.  NULL or

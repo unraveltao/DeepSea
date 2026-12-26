@@ -11,6 +11,7 @@
 
 #include "main_application.h"
 #include "wireshark_main_window.h"
+#include "deepsea_workspace.h"
 #include "in_packet_search.h"
 #include "search_frame.h"
 #include <ui/qt/widgets/capture_card_widget.h>
@@ -85,7 +86,7 @@ DIAG_ON(frame-larger-than=)
 #include <ui/qt/utils/qt_ui_utils.h>
 #include <ui/qt/utils/themes/contrast_adapt_icon.h>
 #include <ui/qt/utils/themes/themed_icon.h>
-#include <ui/qt/utils/theme_manager.h>
+#include <ui/qt/utils/deepsea_theme.h>
 #include <ui/qt/utils/variant_pointer.h>
 #include <ui/qt/utils/workspace_state.h>
 #include <ui/qt/utils/software_update.h>
@@ -436,7 +437,11 @@ WiresharkMainWindow::WiresharkMainWindow(QWidget *parent) :
             << REGISTER_TELEPHONY_GROUP_SCTP
             << REGISTER_TOOLS_GROUP_UNSORTED;
 
-    setWindowIcon(mainApp->normalIcon());
+    setIconForCaptureInProgress(false);
+    connect(ThemeManager::instance(), &ThemeManager::themeChanged, this, [this]() {
+        setIconForCaptureInProgress(use_capturing_title_);
+        updateTitlebar();
+    });
     // The Website and Wiki help items lead to the project's own pages, so they carry
     // the application icon.
     main_ui_->actionHelpWebsite->setIcon(mainApp->normalIcon());
@@ -498,7 +503,7 @@ WiresharkMainWindow::WiresharkMainWindow(QWidget *parent) :
     appearance_mode_spacer_ = main_ui_->mainToolBar->addWidget(appearance_spacer);
     main_ui_->mainToolBar->addAction(main_ui_->actionViewAppearanceMode);
     connect(ThemeManager::instance(), &ThemeManager::themeChanged,
-            this, &WiresharkMainWindow::updateAppearanceModeAction);
+            this, &WiresharkMainWindow::initMainToolbarIcons);
     connect(mainApp, &MainApplication::preferencesChanged,
             this, &WiresharkMainWindow::updateAppearanceModeButton);
     updateAppearanceModeButton();
@@ -653,6 +658,8 @@ WiresharkMainWindow::WiresharkMainWindow(QWidget *parent) :
             this, &WiresharkMainWindow::captureActive);
 
     data_source_tab_ = new DataSourceTab(&master_split_);
+    details_pane_ = createDeepSeaPane(this, proto_tree_, DeepSeaPane::ProtocolDetails);
+    bytes_pane_ = createDeepSeaPane(this, data_source_tab_, DeepSeaPane::PacketBytes);
 
     // Packet list and proto tree must exist before these are called.
     setMenusForSelectedPacket();
@@ -811,6 +818,7 @@ WiresharkMainWindow::WiresharkMainWindow(QWidget *parent) :
     main_ui_->actionHelpSampleCaptures->setToolTip(gchar_free_to_qstring(topic_action_url(ONLINEPAGE_SAMPLE_CAPTURES)));
     main_ui_->actionHelpReleaseNotes->setToolTip(gchar_free_to_qstring(topic_action_url(LOCALPAGE_WIRESHARK_RELEASE_NOTES)));
 
+    installDeepSeaWorkspace(this, main_ui_, df_combo_box_);
     showWelcome();
 }
 
@@ -2169,7 +2177,8 @@ void WiresharkMainWindow::updateMainToolbarIconSize()
     // Force icons to 24x24 for now, otherwise actionFileOpen looks wonky.
     // The macOS HIG specifies 32-pixel icons but they're a little too
     // large IMHO.
-    icon_size = icon_size * 3 / 2;
+    if (!deepSeaThemeActive())
+        icon_size = icon_size * 3 / 2;
 #endif
     main_ui_->mainToolBar->setIconSize(QSize(icon_size, icon_size));
 
@@ -2192,10 +2201,19 @@ void WiresharkMainWindow::initMainToolbarIcons()
     // ContrastAdaptIcon keeps each SVG's own colours and adapts them for contrast
     // against the toolbar surface; one helper for every converted icon.
 
-    main_ui_->actionCaptureStart->setIcon(ContrastAdaptIcon("capture-start"));
-    main_ui_->actionCaptureStop->setIcon(ContrastAdaptIcon("capture-stop"));
-    main_ui_->actionCaptureRestart->setIcon(ContrastAdaptIcon("capture-restart"));
-    main_ui_->actionCaptureOptions->setIcon(ThemedIcon("capture-options"));
+    if (deepSeaThemeActive()) {
+        main_ui_->actionCaptureStart->setIcon(ThemedIcon(QStringLiteral(":/svg_icons/deepsea-start.svg"),
+                                                        ThemeManager::TextOnInfo));
+        main_ui_->actionCaptureStop->setIcon(ThemedIcon(QStringLiteral(":/svg_icons/deepsea-stop.svg"),
+                                                       ThemeManager::AccentError));
+        main_ui_->actionCaptureRestart->setIcon(ThemedIcon("file-reload"));
+        main_ui_->actionCaptureOptions->setIcon(ThemedIcon("deepsea-options"));
+    } else {
+        main_ui_->actionCaptureStart->setIcon(ContrastAdaptIcon("capture-start"));
+        main_ui_->actionCaptureStop->setIcon(ContrastAdaptIcon("capture-stop"));
+        main_ui_->actionCaptureRestart->setIcon(ContrastAdaptIcon("capture-restart"));
+        main_ui_->actionCaptureOptions->setIcon(ThemedIcon("capture-options"));
+    }
 
     // Menu icons are disabled in wireshark_main_window.ui for these File-> items.
     main_ui_->actionFileOpen->setIcon(ThemedIcon("document-open"));

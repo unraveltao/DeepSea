@@ -1,0 +1,150 @@
+{
+    "meta": {
+        "name": "DeepSea",
+        "version": 1,
+        "author": "DeepSea contributors",
+        "description": "Neutral light and dark surfaces with ocean-blue selection and semantic accents."
+    },
+    "brand": {
+        "primary": {
+            "light": "#214e86",
+            "dark": "#8bb6e9"
+        }
+    },
+    "accent": {
+        "success": {
+            "light": "#21694b",
+            "dark": "#a0dfbc"
+        },
+        "warning": {
+            "light": "#955409",
+            "dark": "#e4ad70"
+        },
+        "error": {
+            "light": "#9b3446",
+            "dark": "#f4a2a4"
+        },
+        "info": {
+            "light": "#285e9d",
+            "dark": "#8bb6e9"
+        }
+    },
+    "palette": {
+        "window": {
+            "light": "#f7f7f8",
+            "dark": "#18181b"
+        },
+        "windowText": {
+            "light": "#27272d",
+            "dark": "#f0f0f3"
+        },
+        "base": {
+            "light": "#ffffff",
+            "dark": "#111113"
+        },
+        "text": {
+            "light": "#27272d",
+            "dark": "#f0f0f3"
+        },
+        "alternateBase": {
+            "light": "#f7f7f8",
+            "dark": "#18181b"
+        },
+        "mid": {
+            "light": "#686872",
+            "dark": "#9b9ba5"
+        },
+        "midlight": {
+            "light": "#e1e1e5",
+            "dark": "#2d2d32"
+        },
+        "highlightedText": {
+            "light": "#214e86",
+            "dark": "#f0f0f3"
+        }
+    },
+    "packets": {
+        "selection": {
+            "light": "#e5eef8",
+            "dark": "#233148"
+        },
+        "selectionText": {
+            "light": "#27272d",
+            "dark": "#f0f0f3"
+        }
+    },
+    "filter": {
+        "valid": {
+            "light": "#e6f4eb",
+            "dark": "#20372d"
+        },
+        "invalid": {
+            "light": "#fdebed",
+            "dark": "#362428"
+        }
+    },
+    "border": {
+        "separator": {
+            "light": "#ccccd3",
+            "dark": "#424248"
+        }
+    },
+    "graphs": [
+        {
+            "light": "#214e86",
+            "dark": "#8bb6e9"
+        },
+        {
+            "light": "#21694b",
+            "dark": "#a0dfbc"
+        },
+        {
+            "light": "#9b3446",
+            "dark": "#f4a2a4"
+        },
+        {
+            "light": "#955409",
+            "dark": "#e4ad70"
+        },
+        {
+            "light": "#624b9e",
+            "dark": "#c5b4f1"
+        },
+        {
+            "light": "#0e7184",
+            "dark": "#82d9e5"
+        },
+        {
+            "light": "#414149",
+            "dark": "#c9cbd3"
+        },
+        {
+            "light": "#607da5",
+            "dark": "#526b8c"
+        },
+        {
+            "light": "#628b76",
+            "dark": "#59846d"
+        },
+        {
+            "light": "#b76f7c",
+            "dark": "#9d5964"
+        },
+        {
+            "light": "#b78b58",
+            "dark": "#a27a50"
+        },
+        {
+            "light": "#927dbb",
+            "dark": "#8c7aa9"
+        },
+        {
+            "light": "#5796a8",
+            "dark": "#4d8c9a"
+        },
+        {
+            "light": "#8b8c95",
+            "dark": "#767882"
+        }
+    ]
+}

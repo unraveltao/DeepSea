@@ -96,6 +96,9 @@ public:
      * @return The colors; empty if the packet is not colored.
      */
     static QList<ColoringRuleColors> matchColors(const PacketListRecord *record);
+
+    /** Accent for an unmodified stock rule, or invalid to keep native coloring. */
+    static QColor compactAccent(const PacketListRecord *record);
 };
 
 Q_DECLARE_METATYPE(ColoringRuleEntry)

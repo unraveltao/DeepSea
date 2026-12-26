@@ -1,0 +1,103 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later
+ * Scoped to the workbench chrome. The protocol and byte views still use
+ * Wireshark's own highlighting and the user's packet font.
+ */
+QMenuBar {
+    background: wstheme(PaletteWindow);
+    color: wstheme(PaletteWindowText);
+    border-bottom: 1px solid wstheme(PaletteMidlight);
+    padding: 3px 8px;
+}
+QMenuBar::item { background: transparent; padding: 4px 8px; border-radius: 4px; }
+QMenuBar::item:selected { background: wstheme(PaletteMidlight); }
+QToolBar#mainToolBar, QToolBar#displayFilterToolBar, QToolBar#deepseaFilters {
+    background: wstheme(PaletteBase);
+    border: 0;
+    padding: 0;
+    spacing: 3px;
+}
+QToolBar#mainToolBar { min-height: 55px; }
+QToolBar#displayFilterToolBar { min-height: 42px; }
+QToolBar#deepseaFilters { padding: 0 10px 7px 12px; spacing: 5px; }
+QToolBar#mainToolBar::separator {
+    width: 1px;
+    background: wstheme(PaletteMidlight);
+    margin: 15px 3px;
+}
+QToolButton {
+    background: transparent;
+    color: wstheme(PaletteWindowText);
+    padding: 4px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+}
+QToolButton:hover, QToolButton:pressed { background: wstheme(PaletteMidlight); }
+QToolButton:checked, #deepseaNavCapture {
+    color: wstheme(BrandPrimary);
+    background: wstheme(PacketsSelection);
+}
+QToolButton:focus { border: 1px solid wstheme(BrandPrimary); }
+QToolButton:disabled { color: wstheme(PaletteMid); }
+#actionCaptureStartButton, #actionCaptureStopButton, #actionCaptureOptionsButton,
+#deepseaApply, #deepseaClear, #deepseaCommand {
+    background: wstheme(PaletteWindow);
+    border: 1px solid wstheme(PaletteMidlight);
+    padding: 5px 8px;
+}
+#actionCaptureStartButton:enabled {
+    background: wstheme(AccentInfo);
+    color: wstheme(TextOnInfo);
+}
+#actionCaptureStopButton:enabled {
+    background: wstheme(FilterInvalid);
+    color: wstheme(AccentError);
+}
+#deepseaApply:hover, #deepseaClear:hover, #deepseaCommand:hover,
+#actionCaptureOptionsButton:hover { background: wstheme(PaletteMidlight); }
+#actionCaptureStartButton:focus, #actionCaptureStopButton:focus, #actionCaptureOptionsButton:focus,
+#deepseaApply:focus, #deepseaClear:focus, #deepseaCommand:focus {
+    border: 1px solid wstheme(BrandPrimary);
+}
+#deepseaCommand { text-align: left; }
+#deepseaApply, #deepseaClear { margin: 4px 2px; padding: 4px 10px; }
+#deepseaBrand, #deepseaSidebar, #deepseaNavigation, #deepseaSearch {
+    background: wstheme(PaletteWindow);
+    border: none;
+    border-right: 1px solid wstheme(PaletteMidlight);
+}
+#deepseaSidebar { border: none; }
+#deepseaBrand QLabel, #deepseaSession QLabel, #deepseaFilters QLabel {
+    background: transparent;
+    border: none;
+}
+#deepseaSession #deepseaTitle, #deepseaBrand #deepseaName {
+    color: wstheme(PaletteText);
+    font-weight: 600;
+    font-size: 17px;
+}
+#deepseaSession #deepseaSubtitle, #deepseaFilters #filterLabel,
+#deepseaNavigation #section { color: wstheme(PaletteMid); }
+#deepseaNavigation #section {
+    background: transparent;
+    padding: 7px 8px 4px 8px;
+    font-weight: 600;
+    font-size: 11px;
+}
+#deepseaNavigation QToolButton { text-align: left; padding: 6px 8px; }
+#deepseaFilters QToolButton { padding: 3px 12px; }
+#deepseaFilters #filterLabel { padding-right: 8px; }
+#deepseaFilterErrors { color: wstheme(AccentError); }
+QStatusBar {
+    background: wstheme(PaletteWindow);
+    border-top: 1px solid wstheme(PaletteMidlight);
+    padding: 3px;
+}
+QStatusBar::item { border: none; }
+QFrame#deepseaPaneHeading {
+    background: wstheme(PaletteWindow);
+    border-top: 1px solid wstheme(PaletteMidlight);
+    border-bottom: 1px solid wstheme(PaletteMidlight);
+}
+QFrame#deepseaPaneHeading QLabel { background: transparent; border: none; }
+#paneTitle { font-weight: 600; }
+#deepseaFieldName, #deepseaByteRange { color: wstheme(BrandPrimary); }

@@ -372,12 +372,6 @@ private:
     /** @brief Sizes the main toolbar icons for the current zoom level. */
     void updateMainToolbarIconSize();
 
-    /**
-     * @brief Switches to the next appearance mode (System, Light, Dark)
-     * and saves it in recent_common.
-     */
-    void cycleAppearanceMode();
-
     /** @brief Sets the appearance mode action's icon and tooltip for the current mode. */
     void updateAppearanceModeAction();
 
@@ -557,6 +551,12 @@ signals:
 #endif
 
 public slots:
+    /**
+     * @brief Switches to the next appearance mode (System, Light, Dark)
+     * and saves it in recent_common.
+     */
+    void cycleAppearanceMode();
+
     // Qt lets you connect signals and slots using functors (new, manual style)
     // and strings (old style). Functors are preferred since they're connected at
     // compile time and less error prone.

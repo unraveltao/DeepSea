@@ -1,0 +1,297 @@
+{
+  "upstream": "a9589dc5ca5dbe3c524ebb524f58e861b0afe4fc",
+  "target": "unmodified Wireshark on Linux",
+  "qt": {
+    "idle": {
+      "passed": true,
+      "exit": 0,
+      "checks": 3,
+      "failed": [],
+      "actions": 563,
+      "dialogs": {}
+    },
+    "workbench": {
+      "passed": true,
+      "exit": 0,
+      "checks": 29,
+      "failed": [],
+      "actions": 553,
+      "dialogs": {}
+    },
+    "details": {
+      "passed": true,
+      "exit": 0,
+      "checks": 11,
+      "failed": [],
+      "actions": 553,
+      "dialogs": {}
+    },
+    "custom": {
+      "passed": true,
+      "exit": 0,
+      "checks": 11,
+      "failed": [],
+      "actions": 553,
+      "dialogs": {}
+    },
+    "dialogs": {
+      "passed": true,
+      "exit": 0,
+      "checks": 57,
+      "failed": [],
+      "actions": 553,
+      "dialogs": {
+        "dialog_actionAnalyzeDecodeAs": "DecodeAsDialog",
+        "dialog_actionAnalyzeDisplayFilterMacros": "FilterDialog",
+        "dialog_actionAnalyzeDisplayFilters": "FilterDialog",
+        "dialog_actionAnalyzeEnabledProtocols": "EnabledProtocolsDialog",
+        "dialog_actionAnalyzeExpertInfo": "ExpertInfoDialog",
+        "dialog_actionCaptureCaptureFilters": "FilterDialog",
+        "dialog_actionCaptureOptions": "CaptureOptionsDialog",
+        "dialog_actionDisplayFilterExpression": "DisplayFilterExpressionDialog",
+        "dialog_actionEditConfigurationProfiles": "ProfileDialog",
+        "dialog_actionEditPreferences": "PreferencesDialog",
+        "dialog_actionHelpAbout": "AboutDialog",
+        "dialog_actionStatisticsCaptureFileProperties": "CaptureFilePropertiesDialog",
+        "dialog_actionStatisticsConversations": "ConversationDialog",
+        "dialog_actionStatisticsDNS": "StatsTreeDialog",
+        "dialog_actionStatisticsEndpoints": "EndpointDialog",
+        "dialog_actionStatisticsFlowGraph": "SequenceDialog",
+        "dialog_actionStatisticsIOGraph": "IOGraphDialog",
+        "dialog_actionStatisticsPacketLengths": "StatsTreeDialog",
+        "dialog_actionStatisticsPlot": "PlotDialog",
+        "dialog_actionStatisticsProtocolHierarchy": "ProtocolHierarchyDialog",
+        "dialog_actionStatisticsResolvedAddresses": "ResolvedAddressesDialog",
+        "dialog_actionTelephonyRtpStreams": "RtpStreamDialog",
+        "dialog_actionTelephonySipFlows": "VoipCallsDialog",
+        "dialog_actionTelephonyVoipCalls": "VoipCallsDialog",
+        "dialog_actionViewColoringRules": "ColoringRulesDialog",
+        "dialog_actionWirelessWlanStatistics": "WlanStatisticsDialog"
+      }
+    }
+  },
+  "core": {
+    "protocols": {
+      "exit": 0,
+      "lines": 3250,
+      "size": 215041,
+      "valid": true
+    },
+    "dissectors": {
+      "exit": 0,
+      "lines": 3039,
+      "size": 85289,
+      "valid": true
+    },
+    "dissector-tables": {
+      "exit": 0,
+      "lines": 707,
+      "size": 57511,
+      "valid": true
+    },
+    "heuristic-decodes": {
+      "exit": 0,
+      "lines": 458,
+      "size": 24408,
+      "valid": true
+    },
+    "decodes": {
+      "exit": 0,
+      "lines": 13979,
+      "size": 364479,
+      "valid": true
+    },
+    "plugins": {
+      "exit": 0,
+      "lines": 30,
+      "size": 2244,
+      "valid": true
+    },
+    "column-formats": {
+      "exit": 0,
+      "lines": 66,
+      "size": 3738,
+      "valid": true
+    },
+    "fieldcount": {
+      "exit": 0,
+      "lines": 9,
+      "size": 275,
+      "valid": true
+    },
+    "defaultprefs": {
+      "exit": 0,
+      "lines": 7015,
+      "size": 281066,
+      "valid": true
+    },
+    "fields": {
+      "exit": 0,
+      "lines": 274857,
+      "size": 22670943,
+      "valid": true
+    },
+    "ftypes": {
+      "exit": 0,
+      "lines": 46,
+      "size": 1472,
+      "valid": true
+    },
+    "statistics": {
+      "exit": 0,
+      "lines": 205,
+      "size": 3866,
+      "valid": true
+    },
+    "output-formats": {
+      "exit": 1,
+      "lines": 42,
+      "size": 1801,
+      "valid": true
+    },
+    "encapsulations": {
+      "exit": 0,
+      "lines": 1,
+      "size": 40,
+      "valid": false
+    },
+    "dns-rows": {
+      "exit": 0,
+      "lines": 4,
+      "size": 1225,
+      "valid": true
+    },
+    "dns-filter": {
+      "exit": 0,
+      "lines": 2,
+      "size": 36,
+      "valid": true
+    },
+    "protocol-hierarchy": {
+      "exit": 0,
+      "lines": 11,
+      "size": 482,
+      "valid": true
+    },
+    "conversations": {
+      "exit": 0,
+      "lines": 8,
+      "size": 779,
+      "valid": true
+    },
+    "endpoints": {
+      "exit": 0,
+      "lines": 7,
+      "size": 507,
+      "valid": true
+    },
+    "follow-tcp": {
+      "exit": 0,
+      "lines": 29,
+      "size": 1734,
+      "valid": true
+    },
+    "follow-udp": {
+      "exit": 0,
+      "lines": 12,
+      "size": 774,
+      "valid": true
+    },
+    "io-statistics": {
+      "exit": 0,
+      "lines": 14,
+      "size": 469,
+      "valid": true
+    },
+    "expert-info": {
+      "exit": 0,
+      "lines": 17,
+      "size": 670,
+      "valid": true
+    },
+    "sip-and-rtp": {
+      "exit": 0,
+      "lines": 25,
+      "size": 1132,
+      "valid": true
+    },
+    "bluetooth": {
+      "exit": 0,
+      "lines": 2,
+      "size": 71,
+      "valid": true
+    },
+    "http-reassembly": {
+      "exit": 0,
+      "lines": 6,
+      "size": 16,
+      "valid": true
+    },
+    "tls-field": {
+      "exit": 0,
+      "lines": 2,
+      "size": 10,
+      "valid": true
+    },
+    "display-filter-expert": {
+      "exit": 0,
+      "lines": 7,
+      "size": 793,
+      "valid": true
+    },
+    "export-json": {
+      "exit": 0,
+      "lines": 908,
+      "size": 35735,
+      "valid": true
+    },
+    "export-pdml": {
+      "exit": 0,
+      "lines": 899,
+      "size": 109326,
+      "valid": true
+    },
+    "export-psml": {
+      "exit": 0,
+      "lines": 58,
+      "size": 2194,
+      "valid": true
+    },
+    "save-pcapng": {
+      "exit": 0,
+      "lines": 0,
+      "size": 0,
+      "valid": true
+    },
+    "merge": {
+      "exit": 0,
+      "lines": 0,
+      "size": 0,
+      "valid": true
+    },
+    "read-converted": {
+      "exit": 0,
+      "lines": 4,
+      "size": 198,
+      "valid": true
+    },
+    "read-merged": {
+      "exit": 0,
+      "lines": 8,
+      "size": 396,
+      "valid": true
+    },
+    "convert-back": {
+      "exit": 0,
+      "lines": 0,
+      "size": 0,
+      "valid": true
+    },
+    "pcap-bytes": {
+      "exit": 0,
+      "lines": 4,
+      "size": 1318,
+      "valid": false
+    }
+  }
+}

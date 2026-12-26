@@ -366,6 +366,11 @@ protected:
     /** Pointer to the data source tab widget. */
     DataSourceTab *data_source_tab_;
 
+    // Optional heading containers. The protocol tree and byte tabs retain their
+    // original model, actions and focus, independent of splitter order.
+    QWidget *details_pane_ = nullptr;
+    QWidget *bytes_pane_ = nullptr;
+
     /** Pointer to the packet diagram widget. */
     PacketDiagram *packet_diagram_;
 

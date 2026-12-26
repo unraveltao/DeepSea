@@ -48,7 +48,11 @@ public:
         /** Item data: QList<ColoringRuleColors>, the colors the packet is
          *  drawn with (ColoringRuleUtils::matchColors()). */
         COLORING_RULE_COLORS,
+        PROTOCOL_ACCENT,  /**< QColor for compact protocol labels, if applicable. */
     };
+
+    /** Full-row colors remain visible when there is no protocol column to carry them. */
+    void setProtocolBadgesAvailable(bool available) { protocol_badges_available_ = available; }
 
     /**
      * @brief Constructs a new PacketListModel.
@@ -273,6 +277,8 @@ private:
     QColor ignored_fg_;
     /** Cached background color for ignored packets (invalid = use view default). */
     QColor ignored_bg_;
+    bool deepsea_theme_ = false;
+    bool protocol_badges_available_ = false;
 
     /**
      * Re-reads marked/ignored colors from ThemeManager into the cached

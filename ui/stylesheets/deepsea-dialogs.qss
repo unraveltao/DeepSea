@@ -1,0 +1,80 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later
+ * Keep native model roles, editors, validators, focus and shortcuts.
+ * Dialog controls share the workspace palette, including high contrast.
+ */
+QDialog {
+    background: wstheme(PaletteWindow);
+    color: wstheme(PaletteWindowText);
+}
+QDialog QGroupBox {
+    border: 1px solid wstheme(PaletteMidlight);
+    border-radius: 6px;
+    margin-top: 10px;
+    padding: 9px 3px 3px 3px;
+}
+QDialog QGroupBox::title {
+    subcontrol-origin: margin;
+    subcontrol-position: top left;
+    left: 8px;
+    padding: 0 4px;
+    color: wstheme(PaletteWindowText);
+}
+QDialog QDialogButtonBox QPushButton, QDialog QPushButton[flat="false"] {
+    color: wstheme(PaletteWindowText);
+    background: wstheme(PaletteBase);
+    border: 1px solid wstheme(PaletteMidlight);
+    border-radius: 5px;
+    padding: 5px 10px;
+}
+QDialog QDialogButtonBox QPushButton { min-width: 58px; }
+QDialog QPushButton[flat="false"]:hover { background: wstheme(PacketsSelection); }
+QDialog QDialogButtonBox QPushButton:default:enabled {
+    background: wstheme(AccentInfo);
+    color: wstheme(TextOnInfo);
+}
+QDialog QPushButton[flat="false"]:pressed { border-color: wstheme(AccentInfo); }
+QDialog QPushButton[flat="false"]:focus { border-color: wstheme(BrandPrimary); }
+QDialog QPushButton[flat="false"]:disabled { color: wstheme(PaletteMid); }
+QDialog QHeaderView::section {
+    color: wstheme(PaletteText);
+    background: wstheme(PaletteWindow);
+    padding: 4px 1px;
+    border: none;
+    border-bottom: 1px solid wstheme(PaletteMidlight);
+}
+QDialog QHeaderView::section:hover { background: wstheme(PaletteMidlight); }
+QDialog QTabWidget::pane {
+    background: wstheme(PaletteBase);
+    border: 1px solid wstheme(PaletteMidlight);
+}
+QDialog QTabBar::tab:top {
+    color: wstheme(PaletteWindowText);
+    padding: 6px 9px;
+    border: none;
+    border-bottom: 2px solid transparent;
+    background: wstheme(PaletteWindow);
+}
+QDialog QTabBar::tab:top:hover { background: wstheme(PaletteMidlight); }
+QDialog QTabBar::tab:top:selected {
+    color: wstheme(BrandPrimary);
+    background: wstheme(PaletteBase);
+    border-bottom: 2px solid wstheme(BrandPrimary);
+}
+QDialog QTabBar::tab:disabled { color: wstheme(PaletteMid); }
+QDialog QTreeView::item { padding-top: 2px; padding-bottom: 2px; }
+QMenu {
+    background: wstheme(PaletteBase);
+    color: wstheme(PaletteText);
+    border: 1px solid wstheme(PaletteMidlight);
+    padding: 4px;
+}
+QMenu::item { padding: 4px 26px; border-radius: 4px; }
+QMenu::item:selected { color: wstheme(PacketsSelectionText); background: wstheme(PacketsSelection); }
+QMenu::item:disabled { color: wstheme(PaletteMid); }
+QMenu::separator { height: 1px; margin: 4px 8px; background: wstheme(PaletteMidlight); }
+QMenu::indicator { margin-left: 4px; }
+QTreeWidget#interfaceTree::item { padding: 5px 2px; }
+QTreeWidget#interfaceTree::item:selected {
+    background: wstheme(PacketsSelection);
+    color: wstheme(PacketsSelectionText);
+}
