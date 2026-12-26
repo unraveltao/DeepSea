@@ -97,8 +97,11 @@ public:
      */
     static QList<ColoringRuleColors> matchColors(const PacketListRecord *record);
 
-    /** Accent for an unmodified stock rule, or invalid to keep native coloring. */
-    static QColor compactAccent(const PacketListRecord *record);
+    /** Accent for an unmodified stock rule, or invalid to keep native coloring.
+     *  @p protocol optionally refines the stock rule accent for the protocol
+     *  badge (DNS/TCP blue, TLS/HTTP green) as shown in the design. */
+    static QColor compactAccent(const PacketListRecord *record,
+                                const QString &protocol = QString());
 };
 
 Q_DECLARE_METATYPE(ColoringRuleEntry)

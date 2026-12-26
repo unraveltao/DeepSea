@@ -271,7 +271,7 @@ bool sameColor(const color_t &a, const color_t &b)
 
 } // namespace
 
-QColor ColoringRuleUtils::compactAccent(const PacketListRecord *record)
+QColor ColoringRuleUtils::compactAccent(const PacketListRecord *record, const QString &protocol)
 {
     const auto *frame = record->frameData();
     const auto *rule = frame->color_filter;
@@ -285,5 +285,13 @@ QColor ColoringRuleUtils::compactAccent(const PacketListRecord *record)
     if (stock.expression != rule->filter_text || !sameColor(stock.background, rule->bg_color)
         || !sameColor(stock.foreground, rule->fg_color))
         return {};
-    return ThemeManager::instance()->color(stock.accent);
+    auto accent = stock.accent;
+    if (accent != ThemeManager::AccentError && !protocol.isEmpty()) {
+        if (protocol.startsWith(QStringLiteral("TLS")) || protocol.startsWith(QStringLiteral("SSL"))
+            || protocol.startsWith(QStringLiteral("HTTP")))
+            accent = ThemeManager::AccentSuccess;
+        else if (protocol.startsWith(QStringLiteral("DNS")) || protocol.startsWith(QStringLiteral("TCP")))
+            accent = ThemeManager::BrandPrimary;
+    }
+    return ThemeManager::instance()->color(accent);
 }

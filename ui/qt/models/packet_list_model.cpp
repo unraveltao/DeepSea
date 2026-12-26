@@ -540,7 +540,9 @@ QVariant PacketListModel::data(const QModelIndex &d_index, int role) const
     if (deepsea_theme_ && protocol_badges_available_ && !recent.gui_deepsea_classic_colors
         && recent.packet_list_colorize && prefs.gui_packet_list_multi_color_mode == PACKET_LIST_MULTI_COLOR_MODE_OFF
         && (role == Qt::BackgroundRole || role == Qt::ForegroundRole || role == PROTOCOL_ACCENT)) {
-        const QColor accent = ColoringRuleUtils::compactAccent(record);
+        const QString protocol = get_column_format(column) == COL_PROTOCOL
+            ? record->columnString(cap_file_, column, true) : QString();
+        const QColor accent = ColoringRuleUtils::compactAccent(record, protocol);
         if (accent.isValid()) {
             if (role == PROTOCOL_ACCENT)
                 return accent;
