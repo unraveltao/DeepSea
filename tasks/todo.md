@@ -48,6 +48,14 @@ Linux 原版已运行，窗口与动作清点仍有未覆盖场景。完整功�
 - [ ] DS-037 Preferences、profiles、插件、名称解析、TLS keys、过滤器及颜色规则、Help/Tools。
 每项均以对应静态及动态清单、原版用户操作、相同样本输出和 Qt 界面检查为验收依据。未设计细节不能标为已完成。
 
+## 验收矩阵与夜间交付（2026-12-26）
+
+- [x] DS-045 建立逐屏验收矩阵 `doc/deepsea/acceptance-matrix.md`：覆盖 14 个已批准界面的黑白两套主题，记录组件、保留行为、设计预期、实际状态（matched/partial/not started）、剩余工作、测试及截图文件名；登记既有 Qt 169/169/111 检查、pytest 与核心探针失败/跳过及当前提交 16fab71。
+- [ ] DS-046 按矩阵优先补齐主工作台与首页/捕获，以及高影响对话框的真实布局、间距、字体和单色图标；每步使用真实 fixture 截图和针对性测试验证，保留旧主题与全部原功能。
+- [ ] DS-047 夜间构建与验证：单任务 `-O1 Release` 增量构建，重跑同平台参考、原版 UI、DeepSea 黑白/旧主题、显示过滤、文件格式/扩展测试和核心对比；记录精确计数、失败和截图。
+- [ ] DS-048 产出 `doc/deepsea/server-validation.md`、新建 `/work/evidence/night-final` 截图集与公开安全摘要；本地提交但不推送、不合并 master、不发布。
+- [ ] DS-049 准备可复现 Windows x64 portable EXE 构建说明（MSVC 2019 + Qt 6.7.3、DLL/插件、版本/SHA 校验、Npcap 门禁）；Linux 结果不代表 Windows 验收。
+
 ## 交付
 
 - [ ] DS-040 检查功能清单与动作差异，所有已支持项逐项通过或给出经批准的兼容路径。
