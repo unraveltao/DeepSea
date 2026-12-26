@@ -330,7 +330,7 @@ private:
     {
         if (!active_)
             return;
-        const int width = qMax(196, window_->fontMetrics().horizontalAdvance(QStringLiteral("M")) * 17);
+        const int width = qMax(202, window_->fontMetrics().horizontalAdvance(QStringLiteral("M")) * 17);
         // The window's own minimum width (menus and toolbars) can exceed a
         // fixed breakpoint; compact the sidebar when the window is near it.
         const int expandedWidth = qMax(920, window_->minimumSizeHint().width() + 40);

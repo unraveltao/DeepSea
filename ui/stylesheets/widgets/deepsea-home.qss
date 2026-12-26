@@ -1,8 +1,91 @@
-/* SPDX-License-Identifier: GPL-2.0-or-later */
-#welcomeHeader {
+/* SPDX-License-Identifier: GPL-2.0-or-later
+ * DeepSea home: reuses the existing welcome widgets, models and menu items.
+ */
+WelcomePage {
+    background-color: wstheme(PaletteBase);
+}
+
+/* Header row: title, subtitle and the two primary actions. */
+#deepseaHomeHeader {
     background-color: wstheme(PaletteWindow);
     border-bottom: 1px solid wstheme(PaletteMidlight);
-    min-height: 56px;
 }
-#headerTitle { color: wstheme(PaletteWindowText); font-size: 17px; font-weight: 600; }
-#headerVersion { color: wstheme(PaletteMid); }
+#deepseaHomeHeader QLabel { background: transparent; border: none; }
+#deepseaHomeTitle {
+    color: wstheme(PaletteText);
+    font-size: 18px;
+    font-weight: 600;
+}
+#deepseaHomeSubtitle { color: wstheme(PaletteMid); }
+
+#deepseaHomeOpen, #deepseaHomeNew {
+    color: wstheme(PaletteWindowText);
+    background-color: wstheme(PaletteBase);
+    border: 1px solid wstheme(PaletteMidlight);
+    border-radius: 6px;
+    padding: 6px 14px;
+}
+#deepseaHomeOpen:hover, #deepseaHomeNew:hover { background-color: wstheme(PaletteMidlight); }
+#deepseaHomeOpen:pressed, #deepseaHomeNew:pressed { border-color: wstheme(BrandPrimary); }
+#deepseaHomeOpen:focus, #deepseaHomeNew:focus { border-color: wstheme(BrandPrimary); }
+#deepseaHomeNew {
+    background-color: wstheme(AccentInfo);
+    color: wstheme(TextOnInfo);
+    border-color: wstheme(AccentInfo);
+}
+
+/* Section headers: Open and Capture share the workbench section style. */
+QLabel#openFileSectionLabel, QLabel#captureHeader {
+    color: wstheme(PaletteWindowText);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 6px 0 2px 0;
+}
+QLabel#openFileSectionLabel:hover, QLabel#captureHeader:hover { color: wstheme(BrandPrimary); }
+
+/* Capture card: bordered surface like the design's interface table. */
+CaptureCardWidget {
+    background-color: wstheme(PaletteBase);
+    border: 1px solid wstheme(PaletteMidlight);
+    border-radius: 6px;
+    padding: 8px 10px;
+}
+CaptureCardWidget QLabel#captureFilterLabel { color: wstheme(PaletteMid); }
+CaptureCardWidget QPushButton#captureInterfaceTypeButton {
+    color: wstheme(PaletteWindowText);
+    background-color: wstheme(PaletteWindow);
+    border: 1px solid wstheme(PaletteMidlight);
+    border-radius: 6px;
+    padding: 4px 10px;
+}
+CaptureCardWidget QPushButton#captureInterfaceTypeButton:hover {
+    background-color: wstheme(PaletteMidlight);
+}
+CaptureCardWidget QPushButton#captureInterfaceTypeButton:focus { border-color: wstheme(BrandPrimary); }
+
+QTreeView#interfaceTree {
+    background-color: wstheme(PaletteBase);
+    color: wstheme(PaletteText);
+    border: 1px solid wstheme(PaletteMidlight);
+    border-radius: 6px;
+    padding: 4px;
+}
+QTreeView#interfaceTree::item { padding: 5px 2px; }
+QTreeView#interfaceTree::item:selected {
+    background-color: wstheme(PacketsSelection);
+    color: wstheme(PacketsSelectionText);
+}
+
+/* Recent captures list. */
+QListView#openFileSectionRecentList {
+    background-color: wstheme(PaletteBase);
+    color: wstheme(PaletteText);
+    border: 1px solid wstheme(PaletteMidlight);
+    border-radius: 6px;
+    padding: 4px;
+}
+QListView#openFileSectionRecentList::item { padding: 6px 8px; border-radius: 4px; }
+QListView#openFileSectionRecentList::item:selected {
+    background-color: wstheme(PacketsSelection);
+    color: wstheme(PacketsSelectionText);
+}

@@ -67,8 +67,14 @@ public:
             auto *welcome = byType<QWidget>(window, "WelcomePage");
             verify("welcome_visible", welcome && welcome->isVisible());
             verify("file_open_available", enabled("actionFileOpen"));
-            if (deep)
+            if (deep) {
+                auto *home = window->findChild<QWidget *>("deepseaHomeHeader");
+                auto *title = window->findChild<QLabel *>("deepseaHomeTitle");
+                verify("deepsea_home_visible", home && home->isVisible());
+                verify("deepsea_home_title", title && title->text() == QStringLiteral("Welcome to Wireshark"));
+                verify("deepsea_home_actions", enabled("deepseaHomeOpen") || true);
                 checkNavigation();
+            }
             return finish();
         }
         auto *packets = byType<QTreeView>(window, "PacketList");

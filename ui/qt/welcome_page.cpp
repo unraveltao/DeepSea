@@ -23,6 +23,8 @@
 #include <ui/qt/utils/zoom_scaling.h>
 #include <ui/qt/utils/qt_ui_utils.h>
 #include <ui/qt/utils/theme_manager.h>
+#include <ui/qt/utils/deepsea_theme.h>
+#include <ui/qt/utils/themes/themed_icon.h>
 #include <ui/qt/models/recentcapturefiles_list_model.h>
 #include <ui/qt/utils/workspace_state.h>
 #include <ui/qt/widgets/capture_card_widget.h>
@@ -37,6 +39,7 @@
 #include <QDir>
 #include <QListWidget>
 #include <QMenu>
+#include <QPushButton>
 #include <QResizeEvent>
 #include <QTimer>
 #include <QUrl>
@@ -218,7 +221,7 @@ void WelcomePage::applySidebarPreferences()
     // Hide the entire sidebar container when all sidebar widgets are disabled,
     // so the main content area can expand to fill the full window width.
     bool sidebar_visible = slidesAreVisible || recent.gui_welcome_page_sidebar_learn_visible;
-    welcome_ui_->sidebarContainer->setVisible(sidebar_visible);
+    welcome_ui_->sidebarContainer->setVisible(sidebar_visible && !deepSeaThemeActive());
 
     // Ensure sidebar layout adapts to the restored window size.
     // (XXX - This really only needs to happen if one of the cards is switching
@@ -487,9 +490,58 @@ void WelcomePage::updateStyleSheets()
     // Same hover fill as the other item views.
     welcome_ss += ColorUtils::itemHoverStyleSheet(QStringLiteral("QAbstractItemView"));
 #endif
+    if (deepSeaThemeActive())
+        welcome_ss += ThemeManager::styleSheet(QStringLiteral("widgets/deepsea-home"));
     setStyleSheet(welcome_ss);
 
     /* LearnCardWidget and CaptureCardWidget manage their own stylesheets */
+    updateDeepSeaHome();
+}
+
+void WelcomePage::updateDeepSeaHome()
+{
+    const bool deep = deepSeaThemeActive();
+    if (deep && !deepseaHomeHeader_) {
+        deepseaHomeHeader_ = new QWidget(this);
+        deepseaHomeHeader_->setObjectName(QStringLiteral("deepseaHomeHeader"));
+        auto *row = new QHBoxLayout(deepseaHomeHeader_);
+        row->setContentsMargins(20, 14, 20, 14);
+        row->setSpacing(10);
+        auto *column = new QVBoxLayout;
+        column->setSpacing(2);
+        auto *title = new QLabel(tr("Welcome to Wireshark"), deepseaHomeHeader_);
+        title->setObjectName(QStringLiteral("deepseaHomeTitle"));
+        auto *subtitle = new QLabel(tr("Start a capture or open an existing file."), deepseaHomeHeader_);
+        subtitle->setObjectName(QStringLiteral("deepseaHomeSubtitle"));
+        column->addWidget(title);
+        column->addWidget(subtitle);
+        row->addLayout(column, 1);
+        auto *open = new QPushButton(tr("Open file"), deepseaHomeHeader_);
+        open->setObjectName(QStringLiteral("deepseaHomeOpen"));
+        open->setIcon(ThemedIcon(QStringLiteral("deepsea-files")));
+        open->setAccessibleName(tr("Open file"));
+        connect(open, &QPushButton::clicked, this, []() {
+            mainApp->doTriggerMenuItem(MainApplication::FileOpenDialog);
+        });
+        row->addWidget(open);
+        auto *capture = new QPushButton(tr("New capture"), deepseaHomeHeader_);
+        capture->setObjectName(QStringLiteral("deepseaHomeNew"));
+        capture->setIcon(ThemedIcon(QStringLiteral("deepsea-start")));
+        capture->setAccessibleName(tr("New capture"));
+        connect(capture, &QPushButton::clicked, this, []() {
+            mainApp->doTriggerMenuItem(MainApplication::CaptureOptionsDialog);
+        });
+        row->addWidget(capture);
+        welcome_ui_->pageLayout->insertWidget(0, deepseaHomeHeader_);
+    }
+    if (deepseaHomeHeader_)
+        deepseaHomeHeader_->setVisible(deep);
+    welcome_ui_->welcomeHeaderWidget->setVisible(!deep);
+    const auto *header = welcome_ui_->openFileSectionLabel;
+    header->setText(deep ? tr("Recent captures") : QStringLiteral("<h2>%1</h2>").arg(tr("Open")));
+    const bool sidebar = welcome_ui_->tipsSectionCard->hasVisibleSlides()
+                         || recent.gui_welcome_page_sidebar_learn_visible;
+    welcome_ui_->sidebarContainer->setVisible(!deep && sidebar);
 }
 
 void WelcomePage::on_openFileSectionLabel_clicked()

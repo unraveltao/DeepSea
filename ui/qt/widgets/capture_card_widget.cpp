@@ -20,6 +20,7 @@
 #include <ui/qt/manager/interface_list_manager.h>
 #include <ui/qt/utils/color_utils.h>
 #include <ui/qt/utils/theme_manager.h>
+#include <ui/qt/utils/deepsea_theme.h>
 #include <ui/qt/utils/qt_ui_utils.h>
 #include <ui/qt/widgets/capture_filter_entry.h>
 
@@ -101,6 +102,14 @@ void CaptureCardWidget::setCaptureFilterText(const QString &filter)
 {
     ui_->captureFilterEntry->setText(filter);
     captureFilterTextEdited(filter);
+}
+
+void CaptureCardWidget::applyDeepSeaText()
+{
+    const bool deep = deepSeaThemeActive();
+    ui_->captureHeader->setText(deep ? QStringLiteral("<h2>%1</h2>").arg(tr("Capture interfaces"))
+                                     : QStringLiteral("<h2>%1</h2>").arg(tr("Capture")));
+    ui_->captureFilterLabel->setText(deep ? tr("Capture filter (BPF)") : tr("…using this filter:"));
 }
 
 void CaptureCardWidget::appInitialized()
@@ -280,10 +289,12 @@ bool CaptureCardWidget::event(QEvent *event)
 {
     switch (event->type()) {
     case QEvent::ApplicationPaletteChange:
-        setStyleSheet(ThemeManager::styleSheet(QStringLiteral("widgets/capture-card")));
+        applyDeepSeaText();
+        setStyleSheet(captureCardStyleSheet());
         break;
     case QEvent::LanguageChange:
         ui_->retranslateUi(this);
+        applyDeepSeaText();
         interfaceListChanged();
         break;
     default:

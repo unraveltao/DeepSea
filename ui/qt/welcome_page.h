@@ -71,6 +71,7 @@ public:
      * @brief Refreshes style sheets for all child widgets.
      */
     void updateStyleSheets();
+    void updateDeepSeaHome();
 
 public slots:
     /**
@@ -113,6 +114,7 @@ protected slots:
 private:
     /** @brief Pointer to the Qt Designer-generated UI object. */
     Ui::WelcomePage *welcome_ui_;
+    QWidget *deepseaHomeHeader_ = nullptr;
 
     /** @brief String used to populate the "show in" display field. */
     QString show_in_str_;

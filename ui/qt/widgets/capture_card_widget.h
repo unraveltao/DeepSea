@@ -108,6 +108,9 @@ private:
     /** Pointer to the generated UI elements. */
     Ui::CaptureCardWidget *ui_;
 
+    /** Applies DeepSea-specific labels without touching capture behavior. */
+    void applyDeepSeaText();
+
     /**
      * @brief Updates the visibility of the capture filter row based on current state.
      */
