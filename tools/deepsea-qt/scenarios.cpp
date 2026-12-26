@@ -365,6 +365,20 @@ private:
         query->setText("Ctrl+G");
         verify("find_go_to_packet", results->currentItem()
                && results->currentItem()->text(2).contains("Ctrl+G"));
+        query->setText("Ctrl+K");
+        verify("find_capture_options", results->currentItem()
+               && results->currentItem()->text(0).contains("Options")
+               && results->currentItem()->text(2).contains("Ctrl+K"));
+        query->setText("Stop");
+        auto *stop = action("actionCaptureStop");
+        const QString stopText = stop ? stop->text().remove(QLatin1Char('&')).trimmed() : QString();
+        QTreeWidgetItem *stopItem = nullptr;
+        for (int i = 0; i < results->topLevelItemCount(); ++i) {
+            if (results->topLevelItem(i)->text(0) == stopText)
+                stopItem = results->topLevelItem(i);
+        }
+        verify("command_disabled_state", stop && stopItem
+               && stopItem->isDisabled() == !stop->isEnabled());
         query->setText("Statistics");
         QTest::qWait(80);
         save(query->window(), "commands");
@@ -377,6 +391,32 @@ private:
             trigger("actionGoGoToPacket");
         if (auto *dialog = window->findChild<QDialog *>("deepseaCommands"))
             dialog->reject();
+        QTest::qWait(80);
+        bool sawOptions = false;
+        QTimer closer;
+        closer.setInterval(80);
+        QObject::connect(&closer, &QTimer::timeout, window, [&sawOptions, &closer]() {
+            for (auto *top : QApplication::topLevelWidgets()) {
+                if (!top->isVisible() || !top->isWindow())
+                    continue;
+                if (QString::fromLatin1(top->metaObject()->className()) != QStringLiteral("CaptureOptionsDialog"))
+                    continue;
+                sawOptions = true;
+                closer.stop();
+                if (auto *dialog = qobject_cast<QDialog *>(top))
+                    dialog->reject();
+                else
+                    top->close();
+                return;
+            }
+        });
+        closer.start();
+        window->activateWindow();
+        QTest::qWait(100);
+        QTest::keyClick(window, Qt::Key_K, Qt::ControlModifier);
+        QTest::qWait(250);
+        closer.stop();
+        verify("capture_options_shortcut", sawOptions);
     }
 
     void dialogs()
