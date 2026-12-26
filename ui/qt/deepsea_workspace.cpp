@@ -221,10 +221,10 @@ private:
         search->setObjectName(QStringLiteral("deepseaSearch"));
         auto *layout = new QHBoxLayout(search);
         layout->setContentsMargins(10, 3, 10, 5);
-        auto *command = button(search, QStringLiteral("deepseaCommand"), tr("Command"), "find");
+        auto *command = button(search, QStringLiteral("deepseaCommand"), tr("Quick command"), "find");
         const QString shortcut = commands_->shortcut().toString(QKeySequence::NativeText);
         command->setToolTip(tr("Quick command (%1)").arg(shortcut));
-        command->setText(tr("Command  %1").arg(shortcut));
+        command->setAccessibleDescription(shortcut);
         connect(command, &QToolButton::clicked, commands_, &QAction::trigger);
         layout->addWidget(command);
         search_ = filterbar->insertWidget(filterbar->actions().first(), search);
@@ -331,7 +331,10 @@ private:
         if (!active_)
             return;
         const int width = qMax(196, window_->fontMetrics().horizontalAdvance(QStringLiteral("M")) * 17);
-        const bool expanded = sidebarToggle_->isChecked() && window_->width() >= 920;
+        // The window's own minimum width (menus and toolbars) can exceed a
+        // fixed breakpoint; compact the sidebar when the window is near it.
+        const int expandedWidth = qMax(920, window_->minimumSizeHint().width() + 40);
+        const bool expanded = sidebarToggle_->isChecked() && window_->width() >= expandedWidth;
         sidebar_->setVisible(expanded);
         sidebar_->setFixedWidth(width);
         brand_->setVisible(expanded);

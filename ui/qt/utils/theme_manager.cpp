@@ -1043,7 +1043,11 @@ bool ThemeManager::loadTheme(const QString &theme)
         if (resourcePath.isEmpty())
             return false;
         ThemeParser parser(sections_, colorRoleCache_);
-        return parser.parse(name, resourcePath, result);
+        if (!parser.parse(name, resourcePath, result))
+            return false;
+        result.info.builtIn = isBuiltInTheme(name);
+        result.info.filePath = resourcePath;
+        return true;
     };
 
     for (const QString &name : candidates) {
