@@ -16,6 +16,13 @@ use crate::theme;
 const TITLEBAR_H: f32 = 34.;
 const TOOLBAR_H: f32 = 44.;
 const EXTENDED_FILTER_H: f32 = 36.;
+const TOOLBAR_MENU_TOP: f32 = TITLEBAR_H + 40.;
+const TOOLBAR_MENU_RIGHT: f32 = 10.;
+const TOOLBAR_MENU_WIDTH: f32 = 280.;
+const TOOLBAR_MENU_PAD: f32 = 4.;
+const TOOLBAR_MENU_GAP: f32 = 2.;
+const TOOLBAR_MENU_HEADER_H: f32 = 30.;
+const TOOLBAR_MENU_ROW_H: f32 = 26.;
 const SIDEBAR_W: f32 = 202.;
 const RAIL_W: f32 = 48.;
 const STATUS_H: f32 = 24.;
@@ -181,6 +188,43 @@ const MENUS: [&str; 11] = [
     "Tools", "Help",
 ];
 
+#[derive(Clone, Copy, Debug)]
+enum ToolbarMenuAction {
+    Command(CommandId),
+    FilterHistory,
+}
+
+#[derive(Clone, Copy, Debug)]
+struct ToolbarMenuEntry {
+    label: &'static str,
+    hint: &'static str,
+    action: ToolbarMenuAction,
+    checked: bool,
+}
+
+fn toolbar_menu_spec(extended_toolbar: bool) -> Vec<ToolbarMenuEntry> {
+    vec![
+        ToolbarMenuEntry {
+            label: "Extended Toolbar",
+            hint: "",
+            action: ToolbarMenuAction::Command(CommandId::ToggleExtendedToolbar),
+            checked: extended_toolbar,
+        },
+        ToolbarMenuEntry {
+            label: "History / saved filters",
+            hint: "",
+            action: ToolbarMenuAction::FilterHistory,
+            checked: false,
+        },
+        ToolbarMenuEntry {
+            label: "Preferences",
+            hint: "",
+            action: ToolbarMenuAction::Command(CommandId::View(View::Preferences)),
+            checked: false,
+        },
+    ]
+}
+
 fn section_label(label: &'static str, p: &theme::Palette) -> impl IntoElement {
     div()
         .px(px(8.))
@@ -259,6 +303,7 @@ fn menu_entries(
                     if let Some(command) = command {
                         this.menu = None;
                         this.overflow_open = false;
+                        this.toolbar_menu_open = false;
                         this.run_palette_item(
                             PaletteItem::Command {
                                 label: String::new(),
@@ -334,6 +379,7 @@ impl DeepSeaApp {
         let status = self.render_status_bar(cx);
         let modal = self.render_modal(cx);
         let menu_overlay = self.render_menu_overlay(cx);
+        let toolbar_menu_overlay = self.render_toolbar_menu_overlay(cx);
         let sidebar = match self.prefs.effective_sidebar() {
             crate::preferences::SidebarMode::Icons => Some(self.render_icon_rail(cx).into_any_element()),
             crate::preferences::SidebarMode::Expanded => Some(self.render_sidebar(cx).into_any_element()),
@@ -378,11 +424,12 @@ impl DeepSeaApp {
             .on_mouse_down(
                 gpui::MouseButton::Left,
                 cx.listener(|this, _: &gpui::MouseDownEvent, _window, cx| {
-                    if this.menu.is_some() || this.overflow_open || this.filter_history_open {
-                        this.menu = None;
-                        this.overflow_open = false;
-                        this.filter_history_open = false;
-                        cx.notify();
+                    if this.menu.is_some()
+                        || this.overflow_open
+                        || this.toolbar_menu_open
+                        || this.filter_history_open
+                    {
+                        this.dismiss_popovers(cx);
                     }
                 }),
             )
@@ -409,6 +456,7 @@ impl DeepSeaApp {
             )
             .child(status)
             .children(menu_overlay)
+            .children(toolbar_menu_overlay)
             .children(modal)
     }
 
@@ -482,10 +530,8 @@ impl DeepSeaApp {
                             cx.stop_propagation();
                         })
                         .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
-                            this.overflow_open = !this.overflow_open;
-                            this.menu = None;
+                            this.toggle_full_menu(cx);
                             cx.stop_propagation();
-                            cx.notify();
                         }))
                         .child(icon_el("menu", if active { p.accent } else { p.text_muted }, 15.)),
                 );
@@ -560,6 +606,107 @@ impl DeepSeaApp {
         Some(panel.into_any_element())
     }
 
+    fn render_toolbar_menu_overlay(&self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
+        if !self.toolbar_menu_open {
+            return None;
+        }
+        let p = self.palette;
+        let mut panel = div()
+            .id("toolbar-menu")
+            .absolute()
+            .top(px(TOOLBAR_MENU_TOP))
+            .right(px(TOOLBAR_MENU_RIGHT))
+            .w(px(TOOLBAR_MENU_WIDTH))
+            .flex()
+            .flex_col()
+            .p(px(TOOLBAR_MENU_PAD))
+            .gap(px(TOOLBAR_MENU_GAP))
+            .rounded(px(6.))
+            .bg(theme::c(p.panel))
+            .border_1()
+            .border_color(theme::c(p.border))
+            .shadow_lg()
+            .occlude()
+            .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .child(
+                div()
+                    .h(px(TOOLBAR_MENU_HEADER_H))
+                    .flex()
+                    .items_center()
+                    .px(px(6.))
+                    .text_size(px(10.))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .text_color(theme::c(p.text_faint))
+                    .child("Toolbar"),
+            );
+        for entry in toolbar_menu_spec(self.prefs.extended_toolbar) {
+            let action = entry.action;
+            let checked = entry.checked;
+            panel = panel.child(
+                div()
+                    .id(SharedString::from(format!("toolbar-menu-item-{}", entry.label)))
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .justify_between()
+                    .h(px(TOOLBAR_MENU_ROW_H))
+                    .px(px(8.))
+                    .rounded(px(4.))
+                    .cursor_pointer()
+                    .hover(|s| s.bg(theme::c(p.button_hover)))
+                    .on_click(cx.listener(move |this, _: &gpui::ClickEvent, _window, cx| {
+                        this.toolbar_menu_open = false;
+                        match action {
+                            ToolbarMenuAction::Command(command) => {
+                                this.run_palette_item(
+                                    PaletteItem::Command {
+                                        label: String::new(),
+                                        hint: String::new(),
+                                        action: command,
+                                    },
+                                    cx,
+                                );
+                            }
+                            ToolbarMenuAction::FilterHistory => {
+                                this.overflow_open = false;
+                                this.menu = None;
+                                this.filter_history_open = true;
+                                cx.notify();
+                            }
+                        }
+                        cx.stop_propagation();
+                    }))
+                    .child(
+                        div()
+                            .flex()
+                            .flex_row()
+                            .items_center()
+                            .gap(px(6.))
+                            .child(
+                                div()
+                                    .w(px(10.))
+                                    .text_size(px(11.))
+                                    .text_color(theme::c(p.accent))
+                                    .child(if checked { "✓" } else { "" }),
+                            )
+                            .child(
+                                div()
+                                    .text_color(theme::c(p.text))
+                                    .text_size(px(12.))
+                                    .child(entry.label),
+                            ),
+                    )
+                    .child(
+                        div()
+                            .text_color(theme::c(p.text_faint))
+                            .text_size(px(11.))
+                            .child(entry.hint),
+                    ),
+            );
+        }
+        Some(panel.into_any_element())
+    }
+
     fn filter_status(&self, p: theme::Palette) -> (u32, String) {
         match &self.state.filter_state {
             FilterState::Idle => (p.text_faint, "Ready".to_string()),
@@ -627,7 +774,7 @@ impl DeepSeaApp {
                     )
                     .child(filter_apply_button(p, cx))
                     .child(filter_history_button(self.filter_history_open, p, cx))
-                    .child(toolbar_overflow_button(self.overflow_open, p, cx)),
+                    .child(toolbar_overflow_button(self.toolbar_menu_open, p, cx)),
             );
         let query = filter_util::completion_query(self.filter_input.read(cx).content());
         if !self.filter_completion.is_empty() && query == Some(self.filter_completion_query.as_str()) {
@@ -671,7 +818,7 @@ impl DeepSeaApp {
                     .child(toolbar_command_button(p, "frame-next", "next", "Next", CommandId::NextFrame, cx))
                     .child(toolbar_disabled_button(p, "zoom-in", "zoom-in", "Zoom"))
                     .child(div().flex_1())
-                    .child(toolbar_overflow_button(self.overflow_open, p, cx)),
+                    .child(toolbar_overflow_button(self.toolbar_menu_open, p, cx)),
             )
             .child(
                 div()
@@ -1612,10 +1759,8 @@ fn toolbar_overflow_button(
             cx.stop_propagation();
         })
         .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
-            this.overflow_open = !this.overflow_open;
-            this.menu = None;
+            this.toggle_toolbar_menu(cx);
             cx.stop_propagation();
-            cx.notify();
         }))
         .child(icon_el("more", p.text_muted, 15.))
 }
@@ -1708,8 +1853,7 @@ fn filter_history_button(
             cx.stop_propagation();
         })
         .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
-            this.filter_history_open = !this.filter_history_open;
-            cx.notify();
+            this.toggle_filter_history_menu(cx);
         }))
         .child(icon_el("history", if open { p.accent_text } else { p.text_muted }, 13.))
         .child("History")
@@ -2099,6 +2243,36 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn toolbar_popover_geometry_and_real_actions() {
+        assert_eq!(MENUS.len(), 11);
+        assert_eq!(TOOLBAR_MENU_TOP, TITLEBAR_H + 40.);
+        assert_eq!(TOOLBAR_MENU_RIGHT, 10.);
+        assert_eq!(TOOLBAR_MENU_WIDTH, 280.);
+        let first_row_top = TOOLBAR_MENU_PAD + TOOLBAR_MENU_HEADER_H + TOOLBAR_MENU_GAP;
+        assert_eq!(first_row_top, 36.);
+        assert_eq!(first_row_top + TOOLBAR_MENU_ROW_H, 62.);
+
+        let off = toolbar_menu_spec(false);
+        assert_eq!(off[0].label, "Extended Toolbar");
+        assert!(matches!(
+            off[0].action,
+            ToolbarMenuAction::Command(CommandId::ToggleExtendedToolbar)
+        ));
+        assert!(!off[0].checked);
+        let on = toolbar_menu_spec(true);
+        assert!(on[0].checked);
+        assert!(matches!(
+            on[0].action,
+            ToolbarMenuAction::Command(CommandId::ToggleExtendedToolbar)
+        ));
+        assert!(matches!(on[1].action, ToolbarMenuAction::FilterHistory));
+        assert!(matches!(
+            on[2].action,
+            ToolbarMenuAction::Command(CommandId::View(View::Preferences))
+        ));
     }
 
     #[test]

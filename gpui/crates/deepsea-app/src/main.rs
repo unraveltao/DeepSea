@@ -89,6 +89,62 @@ pub(crate) enum CommandId {
     About,
 }
 
+/// The full app menu, filter history panel and toolbar popover share one
+/// popover slot: opening any of them closes the others.
+pub(crate) fn toggle_full_menu_state(
+    overflow_open: &mut bool,
+    toolbar_menu_open: &mut bool,
+    filter_history_open: &mut bool,
+    menu: &mut Option<&'static str>,
+) {
+    *overflow_open = !*overflow_open;
+    if *overflow_open {
+        *toolbar_menu_open = false;
+        *filter_history_open = false;
+    }
+    *menu = None;
+}
+
+pub(crate) fn toggle_toolbar_menu_state(
+    toolbar_menu_open: &mut bool,
+    overflow_open: &mut bool,
+    filter_history_open: &mut bool,
+    menu: &mut Option<&'static str>,
+) {
+    *toolbar_menu_open = !*toolbar_menu_open;
+    if *toolbar_menu_open {
+        *overflow_open = false;
+        *filter_history_open = false;
+        *menu = None;
+    }
+}
+
+pub(crate) fn toggle_filter_history_state(
+    filter_history_open: &mut bool,
+    overflow_open: &mut bool,
+    toolbar_menu_open: &mut bool,
+    menu: &mut Option<&'static str>,
+) {
+    *filter_history_open = !*filter_history_open;
+    if *filter_history_open {
+        *overflow_open = false;
+        *toolbar_menu_open = false;
+        *menu = None;
+    }
+}
+
+pub(crate) fn dismiss_popovers_state(
+    overflow_open: &mut bool,
+    toolbar_menu_open: &mut bool,
+    filter_history_open: &mut bool,
+    menu: &mut Option<&'static str>,
+) {
+    *overflow_open = false;
+    *toolbar_menu_open = false;
+    *filter_history_open = false;
+    *menu = None;
+}
+
 pub struct DeepSeaApp {
     pub(crate) focus_handle: FocusHandle,
     pub(crate) state: WorkbenchState,
@@ -373,6 +429,49 @@ impl DeepSeaApp {
             self.save_prefs();
             cx.notify();
         }
+    }
+
+    /// Toggle the titlebar hamburger/Alt full app menu.
+    pub(crate) fn toggle_full_menu(&mut self, cx: &mut Context<Self>) {
+        toggle_full_menu_state(
+            &mut self.overflow_open,
+            &mut self.toolbar_menu_open,
+            &mut self.filter_history_open,
+            &mut self.menu,
+        );
+        cx.notify();
+    }
+
+    /// Toggle the right toolbar overflow popover.
+    pub(crate) fn toggle_toolbar_menu(&mut self, cx: &mut Context<Self>) {
+        toggle_toolbar_menu_state(
+            &mut self.toolbar_menu_open,
+            &mut self.overflow_open,
+            &mut self.filter_history_open,
+            &mut self.menu,
+        );
+        cx.notify();
+    }
+
+    /// Toggle the filter history/saved-filters panel.
+    pub(crate) fn toggle_filter_history_menu(&mut self, cx: &mut Context<Self>) {
+        toggle_filter_history_state(
+            &mut self.filter_history_open,
+            &mut self.overflow_open,
+            &mut self.toolbar_menu_open,
+            &mut self.menu,
+        );
+        cx.notify();
+    }
+
+    pub(crate) fn dismiss_popovers(&mut self, cx: &mut Context<Self>) {
+        dismiss_popovers_state(
+            &mut self.overflow_open,
+            &mut self.toolbar_menu_open,
+            &mut self.filter_history_open,
+            &mut self.menu,
+        );
+        cx.notify();
     }
 
     /// Independent "Extended Toolbar" option: two-row toolbar instead of one row.
@@ -1044,9 +1143,7 @@ impl DeepSeaApp {
         let alt_only = event.alt && !event.control && !event.shift && !event.platform;
         if alt_only && !self.alt_menu_held && self.modal.is_none() {
             self.alt_menu_held = true;
-            self.overflow_open = !self.overflow_open;
-            self.menu = None;
-            cx.notify();
+            self.toggle_full_menu(cx);
         } else if !event.alt {
             self.alt_menu_held = false;
         } else if !alt_only && event.alt {
@@ -1064,15 +1161,16 @@ impl DeepSeaApp {
     ) {
         let key = event.keystroke.key.to_ascii_lowercase();
         if (key == "alt" || key == "f10") && self.modal.is_none() {
-            self.overflow_open = !self.overflow_open;
-            self.menu = None;
+            self.toggle_full_menu(cx);
             cx.stop_propagation();
-            cx.notify();
-        } else if key == "escape" && (self.overflow_open || self.menu.is_some()) {
-            self.overflow_open = false;
-            self.menu = None;
+        } else if key == "escape"
+            && (self.overflow_open
+                || self.menu.is_some()
+                || self.toolbar_menu_open
+                || self.filter_history_open)
+        {
+            self.dismiss_popovers(cx);
             cx.stop_propagation();
-            cx.notify();
         }
     }
 
@@ -1701,6 +1799,46 @@ mod tests {
         assert_eq!(state, cloned);
         assert_eq!(state.applied_filter, "dns");
         assert_eq!(state.selection.frame, Some(42));
+    }
+
+    #[test]
+    fn popover_menus_are_mutually_exclusive_toggle_and_dismiss() {
+        let mut overflow = false;
+        let mut toolbar = false;
+        let mut history = false;
+        let mut menu = Some("File");
+
+        toggle_toolbar_menu_state(&mut toolbar, &mut overflow, &mut history, &mut menu);
+        assert!(toolbar);
+        assert!(!overflow && !history && menu.is_none());
+
+        // Same button again closes the popover.
+        toggle_toolbar_menu_state(&mut toolbar, &mut overflow, &mut history, &mut menu);
+        assert!(!toolbar);
+
+        // Opening the hamburger/Alt full menu closes the toolbar popover.
+        toggle_toolbar_menu_state(&mut toolbar, &mut overflow, &mut history, &mut menu);
+        assert!(toolbar);
+        menu = Some("View");
+        toggle_full_menu_state(&mut overflow, &mut toolbar, &mut history, &mut menu);
+        assert!(overflow && !toolbar && !history && menu.is_none());
+
+        // Opening the toolbar popover closes the full menu.
+        toggle_toolbar_menu_state(&mut toolbar, &mut overflow, &mut history, &mut menu);
+        assert!(toolbar && !overflow && !history);
+
+        // Opening filter history closes the toolbar popover.
+        toggle_filter_history_state(&mut history, &mut overflow, &mut toolbar, &mut menu);
+        assert!(history && !toolbar && !overflow);
+
+        // Opening the toolbar popover closes filter history too.
+        menu = Some("Edit");
+        toggle_toolbar_menu_state(&mut toolbar, &mut overflow, &mut history, &mut menu);
+        assert!(toolbar && !history && !overflow && menu.is_none());
+
+        // Outside click and Escape dismiss every popover.
+        dismiss_popovers_state(&mut overflow, &mut toolbar, &mut history, &mut menu);
+        assert!(!overflow && !toolbar && !history && menu.is_none());
     }
 
     #[test]
