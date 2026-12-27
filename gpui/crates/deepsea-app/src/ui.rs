@@ -7,6 +7,7 @@ use gpui::{
 };
 use deepsea_core::{FilterState, Theme, View};
 
+use crate::filter_util;
 use crate::preferences::{Density, Layout, Mode};
 use crate::{CommandId, DeepSeaApp, FocusTarget, Modal, PaletteItem};
 use crate::text_input::TextInput;
@@ -345,9 +346,10 @@ impl DeepSeaApp {
             .on_mouse_down(
                 gpui::MouseButton::Left,
                 cx.listener(|this, _: &gpui::MouseDownEvent, _window, cx| {
-                    if this.menu.is_some() || this.overflow_open {
+                    if this.menu.is_some() || this.overflow_open || this.filter_history_open {
                         this.menu = None;
                         this.overflow_open = false;
+                        this.filter_history_open = false;
                         cx.notify();
                     }
                 }),
@@ -697,6 +699,8 @@ impl DeepSeaApp {
         } else {
             format!("Filter: {}", self.state.applied_filter)
         };
+        let current_text = self.filter_input.read(cx).content().trim().to_string();
+        let pinned = self.prefs.is_favorite(&current_text);
 
         let mut chips = div()
             .flex()
@@ -734,6 +738,28 @@ impl DeepSeaApp {
                         }
                     }))
                     .child(label),
+            );
+        }
+        for favorite in self.prefs.filter_favorites.clone() {
+            let active = self.state.applied_filter == favorite;
+            let apply_value = favorite.clone();
+            chips = chips.child(
+                div()
+                    .id(SharedString::from(format!("pinned-filter-{favorite}")))
+                    .px(px(7.))
+                    .py(px(2.))
+                    .rounded(px(4.))
+                    .text_size(px(11.))
+                    .cursor_pointer()
+                    .bg(theme::c(if active { p.accent_bg } else { p.button_bg }))
+                    .text_color(theme::c(if active { p.accent_text } else { p.text_muted }))
+                    .border_1()
+                    .border_color(theme::c(if active { p.accent } else { p.border_soft }))
+                    .hover(|s| s.bg(theme::c(p.button_hover)))
+                    .on_click(cx.listener(move |this, _: &gpui::ClickEvent, _window, cx| {
+                        this.apply_filter_text(apply_value.clone(), cx);
+                    }))
+                    .child(SharedString::from(format!("★ {favorite}"))),
             );
         }
         chips = chips
@@ -826,6 +852,54 @@ impl DeepSeaApp {
                     )
                     .child(
                         div()
+                            .id("pin-filter")
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .w(px(26.))
+                            .h(px(24.))
+                            .rounded(px(5.))
+                            .bg(theme::c(if pinned { p.accent_bg } else { p.button_bg }))
+                            .border_1()
+                            .border_color(theme::c(if pinned { p.accent } else { p.border }))
+                            .text_color(theme::c(if pinned { p.accent_text } else { p.text_muted }))
+                            .cursor_pointer()
+                            .hover(|s| s.bg(theme::c(p.button_hover)))
+                            .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| {
+                                cx.stop_propagation();
+                            })
+                            .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
+                                this.toggle_filter_favorite(cx);
+                            }))
+                            .child(if pinned { "★" } else { "☆" }),
+                    )
+                    .child(
+                        div()
+                            .id("filter-history-toggle")
+                            .flex()
+                            .items_center()
+                            .gap(px(4.))
+                            .px(px(8.))
+                            .h(px(24.))
+                            .rounded(px(5.))
+                            .bg(theme::c(if self.filter_history_open { p.accent_bg } else { p.button_bg }))
+                            .border_1()
+                            .border_color(theme::c(if self.filter_history_open { p.accent } else { p.border }))
+                            .text_color(theme::c(if self.filter_history_open { p.accent_text } else { p.text_muted }))
+                            .text_size(px(11.))
+                            .cursor_pointer()
+                            .hover(|s| s.bg(theme::c(p.button_hover)))
+                            .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| {
+                                cx.stop_propagation();
+                            })
+                            .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
+                                this.filter_history_open = !this.filter_history_open;
+                                cx.notify();
+                            }))
+                            .child("History"),
+                    )
+                    .child(
+                        div()
                             .flex()
                             .flex_col()
                             .items_end()
@@ -868,7 +942,203 @@ impl DeepSeaApp {
         if mode == Mode::Professional {
             bar = bar.child(chips);
         }
+        let query = filter_util::completion_query(self.filter_input.read(cx).content());
+        if !self.filter_completion.is_empty()
+            && query == Some(self.filter_completion_query.as_str())
+        {
+            bar = bar.child(self.render_filter_completions(cx));
+        }
+        if self.filter_history_open {
+            bar = bar.child(self.render_filter_history(cx));
+        }
         bar
+    }
+
+    fn render_filter_completions(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let p = self.palette;
+        let mut row = div()
+            .id("filter-completions")
+            .flex()
+            .flex_row()
+            .flex_wrap()
+            .items_center()
+            .gap(px(4.))
+            .child(
+                div()
+                    .text_color(theme::c(p.text_faint))
+                    .text_size(px(10.))
+                    .mr(px(4.))
+                    .child("Fields (Tab accepts first)"),
+            );
+        for suggestion in self.filter_completion.clone() {
+            let name = suggestion.name.clone();
+            let label = if suggestion.title.is_empty() {
+                suggestion.name.clone()
+            } else {
+                format!("{} — {}", suggestion.name, suggestion.title)
+            };
+            row = row.child(
+                div()
+                    .id(SharedString::from(format!("filter-suggestion-{name}")))
+                    .px(px(6.))
+                    .py(px(2.))
+                    .rounded(px(4.))
+                    .max_w(px(260.))
+                    .overflow_hidden()
+                    .whitespace_nowrap()
+                    .text_ellipsis()
+                    .text_size(px(11.))
+                    .bg(theme::c(p.button_bg))
+                    .text_color(theme::c(p.text_muted))
+                    .border_1()
+                    .border_color(theme::c(p.border_soft))
+                    .cursor_pointer()
+                    .hover(|s| s.bg(theme::c(p.button_hover)))
+                    .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| {
+                        cx.stop_propagation();
+                    })
+                    .on_click(cx.listener(move |this, _: &gpui::ClickEvent, _window, cx| {
+                        let current = this.filter_input.read(cx).content().to_string();
+                        let next = filter_util::accept_completion(&current, &name);
+                        this.filter_input
+                            .update(cx, |input, cx| input.set_text(next.clone(), cx));
+                        this.request_filter_check_and_completion(&next);
+                        cx.notify();
+                    }))
+                    .child(SharedString::from(label)),
+            );
+        }
+        row
+    }
+
+    fn render_filter_history(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let p = self.palette;
+        let favorites = self.prefs.filter_favorites.clone();
+        let history = self.prefs.filter_history.clone();
+        let mut panel = div()
+            .id("filter-history-panel")
+            .flex()
+            .flex_col()
+            .gap(px(4.))
+            .px(px(8.))
+            .py(px(6.))
+            .rounded(px(5.))
+            .bg(theme::c(p.panel_alt))
+            .border_1()
+            .border_color(theme::c(p.border))
+            .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| {
+                cx.stop_propagation();
+            });
+
+        let mut fav_row = div()
+            .flex()
+            .flex_row()
+            .flex_wrap()
+            .items_center()
+            .gap(px(4.))
+            .child(
+                div()
+                    .w(px(64.))
+                    .text_color(theme::c(p.text_faint))
+                    .text_size(px(10.))
+                    .child("Favorites"),
+            );
+        if favorites.is_empty() {
+            fav_row = fav_row.child(
+                div()
+                    .text_color(theme::c(p.text_faint))
+                    .text_size(px(10.))
+                    .child("None pinned yet — use ☆ next to Clear"),
+            );
+        }
+        for favorite in favorites {
+            let apply_value = favorite.clone();
+            let remove_value = favorite.clone();
+            fav_row = fav_row.child(
+                div()
+                    .id(SharedString::from(format!("favorite-{favorite}")))
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .gap(px(3.))
+                    .rounded(px(4.))
+                    .border_1()
+                    .border_color(theme::c(p.border_soft))
+                    .bg(theme::c(p.button_bg))
+                    .text_size(px(11.))
+                    .text_color(theme::c(p.text_muted))
+                    .child(
+                        div()
+                            .id(SharedString::from(format!("favorite-apply-{favorite}")))
+                            .px(px(6.))
+                            .py(px(2.))
+                            .cursor_pointer()
+                            .hover(|s| s.bg(theme::c(p.button_hover)))
+                            .on_click(cx.listener(move |this, _: &gpui::ClickEvent, _window, cx| {
+                                this.apply_filter_text(apply_value.clone(), cx);
+                            }))
+                            .child(SharedString::from(format!("★ {favorite}"))),
+                    )
+                    .child(
+                        div()
+                            .id(SharedString::from(format!("favorite-remove-{favorite}")))
+                            .px(px(4.))
+                            .py(px(2.))
+                            .cursor_pointer()
+                            .text_color(theme::c(p.text_faint))
+                            .hover(|s| s.text_color(theme::c(p.red)))
+                            .on_click(cx.listener(move |this, _: &gpui::ClickEvent, _window, cx| {
+                                this.remove_filter_favorite(&remove_value, cx);
+                            }))
+                            .child("×"),
+                    ),
+            );
+        }
+        panel = panel.child(fav_row);
+
+        let mut history_row = div()
+            .flex()
+            .flex_row()
+            .flex_wrap()
+            .items_center()
+            .gap(px(4.))
+            .child(
+                div()
+                    .w(px(64.))
+                    .text_color(theme::c(p.text_faint))
+                    .text_size(px(10.))
+                    .child("Recent"),
+            );
+        if history.is_empty() {
+            history_row = history_row.child(
+                div()
+                    .text_color(theme::c(p.text_faint))
+                    .text_size(px(10.))
+                    .child("No applied filters yet — press Enter or Apply"),
+            );
+        }
+        for (index, entry) in history.into_iter().enumerate() {
+            let apply_value = entry.clone();
+            history_row = history_row.child(
+                div()
+                    .id(SharedString::from(format!("history-{index}")))
+                    .px(px(6.))
+                    .py(px(2.))
+                    .rounded(px(4.))
+                    .border_1()
+                    .border_color(theme::c(p.border_soft))
+                    .bg(theme::c(p.button_bg))
+                    .text_size(px(11.))
+                    .text_color(theme::c(p.text_muted))
+                    .cursor_pointer()
+                    .hover(|s| s.bg(theme::c(p.button_hover)))
+                    .on_click(cx.listener(move |this, _: &gpui::ClickEvent, _window, cx| {
+                        this.apply_filter_text(apply_value.clone(), cx);
+                    }))
+                    .child(SharedString::from(entry)),
+            );
+        }
+        panel.child(history_row)
     }
 
     fn render_icon_rail(&self, cx: &mut Context<Self>) -> impl IntoElement {

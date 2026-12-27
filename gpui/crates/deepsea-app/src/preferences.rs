@@ -115,7 +115,8 @@ impl Layout {
     }
 }
 
-/// User preferences: theme, mode, density, layout and last navigation view.
+/// User preferences: theme, mode, density, layout, last navigation view and
+/// the display-filter history/favourites.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Preferences {
     #[serde(default)]
@@ -128,6 +129,12 @@ pub struct Preferences {
     pub layout: Layout,
     #[serde(default)]
     pub view: View,
+    /// Most recently applied non-empty filters, newest first.
+    #[serde(default)]
+    pub filter_history: Vec<String>,
+    /// Filters the user pinned as favourites.
+    #[serde(default)]
+    pub filter_favorites: Vec<String>,
 }
 
 impl Default for Preferences {
@@ -138,11 +145,61 @@ impl Default for Preferences {
             density: Density::Compact,
             layout: Layout::A,
             view: View::Packets,
+            filter_history: Vec::new(),
+            filter_favorites: Vec::new(),
         }
     }
 }
 
 impl Preferences {
+    pub const MAX_FILTER_HISTORY: usize = 20;
+    pub const MAX_FILTER_FAVORITES: usize = 20;
+
+    /// Remember an applied filter as the newest history entry. Empty filters
+    /// and consecutive duplicates are ignored. Returns true when the list
+    /// changed.
+    pub fn record_filter(&mut self, filter: &str) -> bool {
+        let filter = filter.trim();
+        if filter.is_empty() {
+            return false;
+        }
+        if self.filter_history.first().map(String::as_str) == Some(filter) {
+            return false;
+        }
+        self.filter_history.retain(|f| f != filter);
+        self.filter_history.insert(0, filter.to_string());
+        self.filter_history.truncate(Self::MAX_FILTER_HISTORY);
+        true
+    }
+
+    pub fn is_favorite(&self, filter: &str) -> bool {
+        let filter = filter.trim();
+        !filter.is_empty() && self.filter_favorites.iter().any(|f| f == filter)
+    }
+
+    /// Pin or unpin a filter. Returns the new favourite state; an empty filter
+    /// is never added and returns false.
+    pub fn toggle_favorite(&mut self, filter: &str) -> bool {
+        let filter = filter.trim();
+        if filter.is_empty() {
+            return false;
+        }
+        if self.is_favorite(filter) {
+            self.filter_favorites.retain(|f| f != filter);
+            false
+        } else {
+            self.filter_favorites.insert(0, filter.to_string());
+            self.filter_favorites.truncate(Self::MAX_FILTER_FAVORITES);
+            true
+        }
+    }
+
+    pub fn remove_favorite(&mut self, filter: &str) -> bool {
+        let before = self.filter_favorites.len();
+        self.filter_favorites.retain(|f| f != filter.trim());
+        self.filter_favorites.len() != before
+    }
+
     /// Load preferences from the config file or return defaults.
     /// Safe: malformed files fall back to defaults.
     pub fn load() -> Self {
@@ -253,6 +310,7 @@ mod tests {
             density: Density::Standard,
             layout: Layout::B,
             view: View::Statistics,
+            ..Preferences::default()
         };
         let json = serde_json::to_string(&prefs).unwrap();
         let parsed: Preferences = serde_json::from_str(&json).unwrap();
@@ -279,6 +337,7 @@ mod tests {
             density: Density::Comfortable,
             layout: Layout::D,
             view: View::Preferences,
+            ..Preferences::default()
         };
         prefs.save_to(&path).expect("save preferences");
         assert_eq!(Preferences::load_from(&path), prefs);
@@ -288,6 +347,63 @@ mod tests {
         // Missing file returns defaults.
         std::fs::remove_dir_all(&dir).unwrap();
         assert_eq!(Preferences::load_from(&path), Preferences::default());
+    }
+
+    #[test]
+    fn filter_history_records_newest_first_without_duplicates() {
+        let mut prefs = Preferences::default();
+        assert!(!prefs.record_filter("   "));
+        assert!(prefs.record_filter(" dns "));
+        assert!(!prefs.record_filter("dns"), "consecutive duplicate ignored");
+        assert!(prefs.record_filter("tcp"));
+        assert!(prefs.record_filter("dns"), "re-applied filter moves to front");
+        assert_eq!(prefs.filter_history, vec!["dns".to_string(), "tcp".to_string()]);
+        for i in 0..50 {
+            prefs.record_filter(&format!("frame.number == {i}"));
+        }
+        assert_eq!(prefs.filter_history.len(), Preferences::MAX_FILTER_HISTORY);
+        assert_eq!(prefs.filter_history[0], "frame.number == 49");
+    }
+
+    #[test]
+    fn filter_favorites_toggle_and_persist() {
+        let mut prefs = Preferences::default();
+        assert!(!prefs.toggle_favorite("  "));
+        assert!(!prefs.is_favorite("dns"));
+        assert!(prefs.toggle_favorite("dns"));
+        assert!(prefs.is_favorite("dns"));
+        assert!(prefs.toggle_favorite("tcp.flags.syn == 1"));
+        assert_eq!(
+            prefs.filter_favorites,
+            vec!["tcp.flags.syn == 1".to_string(), "dns".to_string()]
+        );
+        assert!(!prefs.toggle_favorite("dns"));
+        assert!(!prefs.is_favorite("dns"));
+        assert!(prefs.remove_favorite("tcp.flags.syn == 1"));
+        assert!(!prefs.remove_favorite("tcp.flags.syn == 1"));
+        assert!(prefs.filter_favorites.is_empty());
+
+        for i in 0..40 {
+            prefs.toggle_favorite(&format!("ip.addr == 10.0.0.{i}"));
+        }
+        assert_eq!(prefs.filter_favorites.len(), Preferences::MAX_FILTER_FAVORITES);
+    }
+
+    #[test]
+    fn filter_history_and_favorites_roundtrip_in_json() {
+        let mut prefs = Preferences::default();
+        prefs.record_filter("dns");
+        prefs.record_filter("http");
+        prefs.toggle_favorite("dns");
+        let json = serde_json::to_string(&prefs).unwrap();
+        let parsed: Preferences = serde_json::from_str(&json).unwrap();
+        assert_eq!(parsed, prefs);
+        assert_eq!(parsed.filter_history, vec!["http".to_string(), "dns".to_string()]);
+        assert_eq!(parsed.filter_favorites, vec!["dns".to_string()]);
+        // Older files without the fields still load with empty lists.
+        let old: Preferences = serde_json::from_str("{\"mode\":\"focus\"}").unwrap();
+        assert!(old.filter_history.is_empty());
+        assert!(old.filter_favorites.is_empty());
     }
 
     #[test]

@@ -76,6 +76,18 @@ pub enum Request {
         generation: u64,
         query: String,
     },
+    /// Field-name completion for the display filter (name + title).
+    CompleteFilter {
+        generation: u64,
+        query: String,
+    },
+}
+
+/// One field-name suggestion returned by sharkd `complete`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FieldSuggestion {
+    pub name: String,
+    pub title: String,
 }
 
 /// What caused a `State` snapshot, so the UI knows which local input to refresh.
@@ -120,6 +132,11 @@ pub enum Event {
         generation: u64,
         query: String,
         items: Vec<String>,
+    },
+    FilterCompletions {
+        generation: u64,
+        query: String,
+        items: Vec<FieldSuggestion>,
     },
     /// The engine could not be started.
     Fatal(String),
@@ -292,7 +309,63 @@ fn handle(session: &mut Session, request: Request) -> Event {
             items: complete_fields(session.engine(), &query),
             query,
         },
+        Request::CompleteFilter { generation, query } => Event::FilterCompletions {
+            generation,
+            items: complete_filter_fields(session.engine(), &query),
+            query,
+        },
     }
+}
+
+/// Field-name suggestions for the display filter, ordered so that an exact
+/// match comes first, then shorter (more general) field names.
+fn complete_filter_fields(engine: &mut dyn deepsea_core::Engine, query: &str) -> Vec<FieldSuggestion> {
+    let query = query.trim();
+    if query.is_empty() {
+        return Vec::new();
+    }
+    let value = engine
+        .complete(Some(query), None)
+        .unwrap_or(serde_json::Value::Null);
+    parse_field_suggestions(&value, query)
+}
+
+/// Parse a sharkd `complete` result into field-name suggestions.
+fn parse_field_suggestions(value: &serde_json::Value, query: &str) -> Vec<FieldSuggestion> {
+    let query = query.trim();
+    if query.is_empty() {
+        return Vec::new();
+    }
+    let mut out: Vec<FieldSuggestion> = Vec::new();
+    if let Some(items) = value.get("field").and_then(|v| v.as_array()) {
+        for item in items {
+            let Some(name) = item.get("f").and_then(|f| f.as_str()) else {
+                continue;
+            };
+            if !name.starts_with(query) || out.iter().any(|s| s.name == name) {
+                continue;
+            }
+            let title = item
+                .get("n")
+                .and_then(|n| n.as_str())
+                .unwrap_or("")
+                .to_string();
+            out.push(FieldSuggestion {
+                name: name.to_string(),
+                title,
+            });
+        }
+    }
+    out.sort_by(|a, b| {
+        let a_exact = a.name == query;
+        let b_exact = b.name == query;
+        b_exact
+            .cmp(&a_exact)
+            .then(a.name.len().cmp(&b.name.len()))
+            .then(a.name.cmp(&b.name))
+    });
+    out.truncate(8);
+    out
 }
 
 fn complete_fields(engine: &mut dyn deepsea_core::Engine, query: &str) -> Vec<String> {
@@ -316,4 +389,29 @@ fn complete_fields(engine: &mut dyn deepsea_core::Engine, query: &str) -> Vec<St
     }
     out.truncate(12);
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn field_suggestions_order_exact_then_shorter_and_dedupe() {
+        let value = serde_json::json!({
+            "field": [
+                {"f": "tcp.options.mss", "n": "TCP Option - Maximum segment size"},
+                {"f": "tcp", "n": "Transmission Control Protocol"},
+                {"f": "tcp", "n": "duplicate"},
+                {"f": "tcpencap", "n": "TCP Encapsulation of IPsec Packets"},
+                {"f": "udp", "n": "User Datagram Protocol"},
+                {"f": "tcp.port", "n": "TCP Port"}
+            ]
+        });
+        let items = parse_field_suggestions(&value, "tcp");
+        let names: Vec<&str> = items.iter().map(|s| s.name.as_str()).collect();
+        assert_eq!(names, vec!["tcp", "tcp.port", "tcpencap", "tcp.options.mss"]);
+        assert_eq!(items[0].title, "Transmission Control Protocol");
+        assert!(parse_field_suggestions(&value, "   ").is_empty());
+        assert!(parse_field_suggestions(&serde_json::json!({}), "dns").is_empty());
+    }
 }

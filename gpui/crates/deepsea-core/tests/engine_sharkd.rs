@@ -5,7 +5,7 @@
 
 use std::path::{Path, PathBuf};
 
-use deepsea_core::{CheckResult, Engine, SharkdClient};
+use deepsea_core::{CheckResult, SharkdClient};
 
 fn engine_program() -> Option<PathBuf> {
     if let Some(value) = std::env::var_os("DEEPSEA_SHARKD") {

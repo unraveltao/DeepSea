@@ -30,6 +30,7 @@ actions!(
         Escape,
         Up,
         Down,
+        Complete,
     ]
 );
 
@@ -40,6 +41,8 @@ pub enum TextInputEvent {
     Cancel,
     /// Arrow navigation emitted by the command palette input (-1 = up, 1 = down).
     Navigate(i32),
+    /// Tab was pressed to accept a completion.
+    Complete,
 }
 
 pub struct TextInput {
@@ -106,6 +109,10 @@ impl TextInput {
 
     fn move_down(&mut self, _: &Down, _window: &mut Window, cx: &mut Context<Self>) {
         cx.emit(TextInputEvent::Navigate(1));
+    }
+
+    fn complete(&mut self, _: &Complete, _window: &mut Window, cx: &mut Context<Self>) {
+        cx.emit(TextInputEvent::Complete);
     }
 
     fn left(&mut self, _: &Left, window: &mut Window, cx: &mut Context<Self>) {
@@ -697,6 +704,7 @@ impl Render for TextInput {
             .on_action(cx.listener(|this, _: &Enter, _window, cx| this.on_enter(cx)))
             .on_action(cx.listener(Self::move_up))
             .on_action(cx.listener(Self::move_down))
+            .on_action(cx.listener(Self::complete))
             .on_action(cx.listener(|this, _: &Escape, _window, cx| this.on_escape(cx)))
             .size_full()
             .line_height(px(20.))
@@ -725,6 +733,7 @@ pub fn bindings() -> Vec<KeyBinding> {
         KeyBinding::new("end", End, Some("TextInput")),
         KeyBinding::new("up", Up, Some("TextInput")),
         KeyBinding::new("down", Down, Some("TextInput")),
+        KeyBinding::new("tab", Complete, Some("TextInput")),
     ];
     #[cfg(target_os = "macos")]
     {

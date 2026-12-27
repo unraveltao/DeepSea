@@ -6,6 +6,7 @@
 //! byte or label is ever invented by the frontend.
 
 mod actions;
+mod filter_util;
 mod icons;
 mod logo;
 mod panes;
@@ -109,6 +110,17 @@ pub struct DeepSeaApp {
     pub(crate) follow_loading: bool,
     pub(crate) follow_target: Option<(String, String)>,
     pub(crate) completion: Vec<String>,
+    /// Field-name suggestions for the display-filter input.
+    pub(crate) filter_completion: Vec<worker::FieldSuggestion>,
+    /// Trailing token the current `filter_completion` list answers.
+    pub(crate) filter_completion_query: String,
+    pub(crate) filter_completion_generation: u64,
+    /// Whether the filter history/favourites panel is expanded.
+    pub(crate) filter_history_open: bool,
+    /// Position while walking history with Up/Down (None = live draft).
+    pub(crate) filter_history_index: Option<usize>,
+    /// Text typed before history navigation started.
+    pub(crate) filter_draft: String,
     pub(crate) palette_index: usize,
     pub(crate) toast: Option<(String, bool)>,
     pub(crate) last_page_offset: usize,
@@ -143,26 +155,23 @@ impl DeepSeaApp {
         subscriptions.push(cx.subscribe(&filter_input, |this, _input, event: &TextInputEvent, cx| {
             match event {
                 TextInputEvent::Changed(text) => {
-                    this.state.filter_text = text.clone();
-                    this.check_generation += 1;
-                    let generation = this.check_generation;
-                    if !text.trim().is_empty() {
-                        this.send(worker::Request::Check {
-                            generation,
-                            filter: text.clone(),
-                        });
-                    } else {
-                        this.state.filter_state = deepsea_core::FilterState::Idle;
-                    }
+                    this.request_filter_check_and_completion(text);
                     cx.notify();
                 }
                 TextInputEvent::Submit(text) => this.apply_filter_text(text.clone(), cx),
                 TextInputEvent::Cancel => {
-                    this.modal = None;
-                    this.pending_focus = Some(FocusTarget::Root);
+                    if this.filter_history_open {
+                        this.filter_history_open = false;
+                    } else {
+                        this.modal = None;
+                        this.pending_focus = Some(FocusTarget::Root);
+                    }
                     cx.notify();
                 }
-                TextInputEvent::Navigate(_) => {}
+                TextInputEvent::Navigate(delta) => {
+                    this.navigate_filter_history(*delta, cx);
+                }
+                TextInputEvent::Complete => this.accept_filter_completion(cx),
             }
         }));
         subscriptions.push(cx.subscribe(&open_input, |this, _input, event: &TextInputEvent, cx| {
@@ -171,14 +180,14 @@ impl DeepSeaApp {
                 TextInputEvent::Cancel => {
                     this.close_modal(cx);
                 }
-                TextInputEvent::Changed(_) | TextInputEvent::Navigate(_) => {}
+                TextInputEvent::Changed(_) | TextInputEvent::Navigate(_) | TextInputEvent::Complete => {}
             }
         }));
         subscriptions.push(cx.subscribe(&goto_input, |this, _input, event: &TextInputEvent, cx| {
             match event {
                 TextInputEvent::Submit(text) => this.submit_goto(text.clone(), cx),
                 TextInputEvent::Cancel => this.close_modal(cx),
-                TextInputEvent::Changed(_) | TextInputEvent::Navigate(_) => {}
+                TextInputEvent::Changed(_) | TextInputEvent::Navigate(_) | TextInputEvent::Complete => {}
             }
         }));
         subscriptions.push(cx.subscribe(&command_input, |this, _input, event: &TextInputEvent, cx| {
@@ -189,6 +198,7 @@ impl DeepSeaApp {
                 TextInputEvent::Navigate(delta) => {
                     this.palette_move(*delta as i64, cx);
                 }
+                TextInputEvent::Complete => {}
             }
         }));
 
@@ -265,6 +275,12 @@ impl DeepSeaApp {
             follow_loading: false,
             follow_target: None,
             completion: Vec::new(),
+            filter_completion: Vec::new(),
+            filter_completion_query: String::new(),
+            filter_completion_generation: 0,
+            filter_history_open: false,
+            filter_history_index: None,
+            filter_draft: String::new(),
             palette_index: 0,
             toast: None,
             last_page_offset: 0,
@@ -376,9 +392,105 @@ impl DeepSeaApp {
         cx.notify();
     }
 
+    /// Live filter edits: validate the expression and request field-name
+    /// completion for the trailing token, without applying the filter.
+    pub(crate) fn request_filter_check_and_completion(&mut self, text: &str) {
+        self.state.filter_text = text.to_string();
+        self.filter_draft = text.to_string();
+        self.filter_history_index = None;
+        self.check_generation += 1;
+        let generation = self.check_generation;
+        if !text.trim().is_empty() {
+            self.send(worker::Request::Check {
+                generation,
+                filter: text.to_string(),
+            });
+        } else {
+            self.state.filter_state = deepsea_core::FilterState::Idle;
+        }
+        self.filter_completion_generation += 1;
+        let completion_generation = self.filter_completion_generation;
+        match filter_util::completion_query(text) {
+            Some(query) => {
+                self.filter_completion_query = query.to_string();
+                self.send(worker::Request::CompleteFilter {
+                    generation: completion_generation,
+                    query: query.to_string(),
+                });
+            }
+            None => {
+                self.filter_completion.clear();
+                self.filter_completion_query.clear();
+            }
+        }
+    }
+
+    /// Up/Down in the filter input walks the persisted history and returns to
+    /// the draft when stepping past the newest entry.
+    pub(crate) fn navigate_filter_history(&mut self, delta: i32, cx: &mut Context<Self>) {
+        let history = &self.prefs.filter_history;
+        let next = filter_util::history_step(self.filter_history_index, history.len(), delta as i64);
+        let text = match next {
+            Some(index) => history[index].clone(),
+            None => self.filter_draft.clone(),
+        };
+        self.filter_input.update(cx, |input, cx| input.set_text(text.clone(), cx));
+        // Keep the draft intact and stay at the history position while stepping.
+        let draft = self.filter_draft.clone();
+        self.request_filter_check_and_completion(&text);
+        self.filter_draft = draft;
+        self.filter_history_index = next;
+        cx.notify();
+    }
+
+    pub(crate) fn toggle_filter_favorite(&mut self, cx: &mut Context<Self>) {
+        let text = self.filter_input.read(cx).content().trim().to_string();
+        if text.is_empty() {
+            self.set_toast("Type a display filter before pinning it", true);
+            cx.notify();
+            return;
+        }
+        let pinned = self.saved.toggle_favorite(&text);
+        self.prefs.filter_favorites = self.saved.filter_favorites.clone();
+        self.save_prefs();
+        if pinned {
+            self.set_toast(format!("Pinned filter: {text}"), false);
+        } else {
+            self.set_toast(format!("Removed pinned filter: {text}"), false);
+        }
+        cx.notify();
+    }
+
+    pub(crate) fn remove_filter_favorite(&mut self, filter: &str, cx: &mut Context<Self>) {
+        if self.saved.remove_favorite(filter) {
+            self.prefs.filter_favorites = self.saved.filter_favorites.clone();
+            self.save_prefs();
+            cx.notify();
+        }
+    }
+
+    /// Tab in the filter input accepts the best completion suggestion.
+    pub(crate) fn accept_filter_completion(&mut self, cx: &mut Context<Self>) {
+        let current = self.filter_input.read(cx).content().to_string();
+        let query = filter_util::completion_query(&current);
+        if self.filter_completion.is_empty() || query != Some(self.filter_completion_query.as_str()) {
+            return;
+        }
+        let suggestion = self.filter_completion[0].name.clone();
+        let next = filter_util::accept_completion(&current, &suggestion);
+        self.filter_input.update(cx, |input, cx| input.set_text(next.clone(), cx));
+        self.request_filter_check_and_completion(&next);
+        cx.notify();
+    }
+
     pub(crate) fn apply_filter_text(&mut self, text: String, cx: &mut Context<Self>) {
         let generation = self.next_generation();
         self.check_generation += 1;
+        self.filter_history_index = None;
+        self.filter_draft = text.clone();
+        self.filter_completion.clear();
+        self.filter_completion_query.clear();
+        self.filter_history_open = false;
         self.state.filter_text = text.clone();
         self.state.status_message = if text.trim().is_empty() {
             "Clearing display filter".into()
@@ -393,6 +505,11 @@ impl DeepSeaApp {
     pub(crate) fn clear_filter(&mut self, cx: &mut Context<Self>) {
         let generation = self.next_generation();
         self.check_generation += 1;
+        self.filter_history_index = None;
+        self.filter_draft.clear();
+        self.filter_completion.clear();
+        self.filter_completion_query.clear();
+        self.filter_history_open = false;
         self.state.filter_text.clear();
         self.filter_input.update(cx, |input, cx| input.set_text("", cx));
         self.send(worker::Request::ClearFilter { generation });
@@ -843,6 +960,11 @@ impl DeepSeaApp {
                 if origin == worker::Origin::Filter {
                     if let Some(err) = state.error.as_ref() {
                         self.set_toast(err.to_string(), true);
+                    } else if !state.applied_filter.trim().is_empty()
+                        && self.saved.record_filter(&state.applied_filter)
+                    {
+                        self.prefs.filter_history = self.saved.filter_history.clone();
+                        self.save_prefs();
                     }
                 }
                 preserve_ui_state(&self.state, &mut state);
@@ -973,6 +1095,21 @@ impl DeepSeaApp {
                 }
                 self.completion = items;
                 self.palette_index = self.palette_index.min(self.completion.len().saturating_sub(1));
+                cx.notify();
+            }
+            worker::Event::FilterCompletions {
+                generation,
+                query,
+                items,
+            } => {
+                if generation != self.filter_completion_generation
+                    || filter_util::completion_query(self.filter_input.read(cx).content())
+                        != Some(query.as_str())
+                {
+                    return;
+                }
+                self.filter_completion = items;
+                self.filter_completion_query = query;
                 cx.notify();
             }
             worker::Event::Fatal(message) => {
@@ -1338,6 +1475,7 @@ mod tests {
             density: Density::Compact,
             layout: Layout::A,
             view: View::Packets,
+            ..Preferences::default()
         };
         let mut state = WorkbenchState::default();
         state.filter_text = "dns".into();
