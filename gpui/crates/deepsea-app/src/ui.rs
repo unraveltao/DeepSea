@@ -17,16 +17,9 @@ const TITLEBAR_H: f32 = 34.;
 const TOOLBAR_H: f32 = 44.;
 const EXTENDED_FILTER_H: f32 = 36.;
 const TOOLBAR_BORDER_H: f32 = 1.;
-const FILTER_BAR_PAD_Y: f32 = 8.;
-const FILTER_BAR_GAP: f32 = 4.;
-const FILTER_FOCUS_ROW_H: f32 = 32.;
-const FILTER_CAPTURE_BUTTON_H: f32 = 31.;
-const FILTER_BAR_BORDER_H: f32 = 1.;
-const FOCUS_FILTER_BAR_H: f32 = FILTER_BAR_PAD_Y * 2.
-    + FILTER_BAR_GAP
-    + FILTER_FOCUS_ROW_H
-    + FILTER_CAPTURE_BUTTON_H
-    + FILTER_BAR_BORDER_H;
+const FOCUS_TOOLBAR_H: f32 = 40.;
+const COMPACT_FILTER_BUTTON_W: f32 = 28.;
+const COMPACT_FILTER_ICON: f32 = 15.;
 const TOOLBAR_MENU_TOP: f32 = TITLEBAR_H + 40.;
 const TOOLBAR_MENU_RIGHT: f32 = 10.;
 const TOOLBAR_MENU_WIDTH: f32 = 280.;
@@ -41,7 +34,7 @@ const STATUS_H: f32 = 24.;
 /// Height of the shell chrome above the main content area for a mode/toolbar.
 pub(crate) fn shell_chrome_height(mode: Mode, extended_toolbar: bool) -> f32 {
     let toolbar = match mode {
-        Mode::Focus => FOCUS_FILTER_BAR_H,
+        Mode::Focus => FOCUS_TOOLBAR_H,
         Mode::Compact if extended_toolbar => TOOLBAR_H + EXTENDED_FILTER_H + TOOLBAR_BORDER_H,
         Mode::Compact => TOOLBAR_H + TOOLBAR_BORDER_H,
     };
@@ -392,7 +385,7 @@ impl DeepSeaApp {
         let mode = self.prefs.mode;
         let titlebar = self.render_titlebar(cx);
         let filter_bar = if mode == Mode::Focus {
-            Some(self.render_filter_bar(cx).into_any_element())
+            Some(self.render_focus_toolbar(cx).into_any_element())
         } else {
             None
         };
@@ -764,6 +757,13 @@ impl DeepSeaApp {
     fn render_simple_toolbar(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let p = self.palette;
         let (state_color, state_text) = self.filter_status(p);
+        let current_text = self.filter_input.read(cx).content().trim().to_string();
+        let pinned = self.prefs.is_favorite(&current_text);
+        let favorite_label = if pinned {
+            "Unpin current filter"
+        } else {
+            "Pin current filter as favorite"
+        };
         let mut bar = div()
             .flex()
             .flex_col()
@@ -785,17 +785,38 @@ impl DeepSeaApp {
                     .child(toolbar_disabled_button(p, "capture-stop", "stop", "Stop"))
                     .child(toolbar_command_button(p, "capture-options", "capture-options", "Options", CommandId::OpenCaptureOptions, cx))
                     .child(self.filter_input_box(p, 28.))
-                    .child(
-                        div()
-                            .text_color(theme::c(state_color))
-                            .text_size(px(10.))
-                            .whitespace_nowrap()
-                            .text_ellipsis()
-                            .max_w(px(150.))
-                            .child(SharedString::from(state_text)),
-                    )
+                    .child(filter_status_text(p, state_color, &state_text, None, 150.))
+                    .child(toolbar_icon_button(
+                        p,
+                        "filter-history-toggle",
+                        "history",
+                        "Filter history",
+                        self.filter_history_open,
+                        false,
+                        Some(ToolbarIconAction::ToggleHistory),
+                        cx,
+                    ))
+                    .child(toolbar_icon_button(
+                        p,
+                        "pin-filter",
+                        "favorite",
+                        favorite_label,
+                        pinned,
+                        false,
+                        Some(ToolbarIconAction::ToggleFavorite),
+                        cx,
+                    ))
+                    .child(toolbar_icon_button(
+                        p,
+                        "clear-filter",
+                        "clear-filter",
+                        "Clear display filter",
+                        false,
+                        false,
+                        Some(ToolbarIconAction::ClearFilter),
+                        cx,
+                    ))
                     .child(filter_apply_button(p, cx))
-                    .child(filter_history_button(self.filter_history_open, p, cx))
                     .child(toolbar_overflow_button(self.toolbar_menu_open, p, cx)),
             );
         let query = filter_util::completion_query(self.filter_input.read(cx).content());
@@ -876,7 +897,7 @@ impl DeepSeaApp {
         bar
     }
 
-    fn render_filter_bar(&self, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render_focus_toolbar(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let p = self.palette;
         let (state_color, state_text) = self.filter_status(p);
         let applied = if self.state.applied_filter.is_empty() {
@@ -886,14 +907,15 @@ impl DeepSeaApp {
         };
         let current_text = self.filter_input.read(cx).content().trim().to_string();
         let pinned = self.prefs.is_favorite(&current_text);
-        let mode = self.prefs.mode;
+        let favorite_label = if pinned {
+            "Unpin current filter"
+        } else {
+            "Pin current filter as favorite"
+        };
         let mut bar = div()
             .flex()
             .flex_col()
             .flex_shrink_0()
-            .px(px(12.))
-            .py(px(if mode == Mode::Focus { FILTER_BAR_PAD_Y } else { 5. }))
-            .gap(px(FILTER_BAR_GAP))
             .bg(theme::c(p.panel))
             .border_b_1()
             .border_color(theme::c(p.border))
@@ -902,54 +924,100 @@ impl DeepSeaApp {
                     .flex()
                     .flex_row()
                     .items_center()
-                    .gap(px(8.))
-                    .h(px(if mode == Mode::Focus { FILTER_FOCUS_ROW_H } else { 28. }))
-                    .child(self.filter_input_box(p, if mode == Mode::Focus { FILTER_FOCUS_ROW_H } else { 28. }))
-                    .child(filter_apply_button(p, cx))
-                    .child(filter_clear_button(p, cx))
-                    .child(pin_filter_button(p, pinned, cx))
-                    .child(filter_history_button(self.filter_history_open, p, cx))
-                    .child(
-                        div()
-                            .flex()
-                            .flex_col()
-                            .items_end()
-                            .max_w(px(300.))
-                            .child(
-                                div()
-                                    .text_color(theme::c(state_color))
-                                    .text_size(px(11.))
-                                    .whitespace_nowrap()
-                                    .text_ellipsis()
-                                    .child(SharedString::from(state_text)),
-                            )
-                            .child(
-                                div()
-                                    .text_color(theme::c(p.text_faint))
-                                    .text_size(px(10.))
-                                    .whitespace_nowrap()
-                                    .text_ellipsis()
-                                    .child(SharedString::from(applied)),
-                            ),
-                    ),
+                    .h(px(FOCUS_TOOLBAR_H))
+                    .flex_shrink_0()
+                    .px(px(8.))
+                    .gap(px(6.))
+                    .child(toolbar_icon_button(
+                        p,
+                        "open-button",
+                        "open",
+                        "Open capture file",
+                        false,
+                        false,
+                        Some(ToolbarIconAction::Command(CommandId::OpenFile)),
+                        cx,
+                    ))
+                    .child(toolbar_icon_button(
+                        p,
+                        "capture-start",
+                        "start",
+                        "Start capture",
+                        false,
+                        false,
+                        None,
+                        cx,
+                    ))
+                    .child(toolbar_icon_button(
+                        p,
+                        "capture-stop",
+                        "stop",
+                        "Stop capture",
+                        false,
+                        false,
+                        None,
+                        cx,
+                    ))
+                    .child(toolbar_icon_button(
+                        p,
+                        "capture-options",
+                        "capture-options",
+                        "Capture options",
+                        false,
+                        false,
+                        Some(ToolbarIconAction::Command(CommandId::OpenCaptureOptions)),
+                        cx,
+                    ))
+                    .child(self.filter_input_box(p, 28.))
+                    .child(filter_status_text(
+                        p,
+                        state_color,
+                        &state_text,
+                        Some(&applied),
+                        180.,
+                    ))
+                    .child(toolbar_icon_button(
+                        p,
+                        "filter-history-toggle",
+                        "history",
+                        "Filter history",
+                        self.filter_history_open,
+                        false,
+                        Some(ToolbarIconAction::ToggleHistory),
+                        cx,
+                    ))
+                    .child(toolbar_icon_button(
+                        p,
+                        "pin-filter",
+                        "favorite",
+                        favorite_label,
+                        pinned,
+                        false,
+                        Some(ToolbarIconAction::ToggleFavorite),
+                        cx,
+                    ))
+                    .child(toolbar_icon_button(
+                        p,
+                        "clear-filter",
+                        "clear-filter",
+                        "Clear display filter",
+                        false,
+                        false,
+                        Some(ToolbarIconAction::ClearFilter),
+                        cx,
+                    ))
+                    .child(toolbar_icon_button(
+                        p,
+                        "apply-filter",
+                        "apply-filter",
+                        "Apply display filter",
+                        false,
+                        true,
+                        Some(ToolbarIconAction::ApplyFilter),
+                        cx,
+                    ))
+                    .child(toolbar_overflow_button(self.toolbar_menu_open, p, cx)),
             );
-        if mode == Mode::Focus {
-            bar = bar.child(
-                div()
-                    .flex()
-                    .flex_row()
-                    .items_center()
-                    .gap(px(8.))
-                    .child(disabled_capture_button("capture-stop-focus", "Stop", p))
-                    .child(
-                        div()
-                            .text_color(theme::c(p.text_faint))
-                            .text_size(px(10.))
-                            .whitespace_nowrap()
-                            .child("Capture unavailable · no active capture"),
-                    ),
-            );
-        }
         let query = filter_util::completion_query(self.filter_input.read(cx).content());
         if !self.filter_completion.is_empty()
             && query == Some(self.filter_completion_query.as_str())
@@ -1650,22 +1718,172 @@ pub(crate) fn input_box(
         .child(input)
 }
 
-fn disabled_capture_button(
-    id: &'static str,
-    label: &'static str,
+struct ToolbarTooltip {
+    text: SharedString,
+    palette: theme::Palette,
+}
+
+impl gpui::Render for ToolbarTooltip {
+    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+        let p = self.palette;
+        div()
+            .max_w(px(320.))
+            .px(px(8.))
+            .py(px(4.))
+            .rounded(px(4.))
+            .bg(theme::c(p.panel_alt))
+            .border_1()
+            .border_color(theme::c(p.border))
+            .text_color(theme::c(p.text))
+            .text_size(px(12.))
+            .font_family(theme::ui_font())
+            .child(self.text.clone())
+    }
+}
+
+fn toolbar_tooltip(
+    text: SharedString,
+    palette: theme::Palette,
+) -> impl Fn(&mut Window, &mut App) -> gpui::AnyView + 'static {
+    move |_window, cx| {
+        let text = text.clone();
+        cx.new(move |_| ToolbarTooltip { text, palette }).into()
+    }
+}
+
+fn filter_status_text(
     p: theme::Palette,
+    color: u32,
+    text: &str,
+    detail: Option<&str>,
+    max_width: f32,
 ) -> impl IntoElement {
+    let text = SharedString::from(text.to_string());
+    let full_text = match detail {
+        Some(detail) => format!("{text}\n{detail}"),
+        None => text.to_string(),
+    };
     div()
+        .id("filter-status")
+        .text_color(theme::c(color))
+        .text_size(px(11.))
+        .whitespace_nowrap()
+        .text_ellipsis()
+        .max_w(px(max_width))
+        .aria_label(SharedString::from(full_text.clone()))
+        .tooltip(toolbar_tooltip(SharedString::from(full_text), p))
+        .child(text)
+}
+
+#[derive(Clone, Copy)]
+enum ToolbarIconAction {
+    Command(CommandId),
+    ToggleHistory,
+    ToggleFavorite,
+    ClearFilter,
+    ApplyFilter,
+}
+
+fn toolbar_icon_button(
+    p: theme::Palette,
+    id: &'static str,
+    icon: &'static str,
+    label: &'static str,
+    active: bool,
+    highlight: bool,
+    action: Option<ToolbarIconAction>,
+    cx: &mut Context<DeepSeaApp>,
+) -> impl IntoElement {
+    let enabled = action.is_some();
+    let tooltip_text = if enabled {
+        label.to_string()
+    } else {
+        format!("{label} (unavailable)")
+    };
+    let bg = if active || highlight {
+        p.accent_bg
+    } else {
+        p.button_bg
+    };
+    let border = if active || highlight {
+        p.accent
+    } else if enabled {
+        p.border
+    } else {
+        p.border_soft
+    };
+    let fg = if highlight {
+        p.accent_text
+    } else if active {
+        p.accent_text
+    } else if enabled {
+        p.text_muted
+    } else {
+        p.text_faint
+    };
+    let mut button = div()
         .id(id)
-        .h(px(FILTER_CAPTURE_BUTTON_H))
-        .px(px(10.))
-        .py(px(5.))
+        .flex()
+        .items_center()
+        .justify_center()
+        .w(px(COMPACT_FILTER_BUTTON_W))
+        .h(px(COMPACT_FILTER_BUTTON_W))
+        .flex_shrink_0()
         .rounded(px(5.))
-        .bg(theme::c(p.button_bg))
-        .text_color(theme::c(p.text_faint))
+        .bg(theme::c(bg))
         .border_1()
-        .border_color(theme::c(p.border_soft))
-        .child(label)
+        .border_color(theme::c(border))
+        .text_color(theme::c(fg))
+        .aria_label(SharedString::from(tooltip_text.clone()))
+        .tooltip(toolbar_tooltip(SharedString::from(tooltip_text), p));
+    if let Some(action) = action {
+        button = button
+            .cursor_pointer()
+            .hover(|s| s.bg(theme::c(p.button_hover)));
+        button = match action {
+            ToolbarIconAction::Command(command) => button.on_click(cx.listener(
+                move |this, _: &gpui::ClickEvent, _window, cx| {
+                    this.menu = None;
+                    this.overflow_open = false;
+                    this.run_palette_item(
+                        PaletteItem::Command {
+                            label: String::new(),
+                            hint: String::new(),
+                            action: command,
+                        },
+                        cx,
+                    );
+                    cx.stop_propagation();
+                },
+            )),
+            ToolbarIconAction::ToggleHistory => button
+                .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| {
+                    cx.stop_propagation();
+                })
+                .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
+                    this.toggle_filter_history_menu(cx);
+                })),
+            ToolbarIconAction::ToggleFavorite => button
+                .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| {
+                    cx.stop_propagation();
+                })
+                .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
+                    this.toggle_filter_favorite(cx);
+                })),
+            ToolbarIconAction::ClearFilter => {
+                button.on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
+                    this.clear_filter(cx);
+                }))
+            }
+            ToolbarIconAction::ApplyFilter => {
+                button.on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
+                    let text = this.filter_input.read(cx).content().to_string();
+                    this.apply_filter_text(text, cx);
+                }))
+            }
+        };
+    }
+    button.child(icon_el(icon, fg, COMPACT_FILTER_ICON))
 }
 
 fn toolbar_command_button(
@@ -2248,13 +2466,32 @@ mod tests {
         );
         assert_eq!(
             crate::ui::shell_chrome_height(Mode::Focus, false),
-            TITLEBAR_H + FOCUS_FILTER_BAR_H + STATUS_H
+            TITLEBAR_H + FOCUS_TOOLBAR_H + STATUS_H
         );
         assert_eq!(
             crate::ui::shell_chrome_height(Mode::Focus, true),
-            TITLEBAR_H + FOCUS_FILTER_BAR_H + STATUS_H
+            TITLEBAR_H + FOCUS_TOOLBAR_H + STATUS_H
         );
-        assert_eq!(FOCUS_FILTER_BAR_H, 84.);
+        assert_eq!(FOCUS_TOOLBAR_H, 40.);
+    }
+
+    #[test]
+    fn focus_toolbar_single_row_uses_approved_icons() {
+        assert_eq!(FOCUS_TOOLBAR_H, 40.);
+        assert!(FOCUS_TOOLBAR_H < TOOLBAR_H);
+        for icon in [
+            "open",
+            "start",
+            "stop",
+            "capture-options",
+            "history",
+            "favorite",
+            "clear-filter",
+            "apply-filter",
+            "more",
+        ] {
+            assert!(crate::icons::ICON_IDS.contains(&icon), "missing toolbar icon {icon}");
+        }
     }
 
     #[test]

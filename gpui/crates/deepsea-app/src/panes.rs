@@ -2016,7 +2016,7 @@ mod grid_tests {
     }
 
     #[test]
-    fn target_viewport_allocates_13_simple_and_12_extended_compact_rows() {
+    fn target_viewport_allocates_13_simple_12_extended_and_13_focus_compact_rows() {
         let split = crate::preferences::DEFAULT_SPLIT_VERTICAL;
         let row_h = row_height_for(Density::Compact);
         let simple_chrome = crate::ui::shell_chrome_height(Mode::Compact, false);
@@ -2025,7 +2025,7 @@ mod grid_tests {
 
         assert_eq!(packet_list_height(820., simple_chrome, split, row_h), 13. * row_h);
         assert_eq!(packet_list_height(820., extended_chrome, split, row_h), 12. * row_h);
-        assert_eq!(packet_list_height(820., focus_chrome, split, row_h), 12. * row_h);
+        assert_eq!(packet_list_height(820., focus_chrome, split, row_h), 13. * row_h);
     }
 
     #[test]
@@ -2109,10 +2109,10 @@ mod grid_tests {
         let focus = crate::ui::shell_chrome_height(Mode::Focus, false);
 
         assert!(extended > simple);
-        assert!(focus > extended);
+        assert!(simple > focus);
         assert_eq!(packet_list_height(820., simple, split, row_h), 13. * row_h);
         assert_eq!(packet_list_height(820., extended, split, row_h), 12. * row_h);
-        assert_eq!(packet_list_height(820., focus, split, row_h), 12. * row_h);
+        assert_eq!(packet_list_height(820., focus, split, row_h), 13. * row_h);
     }
 
     #[test]
