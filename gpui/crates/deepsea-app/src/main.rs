@@ -70,6 +70,7 @@ pub(crate) enum CommandId {
     SetMode(Mode),
     /// Independent, persistent "Extended Toolbar" option (not a mode).
     SetExtendedToolbar(bool),
+    ToggleExtendedToolbar,
     SetSidebar(SidebarMode),
     ResetSplits,
     SetDensity(Density),
@@ -938,6 +939,7 @@ impl DeepSeaApp {
                 }
                 CommandId::SetMode(mode) => self.set_mode(mode, cx),
                 CommandId::SetExtendedToolbar(extended) => self.set_extended_toolbar(extended, cx),
+                CommandId::ToggleExtendedToolbar => self.toggle_extended_toolbar(cx),
                 CommandId::SetSidebar(sidebar) => self.set_sidebar(sidebar, cx),
                 CommandId::ResetSplits => self.reset_splits(cx),
                 CommandId::SetDensity(density) => self.set_density(density, cx),

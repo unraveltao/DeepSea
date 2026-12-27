@@ -14,7 +14,8 @@ use crate::text_input::TextInput;
 use crate::theme;
 
 const TITLEBAR_H: f32 = 34.;
-const TOOLBAR_H: f32 = 40.;
+const TOOLBAR_H: f32 = 44.;
+const EXTENDED_FILTER_H: f32 = 36.;
 const SIDEBAR_W: f32 = 202.;
 const RAIL_W: f32 = 48.;
 const STATUS_H: f32 = 24.;
@@ -44,7 +45,7 @@ pub(crate) fn builtin_commands() -> Vec<PaletteItem> {
         cmd("Clear display filter", "Ctrl+Shift+F", CommandId::ClearFilter),
         cmd("Toggle light/dark theme", "Ctrl+T", CommandId::ToggleTheme),
         cmd("Simple mode", "", CommandId::SetMode(Mode::Compact)),
-        cmd("Extended Toolbar", "", CommandId::SetExtendedToolbar(true)),
+        cmd("Extended Toolbar", "", CommandId::ToggleExtendedToolbar),
         cmd("Focus mode", "", CommandId::SetMode(Mode::Focus)),
         cmd("Density: compact", "", CommandId::SetDensity(Density::Compact)),
         cmd("Density: standard", "", CommandId::SetDensity(Density::Standard)),
@@ -104,10 +105,11 @@ struct MenuEntry {
     label: &'static str,
     hint: &'static str,
     command: Option<CommandId>,
+    checked: bool,
 }
 
-fn menu_spec(name: &'static str) -> Vec<MenuEntry> {
-    let e = |label, hint, command| MenuEntry { label, hint, command };
+fn menu_spec(name: &'static str, extended_toolbar: bool) -> Vec<MenuEntry> {
+    let e = |label, hint, command| MenuEntry { label, hint, command, checked: false };
     match name {
         "File" => vec![
             e("Open capture…", "Ctrl+O", Some(CommandId::OpenFile)),
@@ -124,7 +126,12 @@ fn menu_spec(name: &'static str) -> Vec<MenuEntry> {
             e("Packets", "", Some(CommandId::View(View::Packets))),
             e("Toggle theme", "Ctrl+T", Some(CommandId::ToggleTheme)),
             e("Simple mode", "", Some(CommandId::SetMode(Mode::Compact))),
-            e("Extended Toolbar", "", Some(CommandId::SetExtendedToolbar(true))),
+            MenuEntry {
+                label: "Extended Toolbar",
+                hint: "",
+                command: Some(CommandId::ToggleExtendedToolbar),
+                checked: extended_toolbar,
+            },
             e("Focus mode", "", Some(CommandId::SetMode(Mode::Focus))),
             e("Density: compact", "", Some(CommandId::SetDensity(Density::Compact))),
             e("Density: standard", "", Some(CommandId::SetDensity(Density::Standard))),
@@ -261,7 +268,20 @@ fn menu_entries(
                         cx.stop_propagation();
                     }
                 }))
-                .child(div().text_color(theme::c(text_color)).child(entry.label))
+                .child(
+                    div()
+                        .flex()
+                        .flex_row()
+                        .items_center()
+                        .gap(px(6.))
+                        .child(
+                            div()
+                                .w(px(10.))
+                                .text_color(theme::c(p.accent))
+                                .child(if entry.checked { "✓" } else { "" }),
+                        )
+                        .child(div().text_color(theme::c(text_color)).child(entry.label)),
+                )
                 .child(
                     div()
                         .text_color(theme::c(p.text_faint))
@@ -303,7 +323,11 @@ impl DeepSeaApp {
         let p = self.palette;
         let mode = self.prefs.mode;
         let titlebar = self.render_titlebar(cx);
-        let filter_bar = self.render_filter_bar(cx);
+        let filter_bar = if mode == Mode::Focus {
+            Some(self.render_filter_bar(cx).into_any_element())
+        } else {
+            None
+        };
         let body = self.render_body(cx);
         let status = self.render_status_bar(cx);
         let modal = self.render_modal(cx);
@@ -315,8 +339,10 @@ impl DeepSeaApp {
         };
         let toolbar = if mode == Mode::Focus {
             None
+        } else if self.prefs.extended_toolbar {
+            Some(self.render_extended_toolbar(cx).into_any_element())
         } else {
-            Some(self.render_header(cx).into_any_element())
+            Some(self.render_simple_toolbar(cx).into_any_element())
         };
 
         div()
@@ -375,7 +401,7 @@ impl DeepSeaApp {
                             .min_w(px(0.))
                             .min_h(px(0.))
                             .children(toolbar)
-                            .child(filter_bar)
+                            .children(filter_bar)
                             .child(body),
                     ),
             )
@@ -527,112 +553,161 @@ impl DeepSeaApp {
                     .text_color(theme::c(p.text_faint))
                     .child(name),
             );
-            panel = panel.children(menu_entries(name, menu_spec(name), p, cx));
+            panel = panel.children(menu_entries(name, menu_spec(name, self.prefs.extended_toolbar), p, cx));
         }
         Some(panel.into_any_element())
     }
 
-    fn render_header(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let p = self.palette;
-        let frame_count = self.state.total_frames();
-        let subtitle = if self.state.loading_file {
-            "Loading…".to_string()
-        } else if self.state.file_path.is_some() {
-            format!("{frame_count} frames · Default profile")
-        } else {
-            "Open a capture file to inspect packets".to_string()
-        };
-        let overflow_active = self.overflow_open;
-
-        div()
-            .flex()
-            .flex_row()
-            .items_center()
-            .h(px(TOOLBAR_H))
-            .flex_shrink_0()
-            .px(px(10.))
-            .gap(px(8.))
-            .bg(theme::c(p.panel))
-            .border_b_1()
-            .border_color(theme::c(p.border))
-            .child(
-                div()
-                    .id("open-button")
-                    .flex()
-                    .flex_row()
-                    .items_center()
-                    .gap(px(6.))
-                    .px(px(10.))
-                    .py(px(5.))
-                    .rounded(px(5.))
-                    .bg(theme::c(p.button_bg))
-                    .border_1()
-                    .border_color(theme::c(p.border))
-                    .cursor_pointer()
-                    .hover(|s| s.bg(theme::c(p.button_hover)))
-                    .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
-                        this.open_modal(Modal::OpenFile, cx);
-                    }))
-                    .child(icon_el("files", p.text_muted, 14.))
-                    .child("Open"),
-            )
-            .child(disabled_capture_button("capture-start", "Start", p, cx))
-            .child(disabled_capture_button("capture-stop", "Stop", p, cx))
-            .child(disabled_capture_button("capture-options", "Options", p, cx))
-            .child(
-                div()
-                    .text_color(theme::c(p.text_faint))
-                    .text_size(px(10.))
-                    .whitespace_nowrap()
-                    .child("capture unavailable"),
-            )
-            .child(
-                div()
-                    .text_color(theme::c(p.text_muted))
-                    .text_size(px(11.))
-                    .whitespace_nowrap()
-                    .text_ellipsis()
-                    .child(SharedString::from(subtitle)),
-            )
-            .child(div().flex_1())
-            .child(
-                div()
-                    .id("toolbar-overflow")
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .w(px(28.))
-                    .h(px(26.))
-                    .rounded(px(4.))
-                    .cursor_pointer()
-                    .when(overflow_active, |d| d.bg(theme::c(p.accent_bg)))
-                    .hover(|s| s.bg(theme::c(p.button_hover)))
-                    .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| {
-                        cx.stop_propagation();
-                    })
-                    .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
-                        this.overflow_open = !this.overflow_open;
-                        this.menu = None;
-                        cx.stop_propagation();
-                        cx.notify();
-                    }))
-                    .child(icon_el("more", p.text_muted, 15.)),
-            )
-    }
-
-    fn render_filter_bar(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let p = self.palette;
-        let (state_color, state_text) = match &self.state.filter_state {
+    fn filter_status(&self, p: theme::Palette) -> (u32, String) {
+        match &self.state.filter_state {
             FilterState::Idle => (p.text_faint, "Ready".to_string()),
             FilterState::Valid => (p.green, "Valid filter".to_string()),
             FilterState::Warning(w) => (p.amber, format!("Warning: {w}")),
             FilterState::Invalid(m) => (p.red, format!("Invalid: {m}")),
-        };
+        }
+    }
+
+    fn filter_input_box(&self, p: theme::Palette, height: f32) -> impl IntoElement {
         let border_color = match &self.state.filter_state {
             FilterState::Invalid(_) => p.red,
             FilterState::Warning(_) => p.amber,
             _ => p.border,
         };
+        div()
+            .flex()
+            .flex_row()
+            .items_center()
+            .gap(px(6.))
+            .flex_1()
+            .min_w(px(0.))
+            .h(px(height))
+            .px(px(8.))
+            .rounded(px(5.))
+            .bg(theme::c(p.input_bg))
+            .border_1()
+            .border_color(theme::c(border_color))
+            .child(icon_el("search", p.text_muted, 14.))
+            .child(self.filter_input.clone())
+    }
+
+    fn render_simple_toolbar(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let p = self.palette;
+        let (state_color, state_text) = self.filter_status(p);
+        let mut bar = div()
+            .flex()
+            .flex_col()
+            .flex_shrink_0()
+            .bg(theme::c(p.panel))
+            .border_b_1()
+            .border_color(theme::c(p.border))
+            .child(
+                div()
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .h(px(TOOLBAR_H))
+                    .flex_shrink_0()
+                    .px(px(8.))
+                    .gap(px(6.))
+                    .child(toolbar_command_button(p, "open-button", "open", "Open", CommandId::OpenFile, cx))
+                    .child(toolbar_disabled_button(p, "capture-start", "start", "Start"))
+                    .child(toolbar_disabled_button(p, "capture-stop", "stop", "Stop"))
+                    .child(toolbar_command_button(p, "capture-options", "capture-options", "Options", CommandId::OpenCaptureOptions, cx))
+                    .child(self.filter_input_box(p, 28.))
+                    .child(
+                        div()
+                            .text_color(theme::c(state_color))
+                            .text_size(px(10.))
+                            .whitespace_nowrap()
+                            .text_ellipsis()
+                            .max_w(px(150.))
+                            .child(SharedString::from(state_text)),
+                    )
+                    .child(filter_apply_button(p, cx))
+                    .child(filter_history_button(self.filter_history_open, p, cx))
+                    .child(toolbar_overflow_button(self.overflow_open, p, cx)),
+            );
+        let query = filter_util::completion_query(self.filter_input.read(cx).content());
+        if !self.filter_completion.is_empty() && query == Some(self.filter_completion_query.as_str()) {
+            bar = bar.child(self.render_filter_completions(cx));
+        }
+        if self.filter_history_open {
+            bar = bar.child(self.render_filter_history(cx));
+        }
+        bar
+    }
+
+    fn render_extended_toolbar(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let p = self.palette;
+        let (state_color, state_text) = self.filter_status(p);
+        let current_text = self.filter_input.read(cx).content().trim().to_string();
+        let pinned = self.prefs.is_favorite(&current_text);
+        let mut bar = div()
+            .flex()
+            .flex_col()
+            .flex_shrink_0()
+            .bg(theme::c(p.panel))
+            .border_b_1()
+            .border_color(theme::c(p.border))
+            .child(
+                div()
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .h(px(TOOLBAR_H))
+                    .flex_shrink_0()
+                    .px(px(8.))
+                    .gap(px(5.))
+                    .child(toolbar_command_button(p, "open-button", "open", "Open", CommandId::OpenFile, cx))
+                    .child(toolbar_disabled_button(p, "save-capture", "save", "Save"))
+                    .child(toolbar_disabled_button(p, "capture-start", "start", "Start"))
+                    .child(toolbar_disabled_button(p, "capture-stop", "stop", "Stop"))
+                    .child(toolbar_disabled_button(p, "capture-restart", "restart", "Restart"))
+                    .child(toolbar_command_button(p, "capture-options", "capture-options", "Options", CommandId::OpenCaptureOptions, cx))
+                    .child(toolbar_find_button(p, cx))
+                    .child(toolbar_command_button(p, "frame-back", "back", "Back", CommandId::PrevFrame, cx))
+                    .child(toolbar_command_button(p, "frame-next", "next", "Next", CommandId::NextFrame, cx))
+                    .child(toolbar_disabled_button(p, "zoom-in", "zoom-in", "Zoom"))
+                    .child(div().flex_1())
+                    .child(toolbar_overflow_button(self.overflow_open, p, cx)),
+            )
+            .child(
+                div()
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .h(px(EXTENDED_FILTER_H))
+                    .flex_shrink_0()
+                    .px(px(8.))
+                    .gap(px(6.))
+                    .child(self.filter_input_box(p, 28.))
+                    .child(
+                        div()
+                            .text_color(theme::c(state_color))
+                            .text_size(px(10.))
+                            .whitespace_nowrap()
+                            .text_ellipsis()
+                            .max_w(px(180.))
+                            .child(SharedString::from(state_text)),
+                    )
+                    .child(filter_apply_button(p, cx))
+                    .child(filter_clear_button(p, cx))
+                    .child(pin_filter_button(p, pinned, cx))
+                    .child(filter_history_button(self.filter_history_open, p, cx)),
+            );
+        let query = filter_util::completion_query(self.filter_input.read(cx).content());
+        if !self.filter_completion.is_empty() && query == Some(self.filter_completion_query.as_str()) {
+            bar = bar.child(self.render_filter_completions(cx));
+        }
+        if self.filter_history_open {
+            bar = bar.child(self.render_filter_history(cx));
+        }
+        bar
+    }
+
+    fn render_filter_bar(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let p = self.palette;
+        let (state_color, state_text) = self.filter_status(p);
         let applied = if self.state.applied_filter.is_empty() {
             "All packets".to_string()
         } else {
@@ -640,90 +715,6 @@ impl DeepSeaApp {
         };
         let current_text = self.filter_input.read(cx).content().trim().to_string();
         let pinned = self.prefs.is_favorite(&current_text);
-
-        let mut chips = div()
-            .flex()
-            .flex_row()
-            .items_center()
-            .gap(px(4.))
-            .h(px(24.))
-            .child(
-                div()
-                    .text_color(theme::c(p.text_faint))
-                    .text_size(px(10.))
-                    .mr(px(4.))
-                    .child("Saved filters"),
-            );
-        for (label, filter) in QUICK_FILTERS {
-            let active = self.state.applied_filter == filter;
-            chips = chips.child(
-                div()
-                    .id(SharedString::from(format!("quick-filter-{label}")))
-                    .px(px(7.))
-                    .py(px(2.))
-                    .rounded(px(4.))
-                    .text_size(px(11.))
-                    .cursor_pointer()
-                    .bg(theme::c(if active { p.accent_bg } else { p.button_bg }))
-                    .text_color(theme::c(if active { p.accent_text } else { p.text_muted }))
-                    .border_1()
-                    .border_color(theme::c(if active { p.accent } else { p.border_soft }))
-                    .hover(|s| s.bg(theme::c(p.button_hover)))
-                    .on_click(cx.listener(move |this, _: &gpui::ClickEvent, _window, cx| {
-                        if filter.is_empty() {
-                            this.clear_filter(cx);
-                        } else {
-                            this.apply_filter_text(filter.to_string(), cx);
-                        }
-                    }))
-                    .child(label),
-            );
-        }
-        for favorite in self.prefs.filter_favorites.clone() {
-            let active = self.state.applied_filter == favorite;
-            let apply_value = favorite.clone();
-            chips = chips.child(
-                div()
-                    .id(SharedString::from(format!("pinned-filter-{favorite}")))
-                    .px(px(7.))
-                    .py(px(2.))
-                    .rounded(px(4.))
-                    .text_size(px(11.))
-                    .cursor_pointer()
-                    .bg(theme::c(if active { p.accent_bg } else { p.button_bg }))
-                    .text_color(theme::c(if active { p.accent_text } else { p.text_muted }))
-                    .border_1()
-                    .border_color(theme::c(if active { p.accent } else { p.border_soft }))
-                    .hover(|s| s.bg(theme::c(p.button_hover)))
-                    .on_click(cx.listener(move |this, _: &gpui::ClickEvent, _window, cx| {
-                        this.apply_filter_text(apply_value.clone(), cx);
-                    }))
-                    .child(SharedString::from(format!("★ {favorite}"))),
-            );
-        }
-        chips = chips
-            .child(div().flex_1())
-            .child(
-                div()
-                    .flex()
-                    .flex_row()
-                    .items_center()
-                    .gap(px(4.))
-                    .text_color(theme::c(p.green))
-                    .text_size(px(11.))
-                    .child("● Normal"),
-            )
-            .child(
-                div()
-                    .flex()
-                    .flex_row()
-                    .items_center()
-                    .gap(px(4.))
-                    .text_color(theme::c(p.red))
-                    .text_size(px(11.))
-                    .child("● Anomaly"),
-            );
-
         let mode = self.prefs.mode;
         let mut bar = div()
             .flex()
@@ -742,101 +733,11 @@ impl DeepSeaApp {
                     .items_center()
                     .gap(px(8.))
                     .h(px(if mode == Mode::Focus { 32. } else { 28. }))
-                    .child(icon_el("search", p.text_muted, 14.))
-                    .child(
-                        div()
-                            .flex()
-                            .items_center()
-                            .flex_1()
-                            .min_w(px(0.))
-                            .h(px(if mode == Mode::Focus { 32. } else { 28. }))
-                            .px(px(8.))
-                            .rounded(px(5.))
-                            .bg(theme::c(p.input_bg))
-                            .border_1()
-                            .border_color(theme::c(border_color))
-                            .child(self.filter_input.clone()),
-                    )
-                    .child(
-                        div()
-                            .id("apply-filter")
-                            .px(px(10.))
-                            .py(px(4.))
-                            .rounded(px(5.))
-                            .bg(theme::c(p.accent_bg))
-                            .text_color(theme::c(p.accent_text))
-                            .cursor_pointer()
-                            .hover(|s| s.bg(theme::c(p.button_hover)))
-                            .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
-                                let text = this.filter_input.read(cx).content().to_string();
-                                this.apply_filter_text(text, cx);
-                            }))
-                            .child("Apply"),
-                    )
-                    .child(
-                        div()
-                            .id("clear-filter")
-                            .px(px(10.))
-                            .py(px(4.))
-                            .rounded(px(5.))
-                            .bg(theme::c(p.button_bg))
-                            .border_1()
-                            .border_color(theme::c(p.border))
-                            .cursor_pointer()
-                            .hover(|s| s.bg(theme::c(p.button_hover)))
-                            .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
-                                this.clear_filter(cx);
-                            }))
-                            .child("Clear"),
-                    )
-                    .child(
-                        div()
-                            .id("pin-filter")
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .w(px(26.))
-                            .h(px(24.))
-                            .rounded(px(5.))
-                            .bg(theme::c(if pinned { p.accent_bg } else { p.button_bg }))
-                            .border_1()
-                            .border_color(theme::c(if pinned { p.accent } else { p.border }))
-                            .text_color(theme::c(if pinned { p.accent_text } else { p.text_muted }))
-                            .cursor_pointer()
-                            .hover(|s| s.bg(theme::c(p.button_hover)))
-                            .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| {
-                                cx.stop_propagation();
-                            })
-                            .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
-                                this.toggle_filter_favorite(cx);
-                            }))
-                            .child(if pinned { "★" } else { "☆" }),
-                    )
-                    .child(
-                        div()
-                            .id("filter-history-toggle")
-                            .flex()
-                            .items_center()
-                            .gap(px(4.))
-                            .px(px(8.))
-                            .h(px(24.))
-                            .rounded(px(5.))
-                            .bg(theme::c(if self.filter_history_open { p.accent_bg } else { p.button_bg }))
-                            .border_1()
-                            .border_color(theme::c(if self.filter_history_open { p.accent } else { p.border }))
-                            .text_color(theme::c(if self.filter_history_open { p.accent_text } else { p.text_muted }))
-                            .text_size(px(11.))
-                            .cursor_pointer()
-                            .hover(|s| s.bg(theme::c(p.button_hover)))
-                            .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| {
-                                cx.stop_propagation();
-                            })
-                            .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
-                                this.filter_history_open = !this.filter_history_open;
-                                cx.notify();
-                            }))
-                            .child("History"),
-                    )
+                    .child(self.filter_input_box(p, if mode == Mode::Focus { 32. } else { 28. }))
+                    .child(filter_apply_button(p, cx))
+                    .child(filter_clear_button(p, cx))
+                    .child(pin_filter_button(p, pinned, cx))
+                    .child(filter_history_button(self.filter_history_open, p, cx))
                     .child(
                         div()
                             .flex()
@@ -868,7 +769,7 @@ impl DeepSeaApp {
                     .flex_row()
                     .items_center()
                     .gap(px(8.))
-                    .child(disabled_capture_button("capture-stop-focus", "Stop", p, cx))
+                    .child(disabled_capture_button("capture-stop-focus", "Stop", p))
                     .child(
                         div()
                             .text_color(theme::c(p.text_faint))
@@ -877,9 +778,6 @@ impl DeepSeaApp {
                             .child("Capture unavailable · no active capture"),
                     ),
             );
-        }
-        if self.prefs.extended_toolbar {
-            bar = bar.child(chips);
         }
         let query = filter_util::completion_query(self.filter_input.read(cx).content());
         if !self.filter_completion.is_empty()
@@ -954,6 +852,8 @@ impl DeepSeaApp {
         let p = self.palette;
         let favorites = self.prefs.filter_favorites.clone();
         let history = self.prefs.filter_history.clone();
+        let current_text = self.filter_input.read(cx).content().trim().to_string();
+        let pinned = self.prefs.is_favorite(&current_text);
         let mut panel = div()
             .id("filter-history-panel")
             .flex()
@@ -968,6 +868,66 @@ impl DeepSeaApp {
             .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| {
                 cx.stop_propagation();
             });
+
+        let mut quick_row = div()
+            .flex()
+            .flex_row()
+            .flex_wrap()
+            .items_center()
+            .gap(px(4.))
+            .child(
+                div()
+                    .w(px(64.))
+                    .text_color(theme::c(p.text_faint))
+                    .text_size(px(10.))
+                    .child("Saved filters"),
+            );
+        for (label, filter) in QUICK_FILTERS {
+            let active = self.state.applied_filter == filter;
+            quick_row = quick_row.child(
+                div()
+                    .id(SharedString::from(format!("quick-filter-{label}")))
+                    .px(px(7.))
+                    .py(px(2.))
+                    .rounded(px(4.))
+                    .text_size(px(11.))
+                    .cursor_pointer()
+                    .bg(theme::c(if active { p.accent_bg } else { p.button_bg }))
+                    .text_color(theme::c(if active { p.accent_text } else { p.text_muted }))
+                    .border_1()
+                    .border_color(theme::c(if active { p.accent } else { p.border_soft }))
+                    .hover(|s| s.bg(theme::c(p.button_hover)))
+                    .on_click(cx.listener(move |this, _: &gpui::ClickEvent, _window, cx| {
+                        if filter.is_empty() {
+                            this.clear_filter(cx);
+                        } else {
+                            this.apply_filter_text(filter.to_string(), cx);
+                        }
+                    }))
+                    .child(label),
+            );
+        }
+        if !current_text.is_empty() {
+            quick_row = quick_row.child(
+                div()
+                    .id("pin-current-filter")
+                    .px(px(7.))
+                    .py(px(2.))
+                    .rounded(px(4.))
+                    .text_size(px(11.))
+                    .cursor_pointer()
+                    .bg(theme::c(if pinned { p.accent_bg } else { p.button_bg }))
+                    .text_color(theme::c(if pinned { p.accent_text } else { p.text_muted }))
+                    .border_1()
+                    .border_color(theme::c(if pinned { p.accent } else { p.border_soft }))
+                    .hover(|s| s.bg(theme::c(p.button_hover)))
+                    .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
+                        this.toggle_filter_favorite(cx);
+                    }))
+                    .child(if pinned { "★ Unpin current" } else { "☆ Pin current" }),
+            );
+        }
+        panel = panel.child(quick_row);
 
         let mut fav_row = div()
             .flex()
@@ -1523,7 +1483,6 @@ fn disabled_capture_button(
     id: &'static str,
     label: &'static str,
     p: theme::Palette,
-    cx: &mut Context<DeepSeaApp>,
 ) -> impl IntoElement {
     div()
         .id(id)
@@ -1534,14 +1493,224 @@ fn disabled_capture_button(
         .text_color(theme::c(p.text_faint))
         .border_1()
         .border_color(theme::c(p.border_soft))
+        .child(label)
+}
+
+fn toolbar_command_button(
+    p: theme::Palette,
+    id: &'static str,
+    icon: &'static str,
+    label: &'static str,
+    command: CommandId,
+    cx: &mut Context<DeepSeaApp>,
+) -> impl IntoElement {
+    div()
+        .id(id)
+        .flex()
+        .flex_row()
+        .items_center()
+        .gap(px(5.))
+        .px(px(8.))
+        .py(px(5.))
+        .rounded(px(5.))
+        .bg(theme::c(p.button_bg))
+        .border_1()
+        .border_color(theme::c(p.border))
+        .text_color(theme::c(p.text))
+        .text_size(px(11.))
         .cursor_pointer()
+        .hover(|s| s.bg(theme::c(p.button_hover)))
         .on_click(cx.listener(move |this, _: &gpui::ClickEvent, _window, cx| {
-            let message = "Live capture is unavailable: the dumpcap capture backend is not implemented in this GPUI preview";
-            this.state.status_message = message.into();
-            this.set_toast(message, false);
+            this.menu = None;
+            this.overflow_open = false;
+            this.run_palette_item(
+                PaletteItem::Command {
+                    label: String::new(),
+                    hint: String::new(),
+                    action: command,
+                },
+                cx,
+            );
+            cx.stop_propagation();
+        }))
+        .child(icon_el(icon, p.text_muted, 14.))
+        .child(label)
+}
+
+fn toolbar_disabled_button(
+    p: theme::Palette,
+    id: &'static str,
+    icon: &'static str,
+    label: &'static str,
+) -> impl IntoElement {
+    div()
+        .id(id)
+        .flex()
+        .flex_row()
+        .items_center()
+        .gap(px(5.))
+        .px(px(8.))
+        .py(px(5.))
+        .rounded(px(5.))
+        .bg(theme::c(p.button_bg))
+        .border_1()
+        .border_color(theme::c(p.border_soft))
+        .text_color(theme::c(p.text_faint))
+        .text_size(px(11.))
+        .child(icon_el(icon, p.text_faint, 14.))
+        .child(label)
+}
+
+fn toolbar_find_button(p: theme::Palette, cx: &mut Context<DeepSeaApp>) -> impl IntoElement {
+    div()
+        .id("toolbar-find")
+        .flex()
+        .flex_row()
+        .items_center()
+        .gap(px(5.))
+        .px(px(8.))
+        .py(px(5.))
+        .rounded(px(5.))
+        .bg(theme::c(p.button_bg))
+        .border_1()
+        .border_color(theme::c(p.border))
+        .text_color(theme::c(p.text))
+        .text_size(px(11.))
+        .cursor_pointer()
+        .hover(|s| s.bg(theme::c(p.button_hover)))
+        .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
+            this.modal = None;
+            this.menu = None;
+            this.overflow_open = false;
+            this.pending_focus = Some(FocusTarget::FilterInput);
             cx.notify();
         }))
-        .child(label)
+        .child(icon_el("find", p.text_muted, 14.))
+        .child("Find")
+}
+
+fn toolbar_overflow_button(
+    active: bool,
+    p: theme::Palette,
+    cx: &mut Context<DeepSeaApp>,
+) -> impl IntoElement {
+    div()
+        .id("toolbar-overflow")
+        .flex()
+        .items_center()
+        .justify_center()
+        .w(px(28.))
+        .h(px(26.))
+        .flex_shrink_0()
+        .rounded(px(4.))
+        .cursor_pointer()
+        .when(active, |d| d.bg(theme::c(p.accent_bg)))
+        .hover(|s| s.bg(theme::c(p.button_hover)))
+        .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| {
+            cx.stop_propagation();
+        })
+        .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
+            this.overflow_open = !this.overflow_open;
+            this.menu = None;
+            cx.stop_propagation();
+            cx.notify();
+        }))
+        .child(icon_el("more", p.text_muted, 15.))
+}
+
+fn filter_apply_button(p: theme::Palette, cx: &mut Context<DeepSeaApp>) -> impl IntoElement {
+    div()
+        .id("apply-filter")
+        .px(px(10.))
+        .py(px(4.))
+        .rounded(px(5.))
+        .bg(theme::c(p.accent_bg))
+        .text_color(theme::c(p.accent_text))
+        .text_size(px(11.))
+        .cursor_pointer()
+        .hover(|s| s.bg(theme::c(p.button_hover)))
+        .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
+            let text = this.filter_input.read(cx).content().to_string();
+            this.apply_filter_text(text, cx);
+        }))
+        .child("Apply")
+}
+
+fn filter_clear_button(p: theme::Palette, cx: &mut Context<DeepSeaApp>) -> impl IntoElement {
+    div()
+        .id("clear-filter")
+        .px(px(10.))
+        .py(px(4.))
+        .rounded(px(5.))
+        .bg(theme::c(p.button_bg))
+        .border_1()
+        .border_color(theme::c(p.border))
+        .text_size(px(11.))
+        .cursor_pointer()
+        .hover(|s| s.bg(theme::c(p.button_hover)))
+        .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
+            this.clear_filter(cx);
+        }))
+        .child("Clear")
+}
+
+fn pin_filter_button(
+    p: theme::Palette,
+    pinned: bool,
+    cx: &mut Context<DeepSeaApp>,
+) -> impl IntoElement {
+    div()
+        .id("pin-filter")
+        .flex()
+        .items_center()
+        .justify_center()
+        .w(px(26.))
+        .h(px(24.))
+        .rounded(px(5.))
+        .bg(theme::c(if pinned { p.accent_bg } else { p.button_bg }))
+        .border_1()
+        .border_color(theme::c(if pinned { p.accent } else { p.border }))
+        .text_color(theme::c(if pinned { p.accent_text } else { p.text_muted }))
+        .cursor_pointer()
+        .hover(|s| s.bg(theme::c(p.button_hover)))
+        .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| {
+            cx.stop_propagation();
+        })
+        .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
+            this.toggle_filter_favorite(cx);
+        }))
+        .child(if pinned { "★" } else { "☆" })
+}
+
+fn filter_history_button(
+    open: bool,
+    p: theme::Palette,
+    cx: &mut Context<DeepSeaApp>,
+) -> impl IntoElement {
+    div()
+        .id("filter-history-toggle")
+        .flex()
+        .items_center()
+        .gap(px(4.))
+        .px(px(8.))
+        .h(px(24.))
+        .rounded(px(5.))
+        .bg(theme::c(if open { p.accent_bg } else { p.button_bg }))
+        .border_1()
+        .border_color(theme::c(if open { p.accent } else { p.border }))
+        .text_color(theme::c(if open { p.accent_text } else { p.text_muted }))
+        .text_size(px(11.))
+        .cursor_pointer()
+        .hover(|s| s.bg(theme::c(p.button_hover)))
+        .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| {
+            cx.stop_propagation();
+        })
+        .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
+            this.filter_history_open = !this.filter_history_open;
+            cx.notify();
+        }))
+        .child(icon_el("history", if open { p.accent_text } else { p.text_muted }, 13.))
+        .child("History")
 }
 
 pub(crate) fn button(
@@ -1891,5 +2060,59 @@ fn view_icon(view: View) -> &'static str {
         View::FollowStream => "follow",
         View::IoGraph => "statistics",
         View::Filters => "search",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn toolbar_heights_are_44_and_80() {
+        assert_eq!(TOOLBAR_H, 44.);
+        assert_eq!(TOOLBAR_H + EXTENDED_FILTER_H, 80.);
+    }
+
+    #[test]
+    fn extended_toolbar_menu_entry_toggles_and_shows_checked_state() {
+        let off = menu_spec("View", false);
+        let entry = off
+            .iter()
+            .find(|e| e.label == "Extended Toolbar")
+            .expect("View has Extended Toolbar");
+        assert!(matches!(entry.command, Some(CommandId::ToggleExtendedToolbar)));
+        assert!(!entry.checked);
+        let on = menu_spec("View", true);
+        let entry = on
+            .iter()
+            .find(|e| e.label == "Extended Toolbar")
+            .expect("View has Extended Toolbar");
+        assert!(matches!(entry.command, Some(CommandId::ToggleExtendedToolbar)));
+        assert!(entry.checked);
+        for name in MENUS {
+            for entry in menu_spec(name, false) {
+                assert!(
+                    !matches!(entry.command, Some(CommandId::SetExtendedToolbar(_))),
+                    "{name} still has a one-way Extended Toolbar command"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn palette_extended_toolbar_command_toggles() {
+        let items = builtin_commands();
+        let item = items
+            .iter()
+            .find(|item| matches!(item, PaletteItem::Command { label, .. } if label == "Extended Toolbar"))
+            .expect("palette has Extended Toolbar");
+        assert!(matches!(
+            item,
+            PaletteItem::Command { action: CommandId::ToggleExtendedToolbar, .. }
+        ));
+        assert!(!items.iter().any(|item| matches!(
+            item,
+            PaletteItem::Command { action: CommandId::SetExtendedToolbar(_), .. }
+        )));
     }
 }
