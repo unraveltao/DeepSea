@@ -24,6 +24,11 @@ pub fn icon_svg(kind: &str, color: u32) -> Vec<u8> {
         "follow" => "M3 8h9M9 4.5L12.5 8 9 11.5",
         "arrow_left" => "M12.5 8h-9M6.5 4.5L3 8l3.5 3.5",
         "arrow_right" => "M3.5 8h9M9.5 4.5L13 8l-3.5 3.5",
+        "menu" => "M2.5 4h11M2.5 8h11M2.5 12h11",
+        "more" => "M3.5 8h.8M7.6 8h.8M11.7 8h.8",
+        "minimize" => "M3.5 8h9",
+        "maximize" => "M3.5 3.5h9v9h-9z",
+        "restore" => "M3 5h8v8H3zM5 5V3h8v8h-2",
         "dot" => "M8 6.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 0 0 0-3z",
         _ => "M3 3h10v10H3z",
     };
