@@ -412,9 +412,10 @@ impl DeepSeaApp {
             cx.notify();
             return;
         }
-        let limit = self.state.page.limit.max(1);
-        let offset = self.state.page.offset;
-        let on_page = (frame as usize) > offset && (frame as usize) <= offset + limit;
+        // With a display filter active the visible page holds non-contiguous
+        // frame numbers, so membership in the page's rows decides whether the
+        // frame can be selected in place or needs a page change.
+        let on_page = frame_is_on_current_page(&self.state, frame);
         let generation = self.next_generation();
         if on_page {
             self.send(worker::Request::Frame { generation, frame });
@@ -1111,6 +1112,10 @@ fn preserve_ui_state(current: &WorkbenchState, incoming: &mut WorkbenchState) {
     incoming.theme = current.theme;
 }
 
+fn frame_is_on_current_page(state: &WorkbenchState, frame: u32) -> bool {
+    state.page.rows.iter().any(|row| row.num == frame)
+}
+
 fn parse_theme_arg(value: &str) -> Option<Theme> {
     match value.trim().to_ascii_lowercase().as_str() {
         "dark" => Some(Theme::Dark),
@@ -1343,6 +1348,23 @@ mod tests {
         assert_eq!(state, cloned);
         assert_eq!(state.applied_filter, "dns");
         assert_eq!(state.selection.frame, Some(42));
+    }
+
+    #[test]
+    fn filtered_page_membership_uses_visible_rows() {
+        let mut state = WorkbenchState::default();
+        state.page.limit = 100;
+        state.page.offset = 0;
+        state.page.rows = (479..=542)
+            .map(|num| deepsea_core::FrameRow { num, c: Vec::new(), bg: None, fg: None })
+            .collect();
+        state.applied_filter = "dns".into();
+        // Frames on the filtered page can be selected in place even though
+        // their numbers exceed offset+limit.
+        assert!(frame_is_on_current_page(&state, 480));
+        assert!(frame_is_on_current_page(&state, 542));
+        assert!(!frame_is_on_current_page(&state, 1));
+        assert!(!frame_is_on_current_page(&state, 543));
     }
 
     #[test]
