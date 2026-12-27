@@ -1,3 +1,107 @@
+DeepSea
+=======
+
+<img src="doc/deepsea/gpui/logo-02.svg" width="100" height="100" alt="DeepSea ring-shark logo">
+
+DeepSea is a native Windows/Linux network analysis workbench that reuses the
+Wireshark v5.0.1 engine (`sharkd`, epan, wiretap, dumpcap) through a Rust + GPUI
+frontend. It keeps the upstream dissectors, file formats, profiles, plugins,
+menus and shortcuts compatible. The Qt build in this tree remains the upstream
+reference; the GPUI frontend is developed incrementally on
+`deepsea/gpui-development`.
+
+![DeepSea compact workbench, dark theme](doc/deepsea/gpui/screenshots/compact-dark.png)
+
+Current status, verified checks and known gaps are in
+[doc/deepsea/gpui/STATUS.md](doc/deepsea/gpui/STATUS.md). The architecture and
+dependency constraints are in [doc/deepsea/gpui/ADR-001.md](doc/deepsea/gpui/ADR-001.md),
+the feature register in [doc/deepsea/gpui/FEATURE-PARITY.md](doc/deepsea/gpui/FEATURE-PARITY.md),
+and the task book in [tasks/gpui-todo.md](tasks/gpui-todo.md).
+
+### Build and run the GPUI frontend
+
+The frontend lives in `gpui/` and is pinned to Rust 1.101.0 and GPUI 0.3.0
+(`gpui/Cargo.lock`). Use a separate target directory and one compiler job on
+small machines:
+
+```sh
+cd gpui
+export RUSTUP_TOOLCHAIN=1.101.0-x86_64-unknown-linux-gnu
+CARGO_TARGET_DIR=/path/to/deepsea-target CARGO_BUILD_JOBS=1 \
+  cargo build -p deepsea-app --offline
+```
+
+Run it against a real `sharkd` binary and a capture file:
+
+```sh
+DEEPSEA_SHARKD=/path/to/wireshark/run/sharkd \
+  /path/to/deepsea-target/debug/deepsea test/captures/dns-mdns.pcap
+```
+
+Run the tests with the same engine:
+
+```sh
+cd gpui
+DEEPSEA_SHARKD=/path/to/wireshark/run/sharkd CARGO_BUILD_JOBS=1 \
+  cargo test --workspace --offline
+```
+
+### Command line
+
+```
+deepsea [options] [capture-file]
+  --theme=dark|light        Obsidian or Porcelain theme for this session
+  --mode=compact|professional|focus
+  --density=compact|standard|comfortable
+  --layout=A|B|C|D          Packet list / protocol tree / bytes arrangement
+```
+
+Session flags override the saved preferences for that run only; changes made in
+the UI are saved to `$DEEPSEA_GPUI_CONFIG`, otherwise
+`%APPDATA%\deepsea\gpui-preferences.json` on Windows or
+`${XDG_CONFIG_HOME:-$HOME/.config}/deepsea/gpui-preferences.json` elsewhere.
+Theme, mode, density, layout and the last view are stored independently.
+
+### Workbench and shortcuts
+
+- **Compact** (default): icon rail, Open/Start/Stop/Options toolbar, display
+  filter and overflow menu. **Professional**: the 11 original menu groups in the
+  titlebar, text sidebar and saved filter chips. **Focus**: filter, capture
+  state and Stop, no sidebar or toolbar.
+- **Layouts**: A = list over side-by-side protocol tree and bytes; B = vertical
+  stack; C = list left, detail pane right; D = bottom drawer with Protocol
+  tree / Bytes tabs.
+- **Density**: compact, standard and comfortable row heights.
+- **Menus**: the hamburger or F10 opens the full state-aware menu panel; bare
+  Alt also recalls it (on X11 the window needs keyboard focus, as on a normal
+  desktop). Escape closes menus and dialogs.
+- **Shortcuts**: Ctrl+O Open, Ctrl+F Focus display filter, Ctrl+Shift+F Clear
+  filter, Ctrl+K Capture Options (reserved), Ctrl+Shift+K Command palette,
+  Ctrl+T Toggle theme, Ctrl+G Go to frame, Ctrl+Q Quit, Up/Down and
+  PageUp/PageDown step frames and pages. On macOS use Cmd instead of Ctrl.
+
+Screenshots of the three modes in both themes, layouts, preferences, menus and
+command palette are in [doc/deepsea/gpui/screenshots/](doc/deepsea/gpui/screenshots/).
+
+### Current limitations
+
+Live capture (`dumpcap`, interfaces, extcap) is not implemented in the GPUI
+frontend yet; capture buttons report their unavailable state instead of faking
+results. Windows native acceptance (PE build, titlebar Snap/DPI/system menu,
+Npcap capture and six native screenshots) is still pending; see
+[doc/deepsea/gpui/STATUS.md](doc/deepsea/gpui/STATUS.md).
+
+### Data, profiles and attribution
+
+DeepSea uses Wireshark v5.0.1 as its engine and remains under GPL-2.0-or-later
+with the upstream notices preserved. Profiles, color filters and capture files
+are handled by the upstream engine and tools (`sharkd`, `dumpcap`, `tshark`);
+the GPUI frontend only stores its own UI preferences in the JSON file above.
+GPUI is Apache-2.0; dependency licenses are pinned in `gpui/Cargo.lock`.
+Original DeepSea ring-shark artwork is in
+[doc/deepsea/gpui/spec/design](https://github.com/unraveltao/DeepSea) and
+rendered by `gpui/crates/deepsea-app/src/logo.rs`.
+
 General Information
 -------------------
 

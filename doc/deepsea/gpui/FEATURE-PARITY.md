@@ -22,3 +22,21 @@ states, engine method or C ABI extension with evidence, and an independently rep
 Do not change a row to passed merely because a menu opens. Link behavioral evidence for its
 full relevant workflow. Record unsupported sharkd API gaps, proposed fallback and test. Report
 partial and failed cases separately. Use source line or action ID plus actual fixture and evidence hash.
+
+## GPUI incremental rows
+
+Rows below describe what the Rust/GPUI frontend actually implements and how it was
+checked. Everything not listed remains **not_verified** / **not implemented** in GPUI.
+Evidence commits are on `deepsea/gpui-development`; screenshots are in
+[`screenshots/`](screenshots/) and the check log in [STATUS.md](STATUS.md).
+
+| ID | Scope | Implementation | Evidence | Status |
+|---|---|---|---|---|
+| UI-01 | sharkd stdio adapter, paging, typed requests, stale-result generation, process reap | `deepsea-core` engine/session, `worker.rs`; real `sharkd` integration tests | 7 real-sharkd tests on `test/captures/dns-mdns.pcap`; commits `2295fcf`..`514f561` | Linux passed; Windows engine pending |
+| UI-02 | Integrated titlebar, branding, themes, modes, window controls | `ui.rs` `render_titlebar`, `logo.rs`, `theme.rs`; Windows `appears_transparent` + `window_control_area`; Linux native fallback | `screenshots/compact-dark.png`, `professional-dark.png`, `focus-dark.png` and light variants; `overflow-menu.png`, `alt-menu.png`, `f10-menu.png`; unit tests | Linux passed; Windows titlebar/Snap/DPI **pending** |
+| UI-03 | Layouts A/B/C/D, density, compact/professional/focus, persisted preferences | `panes.rs` layouts, `preferences.rs`, `--theme/--mode/--density/--layout` | `layout-b/c/d-dark.png`, `preferences-dark.png`, `state-dns-selected.png` → `state-mode-switched.png`, `relaunch-restores-mode.png`; preference unit tests | Linux passed; Windows **pending** |
+| UI-04 | Packet list paging, real rows, display filter check/apply/clear, quick filters, command palette, filtered-frame selection | `panes.rs` list/pager/filter bar, `ui.rs` palette, `session.rs` filter check | real 587-frame capture; `filtered_page_membership_uses_visible_rows`; `command-palette.png` | Partial — columns/sort/marks/rules/filter history not implemented |
+| UI-05 | Protocol tree, hex/ASCII, byte↔field linkage, copy hex/ASCII, protocol badges | `panes.rs` tree/bytes, `session.rs` field/byte selection | `fc580ed` byte footer tests; earlier `dark-field-selected.png`, `dark-byte-linked.png` in `/work/evidence` | Partial — packet diagram, field search, context menus not implemented |
+| UI-06 | Capture home, interfaces, live capture, options | placeholder view + accurate disabled controls | `compact-dark.png` Start/Stop/Options disabled, "capture unavailable"; Focus Stop disabled | **Blocked / not implemented** (no dumpcap backend) |
+| UI-07–UI-11 | Follow stream, Decode As, statistics, telephony, wireless, preferences, file/export/tools | Follow stream and analyse use real engine; most others placeholder | earlier evidence in `/work/evidence/gpui-workbench-*` | Mostly **not implemented**; see task book |
+| UI-12 | Docs, matrix, screenshots, performance, Windows package | README, STATUS, this register, evidence screenshots | commits in this increment | Partial; Windows package and 100k/1M performance **not run** |

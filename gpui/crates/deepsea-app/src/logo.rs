@@ -71,3 +71,16 @@ pub fn app_icon_svg(light: bool) -> String {
     let fill = if light { "#e5eef8" } else { "#214e86" };
     ring_shark_svg(fill)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The README artwork is the same vector as the in-app mark, so the two
+    /// cannot drift apart silently.
+    #[test]
+    fn readme_logo_matches_in_app_mark() {
+        let committed = include_str!("../../../../doc/deepsea/gpui/logo-02.svg");
+        assert_eq!(committed, ring_shark_svg("#214e86"));
+    }
+}

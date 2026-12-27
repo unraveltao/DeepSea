@@ -1,3 +1,20 @@
+DeepSea GPUI development branch (unreleased)
+============================================
+
+- UI-02 / UI-03: integrated compact titlebar with ring-shark mark, DeepSea
+  branding, hamburger/full 11-menu panel, F10 and Alt menu recall, Windows
+  custom window controls (`TitlebarOptions { appears_transparent: true, .. }`
+  with `window_control_area`) and native-titlebar Linux fallback.
+- Three workbench modes: Compact (default icon rail), Professional (text
+  sidebar, menus in the titlebar, saved filter chips) and Focus (filter and
+  capture state only), in Obsidian and Porcelain themes.
+- Layouts A/B/C/D, compact/standard/comfortable density, persisted theme,
+  mode, density, layout and last view with independent CLI overrides
+  (`--theme`, `--mode`, `--density`, `--layout`).
+- Filtered-frame selection stays on the filtered page; mode switches keep the
+  loaded capture, applied filter and selection.
+- README, status, feature register and screenshots for the GPUI frontend.
+
 commit 1b1af3aa7d
 Author: Stig Bjørlykke <stig@bjorlykke.org>
 Date:   Tue Dec 15 20:07:27 2026 +0000
