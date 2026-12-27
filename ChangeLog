@@ -17,6 +17,10 @@ DeepSea GPUI development branch (unreleased)
   (Tab/click accepts), persisted applied-filter history (Up/Down navigates)
   and pinned favorites shown in the filter bar, history panel and
   Professional-mode chips.
+- Packet list shows engine-reported comment, marked and ignored state in a
+  trailing Flags column; "Add packet comment…" appends a comment to the
+  selected frame through sharkd `setcomment` and re-reads the page and the
+  frame from the engine.
 - README, status, feature register and screenshots for the GPUI frontend.
 
 commit 1b1af3aa7d

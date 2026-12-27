@@ -17,6 +17,8 @@ checks stay **pending** until a Windows host runs them.
 | `2f96eba` | Integrated titlebar, three modes, layouts and persisted preferences (UI-02, UI-03) |
 | `514f561` | Select filtered frames in place instead of jumping to a raw page |
 | `fec8cc2` | Display-filter field completion, applied-filter history and pinned favorites |
+| `9758a85` | Docs for the UI-04 filter increment |
+| `d926346` | Engine packet flags in the list and packet comments through sharkd `setcomment` |
 
 The tracked frontend lives in `gpui/` (workspace, crates, assets, `Cargo.lock`,
 `rust-toolchain.toml`). Repo-local Git identity:
@@ -27,8 +29,8 @@ The tracked frontend lives in `gpui/` (workspace, crates, assets, `Cargo.lock`,
 - `cargo check --workspace --all-targets --offline` — PASS (warnings only).
 - `cargo build -p deepsea-app --offline` — PASS.
 - `DEEPSEA_SHARKD=/work/build/upstream/run/sharkd CARGO_BUILD_JOBS=1 cargo test --workspace --offline`
-  — PASS: 23 `deepsea-app` unit tests + 10 `deepsea-core` unit tests + 7
-  real-sharkd integration tests = **40 tests**.
+  — PASS: 24 `deepsea-app` unit tests + 14 `deepsea-core` unit tests + 8
+  real-sharkd integration tests = **46 tests**.
   Fixtures: `test/captures/dns-mdns.pcap` (587 frames), upstream v5.0.1 engine
   at `/work/build/upstream/run/sharkd`.
 - Toolchain: Rust 1.101.0, GPUI 0.3.0 and matching platform crates, one compiler
@@ -75,8 +77,27 @@ Screenshots with the real engine on Xvfb (`1400x900x24`):
 | Pin/unpin favorites from the filter bar; favorites shown in history panel and Professional chips | PASS — `04-filter-history-panel.png` (`★ dns`, Recent `tcp dns`, status "Pinned filter: dns"); unit test `filter_favorites_toggle_and_persist` |
 | Stale completion replies ignored (generation + trailing token check) | PASS — guarded in `worker::Event::FilterCompletions` handler |
 
-Still open in UI-04: configurable columns, sorting, marks/ignore/comments,
+Still open in UI-04: configurable columns, sorting, setting marks/ignore,
 custom coloring rules, virtual scrolling for large captures, 100k/1M performance.
+
+## UI-04 (issue #5) — packet comments and engine flags
+
+Screenshots with the real engine on Xvfb (`1400x900x24`):
+`/work/evidence/gpui-ui04-d926346/` and
+`doc/deepsea/gpui/screenshots/packet-comments.png`, `packet-comment-dialog.png`.
+
+| Check | Result |
+|---|---|
+| Packet list shows engine-reported comment / marked / ignored state in a trailing Flags column | PASS — `06-comment-appended.png` (✎ on frame 2 only); unit tests `frame_row_deserializes_engine_flags_and_comments`, `frame_row_comment_text_ignores_blank_comments` |
+| Comment text from the engine appears next to the protocol details | PASS — `06-comment-appended.png` (`✎ first note; second note`) |
+| "Add packet comment…" (Edit menu, command palette) opens a dialog for the selected frame | PASS — `02-palette-comment-command.png`, `03-comment-dialog.png`; with no frame selected the action only shows a message (guard in `open_packet_comment`, not exercised in a screenshot) |
+| Dialog lists the comments the frame already has and states that comments are appended, not edited | PASS — `05-comment-dialog-existing.png` |
+| Blank comments rejected before reaching the engine | PASS — unit test `packet_comment_validation_trims_and_rejects_blank` |
+| Comments are appended by sharkd `setcomment`, then the page and the selected frame are re-read from the engine | PASS — real-sharkd test `packet_comments_are_appended_and_reported`; unit tests `test_add_frame_comment_updates_rows_and_detail`, `test_add_frame_comment_rejects_out_of_range` |
+| Adding a comment keeps the expanded tree and the selected field | PASS — unit test `test_add_frame_comment_updates_rows_and_detail` |
+| `frame.comment` still completes in the filter field after commenting | PASS — `07-filter-comment-completion.png` |
+| Setting marks or ignoring packets from the UI | **Not implemented** — sharkd 5.0.1 has no method to set them; flags are only displayed when the engine reports them |
+| Editing or deleting an existing comment | **Not implemented** — sharkd `setcomment` only appends; the dialog says so instead of offering edit/delete |
 
 ## Windows checks still pending
 
@@ -89,8 +110,9 @@ custom coloring rules, virtual scrolling for large captures, 100k/1M performance
 ## Known gaps (not implemented yet)
 
 - Live capture (dumpcap), capture options, interfaces, extcap.
-- Packet list column configuration/sorting, marks/ignore/comments, custom
-  coloring rules; virtual scrolling and 100k/1M performance.
+- Packet list column configuration/sorting, setting marks/ignore, editing or
+  deleting comments, custom coloring rules; virtual scrolling and 100k/1M
+  performance.
 - Expert info browser, telephony, wireless, tools, I/O graphs: placeholder views.
 - Tap output tables (Statistics/Conversations): engine tap list only.
 - Full Qt menu/action parity: see [FEATURE-PARITY.md](FEATURE-PARITY.md).

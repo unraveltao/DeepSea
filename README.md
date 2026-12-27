@@ -79,6 +79,10 @@ Theme, mode, density, layout and the last view are stored independently.
   for the current word (Tab or click accepts); applied filters are remembered
   newest first and Up/Down in the filter field walks them. ☆ pins the current
   filter as a favorite; History lists favorites and recent filters.
+- **Packet comments**: with a frame selected, "Add packet comment…"
+  (Edit menu or command palette) appends a comment through the engine; the
+  list shows a ✎ flag and the details pane shows the comment text. The engine
+  can only append comments, so there is no edit or delete yet.
 - **Shortcuts**: Ctrl+O Open, Ctrl+F Focus display filter, Ctrl+Shift+F Clear
   filter, Ctrl+K Capture Options (reserved), Ctrl+Shift+K Command palette,
   Ctrl+T Toggle theme, Ctrl+G Go to frame, Ctrl+Q Quit, Up/Down and
