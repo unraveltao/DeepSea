@@ -39,6 +39,40 @@ pub struct FrameRow {
     pub bg: Option<String>,
     #[serde(default)]
     pub fg: Option<String>,
+    /// True when the frame carries at least one packet comment (`ct`).
+    #[serde(default)]
+    pub ct: bool,
+    /// Packet comments in capture order (`comments`).
+    #[serde(default)]
+    pub comments: Vec<String>,
+    /// Marked packet flag (`m`), set by the engine session.
+    #[serde(default, rename = "m")]
+    pub marked: bool,
+    /// Ignored packet flag (`i`), set by the engine session.
+    #[serde(default, rename = "i")]
+    pub ignored: bool,
+}
+
+impl FrameRow {
+    pub fn has_comment(&self) -> bool {
+        self.ct || !self.comments.is_empty()
+    }
+
+    /// Non-empty comments joined for display; `None` when there is nothing to show.
+    pub fn comment_text(&self) -> Option<String> {
+        let joined = self
+            .comments
+            .iter()
+            .map(|c| c.trim())
+            .filter(|c| !c.is_empty())
+            .collect::<Vec<_>>()
+            .join("; ");
+        if joined.is_empty() {
+            None
+        } else {
+            Some(joined)
+        }
+    }
 }
 
 /// A node in the protocol detail tree (`frame` response `tree` item).
@@ -112,6 +146,9 @@ pub struct FrameDetail {
     /// First packet comment; sharkd returns `comment` as an array of strings.
     #[serde(skip)]
     pub comment: Option<String>,
+    /// Every packet comment returned by the engine, in capture order.
+    #[serde(skip)]
+    pub comments: Vec<String>,
     /// `fol` is an array of `[protocol, filter]` pairs parsed by the engine adapter.
     #[serde(skip)]
     pub fol: Vec<(String, String)>,
@@ -203,4 +240,46 @@ pub struct Analyse {
 pub enum CheckResult {
     Ok { warning: Option<String> },
     Invalid(String),
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn frame_row_deserializes_engine_flags_and_comments() {
+        let plain: FrameRow = serde_json::from_str(r#"{"num":1,"c":["1","TCP"]}"#).unwrap();
+        assert!(!plain.ct);
+        assert!(plain.comments.is_empty());
+        assert!(!plain.marked);
+        assert!(!plain.ignored);
+        assert!(!plain.has_comment());
+        assert_eq!(plain.comment_text(), None);
+
+        let flagged: FrameRow = serde_json::from_str(
+            r#"{"num":7,"c":[],"ct":true,"comments":["first","  "," second "],"m":true,"i":true}"#,
+        )
+        .unwrap();
+        assert!(flagged.ct);
+        assert!(flagged.marked);
+        assert!(flagged.ignored);
+        assert!(flagged.has_comment());
+        assert_eq!(flagged.comment_text().as_deref(), Some("first; second"));
+    }
+
+    #[test]
+    fn frame_row_comment_text_ignores_blank_comments() {
+        let row = FrameRow {
+            num: 2,
+            c: Vec::new(),
+            bg: None,
+            fg: None,
+            ct: true,
+            comments: vec!["   ".into(), "".into()],
+            marked: false,
+            ignored: true,
+        };
+        assert!(row.has_comment(), "ct alone marks a commented frame");
+        assert_eq!(row.comment_text(), None);
+    }
 }

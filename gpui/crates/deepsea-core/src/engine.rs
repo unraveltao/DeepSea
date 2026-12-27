@@ -458,11 +458,12 @@ impl SharkdClient {
                 .collect();
         }
         if let Some(comments) = value.get("comment").and_then(Value::as_array) {
-            detail.comment = comments
+            detail.comments = comments
                 .iter()
                 .filter_map(Value::as_str)
-                .next()
-                .map(str::to_string);
+                .map(str::to_string)
+                .collect();
+            detail.comment = detail.comments.first().cloned();
         }
         detail.frame = frame;
         Ok(detail)

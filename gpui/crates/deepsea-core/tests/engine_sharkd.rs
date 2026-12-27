@@ -273,3 +273,31 @@ fn bye_reaps_child() {
     engine.bye().expect("bye");
     assert!(!engine.is_running());
 }
+
+#[test]
+fn packet_comments_are_appended_and_reported() {
+    let mut engine = engine!();
+    let path = fixture("dns-mdns.pcap");
+    engine.load_file(&path).expect("load dns-mdns.pcap");
+
+    let before = engine.frames(0, 1, "").expect("frames");
+    assert!(!before[0].has_comment(), "fixture frame 1 starts without a comment");
+
+    engine.set_comment(1, "first note").expect("setcomment 1");
+    engine.set_comment(1, "second note").expect("setcomment 2");
+
+    let rows = engine.frames(0, 1, "").expect("frames after comment");
+    assert!(rows[0].ct);
+    assert_eq!(
+        rows[0].comments,
+        vec!["first note".to_string(), "second note".to_string()]
+    );
+    assert_eq!(rows[0].comment_text().as_deref(), Some("first note; second note"));
+
+    let detail = engine.frame(1).expect("frame 1");
+    assert_eq!(detail.comments, rows[0].comments);
+    assert_eq!(detail.comment.as_deref(), Some("first note"));
+
+    let other = engine.frames(1, 1, "").expect("frames frame 2");
+    assert!(!other[0].has_comment(), "comments are per frame");
+}

@@ -14,6 +14,8 @@ use crate::preferences::{Density, Layout, Mode};
 use crate::{DeepSeaApp, Modal};
 use crate::theme;
 
+const FLAGS_W: f32 = 44.;
+
 fn truncate_label(label: &str, max: usize) -> String {
     if label.len() <= max {
         label.to_string()
@@ -361,6 +363,16 @@ impl DeepSeaApp {
             };
             row = row.child(cell);
         }
+        if !self.state.columns.is_empty() {
+            row = row.child(
+                div()
+                    .w(px(FLAGS_W))
+                    .flex_shrink_0()
+                    .px(px(2.))
+                    .text_align(gpui::TextAlign::Right)
+                    .child("Flags"),
+            );
+        }
         if self.state.columns.is_empty() {
             row = row.child(
                 div()
@@ -457,6 +469,30 @@ impl DeepSeaApp {
                             Some(w) => cell.w(px(w)).flex_shrink_0(),
                             None => cell.flex_1().min_w(px(60.)),
                         };
+                        r = r.child(cell);
+                    }
+                    // Engine-reported per-frame state only: sharkd cannot set
+                    // marks or ignores, so these never appear unless the file
+                    // or the engine session already carries them.
+                    let mut flags = String::new();
+                    if row.ignored {
+                        flags.push('\u{2298}');
+                    }
+                    if row.marked {
+                        flags.push('\u{2605}');
+                    }
+                    if row.has_comment() {
+                        flags.push('\u{270e}');
+                    }
+                    if !widths.is_empty() || !row.c.is_empty() {
+                        let cell = div()
+                            .w(px(FLAGS_W))
+                            .flex_shrink_0()
+                            .px(px(2.))
+                            .text_align(gpui::TextAlign::Right)
+                            .text_size(px(11.))
+                            .font_family(theme::mono_font())
+                            .child(SharedString::from(flags));
                         r = r.child(cell);
                     }
                     out.push(r.into_any_element());
@@ -693,6 +729,26 @@ impl DeepSeaApp {
             .text_color(theme::c(p.text_muted))
             .child(SharedString::from(title));
         if let Some(detail) = detail {
+            let comment = detail
+                .comments
+                .iter()
+                .map(|c| c.trim())
+                .filter(|c| !c.is_empty())
+                .collect::<Vec<_>>()
+                .join("; ");
+            if !comment.is_empty() {
+                bar = bar.child(
+                    div()
+                        .px(px(6.))
+                        .py(px(2.))
+                        .rounded(px(4.))
+                        .bg(theme::c(p.panel_alt))
+                        .border_1()
+                        .border_color(theme::c(p.border_soft))
+                        .text_color(theme::c(p.text))
+                        .child(SharedString::from(format!("\u{270e} {comment}"))),
+                );
+            }
             for follower in detail
                 .followers
                 .iter()

@@ -621,6 +621,54 @@ impl Session {
         }
     }
 
+    /// Add a packet comment through the engine, then reload the visible page
+    /// and the selected frame so list and details show the engine's own state.
+    ///
+    /// sharkd's `setcomment` appends a comment to the frame block; it cannot
+    /// replace or remove existing ones, so callers must not offer "edit" or
+    /// "delete" semantics on top of it.
+    pub fn add_frame_comment(&mut self, frame: u32, comment: &str) -> Result<(), UiError> {
+        if self.state.file_path.is_none() {
+            let err = UiError::Load("No capture file is loaded".into());
+            self.state.error = Some(err.clone());
+            return Err(err);
+        }
+        let total = self.state.total_frames();
+        if frame == 0 || (total > 0 && frame > total) {
+            let err = UiError::InvalidFrame(format!(
+                "Frame {frame} is out of range (capture has {total} frames)"
+            ));
+            self.state.error = Some(err.clone());
+            return Err(err);
+        }
+        if let Err(e) = self.engine.set_comment(frame, comment) {
+            let err = UiError::Engine(e.to_string());
+            self.state.error = Some(err.clone());
+            return Err(err);
+        }
+        self.fetch_page()?;
+        self.reload_selection()
+    }
+
+    /// Re-read the currently selected frame without touching the expansion
+    /// state or the selected field.
+    pub fn reload_selection(&mut self) -> Result<(), UiError> {
+        let Some(frame) = self.state.selection.frame else {
+            return Ok(());
+        };
+        let expanded = self.state.selection.expanded.clone();
+        let selected_field = self.state.selection.selected_field.clone();
+        self.state.selection.generation += 1;
+        let generation = self.state.selection.generation;
+        let result = self.engine.frame(frame);
+        let outcome = self.complete_frame_detail(generation, result);
+        if outcome.is_ok() {
+            self.state.selection.expanded = expanded;
+            self.state.selection.selected_field = selected_field;
+        }
+        outcome
+    }
+
     /// Click a protocol-tree row: select it and highlight its byte range.
     pub fn select_tree_path(&mut self, path: &[usize]) -> bool {
         let Some(detail) = &self.state.selection.detail else {

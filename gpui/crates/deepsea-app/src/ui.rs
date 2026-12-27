@@ -60,6 +60,7 @@ pub(crate) fn builtin_commands() -> Vec<PaletteItem> {
         cmd("Expand all protocol details", "", CommandId::ExpandAll),
         cmd("Collapse all protocol details", "", CommandId::CollapseAll),
         cmd("Follow first stream of selected frame", "", CommandId::FollowFirst),
+        cmd("Add packet comment to selected frame…", "", CommandId::PacketComment),
         cmd("Start capture…", "Ctrl+K", CommandId::OpenCaptureOptions),
         cmd("Show packets", "", CommandId::View(View::Packets)),
         cmd("Show capture files", "", CommandId::View(View::Files)),
@@ -117,6 +118,7 @@ fn menu_spec(name: &'static str) -> Vec<MenuEntry> {
             e("Focus display filter", "Ctrl+F", Some(CommandId::ApplyFilter)),
             e("Clear display filter", "Ctrl+Shift+F", Some(CommandId::ClearFilter)),
             e("Command palette…", "Ctrl+Shift+K", Some(CommandId::CommandPalette)),
+            e("Add packet comment…", "", Some(CommandId::PacketComment)),
         ],
         "View" => vec![
             e("Packets", "", Some(CommandId::View(View::Packets))),
@@ -282,6 +284,7 @@ impl DeepSeaApp {
             let filter = self.filter_input.clone();
             let open = self.open_input.clone();
             let goto = self.goto_input.clone();
+            let comment = self.comment_input.clone();
             let command = self.command_input.clone();
             let root = self.focus_handle.clone();
             cx.defer_in(window, move |_app, window, cx| {
@@ -289,6 +292,7 @@ impl DeepSeaApp {
                     FocusTarget::FilterInput => filter.read(cx).focus_handle(cx),
                     FocusTarget::OpenInput => open.read(cx).focus_handle(cx),
                     FocusTarget::GotoInput => goto.read(cx).focus_handle(cx),
+                    FocusTarget::CommentInput => comment.read(cx).focus_handle(cx),
                     FocusTarget::CommandInput => command.read(cx).focus_handle(cx),
                     FocusTarget::Root => root.clone(),
                 };
@@ -1807,6 +1811,76 @@ impl DeepSeaApp {
                     .child(list);
                 let footer = div().child("↑↓ select · Enter run · Esc close · Ctrl+Shift+K");
                 modal_card(&p, 560., "Command palette", body, footer).into_any_element()
+            }
+            Modal::PacketComment => {
+                let frame = self.comment_frame.unwrap_or(0);
+                let existing: Vec<String> = self
+                    .state
+                    .selection
+                    .detail
+                    .as_ref()
+                    .filter(|d| d.frame == frame)
+                    .map(|d| d.comments.clone())
+                    .or_else(|| {
+                        self.state
+                            .page
+                            .rows
+                            .iter()
+                            .find(|r| r.num == frame)
+                            .map(|r| r.comments.clone())
+                    })
+                    .unwrap_or_default()
+                    .into_iter()
+                    .map(|c| c.trim().to_string())
+                    .filter(|c| !c.is_empty())
+                    .collect();
+                let mut body = div()
+                    .flex()
+                    .flex_col()
+                    .gap(px(8.))
+                    .child(SharedString::from(format!(
+                        "Add a comment to frame {frame}. The engine appends comments and cannot remove or replace existing ones."
+                    )));
+                if !existing.is_empty() {
+                    let mut list = div()
+                        .flex()
+                        .flex_col()
+                        .gap(px(2.))
+                        .px(px(8.))
+                        .py(px(6.))
+                        .rounded(px(4.))
+                        .bg(theme::c(p.panel_alt))
+                        .border_1()
+                        .border_color(theme::c(p.border_soft))
+                        .text_size(px(11.))
+                        .text_color(theme::c(p.text_muted))
+                        .child("Existing comments");
+                    for comment in &existing {
+                        list = list.child(SharedString::from(format!("• {comment}")));
+                    }
+                    body = body.child(list);
+                }
+                body = body
+                    .child(input_box(&p, self.comment_input.clone(), 30.))
+                    .child(
+                        div()
+                            .text_color(theme::c(p.text_faint))
+                            .text_size(px(11.))
+                            .child("Enter saves · Esc cancels"),
+                    );
+                let footer = div()
+                    .flex()
+                    .flex_row()
+                    .justify_end()
+                    .gap(px(8.))
+                    .child(button(&p, "comment-cancel", "Cancel", false, cx, |this, cx| {
+                        this.close_modal(cx);
+                    }))
+                    .child(button(&p, "comment-save", "Add comment", true, cx, |this, cx| {
+                        let text = this.comment_input.read(cx).content().to_string();
+                        this.submit_comment(text, cx);
+                    }));
+                modal_card(&p, 460., "Packet comment", body, footer).into_any_element()
             }
             Modal::About => {
                 let version = self

@@ -81,6 +81,12 @@ pub enum Request {
         generation: u64,
         query: String,
     },
+    /// Append a packet comment through sharkd `setcomment`.
+    SetComment {
+        generation: u64,
+        frame: u32,
+        comment: String,
+    },
 }
 
 /// One field-name suggestion returned by sharkd `complete`.
@@ -101,6 +107,7 @@ pub enum Origin {
     Frame,
     Tree,
     Byte,
+    Comment,
 }
 
 #[derive(Debug)]
@@ -314,6 +321,14 @@ fn handle(session: &mut Session, request: Request) -> Event {
             items: complete_filter_fields(session.engine(), &query),
             query,
         },
+        Request::SetComment {
+            generation,
+            frame,
+            comment,
+        } => {
+            let _ = session.add_frame_comment(frame, &comment);
+            state_event(generation, Origin::Comment, session)
+        }
     }
 }
 

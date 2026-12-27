@@ -37,6 +37,7 @@ pub(crate) enum FocusTarget {
     OpenInput,
     GotoInput,
     CommandInput,
+    CommentInput,
     FilterInput,
     Root,
 }
@@ -46,6 +47,7 @@ pub(crate) enum Modal {
     OpenFile,
     GoToFrame,
     CommandPalette,
+    PacketComment,
     About,
 }
 
@@ -72,6 +74,7 @@ pub(crate) enum CommandId {
     CollapseAll,
     FollowFirst,
     OpenCaptureOptions,
+    PacketComment,
     Quit,
     NextFrame,
     PrevFrame,
@@ -87,6 +90,9 @@ pub struct DeepSeaApp {
     pub(crate) filter_input: Entity<TextInput>,
     pub(crate) open_input: Entity<TextInput>,
     pub(crate) goto_input: Entity<TextInput>,
+    pub(crate) comment_input: Entity<TextInput>,
+    /// Frame the open packet-comment dialog will append a comment to.
+    pub(crate) comment_frame: Option<u32>,
     pub(crate) command_input: Entity<TextInput>,
     pub(crate) worker: Option<std::sync::mpsc::Sender<worker::Job>>,
     /// Generation of the latest full-state request; older snapshots are dropped.
@@ -149,6 +155,7 @@ impl DeepSeaApp {
         let filter_input = cx.new(|cx| TextInput::new("Display filter (e.g. dns or tcp.port == 443)", "", cx));
         let open_input = cx.new(|cx| TextInput::new("Path to a capture file (.pcap, .pcapng, …)", "", cx));
         let goto_input = cx.new(|cx| TextInput::new("Frame number", "", cx));
+        let comment_input = cx.new(|cx| TextInput::new("Comment text", "", cx));
         let command_input = cx.new(|cx| TextInput::new("Type a command or field name…", "", cx));
 
         let mut subscriptions = Vec::new();
@@ -187,6 +194,16 @@ impl DeepSeaApp {
             match event {
                 TextInputEvent::Submit(text) => this.submit_goto(text.clone(), cx),
                 TextInputEvent::Cancel => this.close_modal(cx),
+                TextInputEvent::Changed(_) | TextInputEvent::Navigate(_) | TextInputEvent::Complete => {}
+            }
+        }));
+        subscriptions.push(cx.subscribe(&comment_input, |this, _input, event: &TextInputEvent, cx| {
+            match event {
+                TextInputEvent::Submit(text) => this.submit_comment(text.clone(), cx),
+                TextInputEvent::Cancel => {
+                    this.comment_frame = None;
+                    this.close_modal(cx);
+                }
                 TextInputEvent::Changed(_) | TextInputEvent::Navigate(_) | TextInputEvent::Complete => {}
             }
         }));
@@ -254,6 +271,8 @@ impl DeepSeaApp {
             filter_input,
             open_input,
             goto_input,
+            comment_input,
+            comment_frame: None,
             command_input,
             worker: Some(tx),
             generation: 0,
@@ -692,12 +711,16 @@ impl DeepSeaApp {
                 self.completion.clear();
                 self.palette_index = 0;
             }
+            Modal::PacketComment => {
+                self.comment_input.update(cx, |input, cx| input.set_text("", cx));
+            }
             Modal::About => {}
         }
         self.pending_focus = Some(match modal {
             Modal::OpenFile => FocusTarget::OpenInput,
             Modal::GoToFrame => FocusTarget::GotoInput,
             Modal::CommandPalette => FocusTarget::CommandInput,
+            Modal::PacketComment => FocusTarget::CommentInput,
             Modal::About => FocusTarget::Root,
         });
         cx.notify();
@@ -705,6 +728,7 @@ impl DeepSeaApp {
 
     pub(crate) fn close_modal(&mut self, cx: &mut Context<Self>) {
         self.modal = None;
+        self.comment_frame = None;
         self.pending_focus = Some(FocusTarget::Root);
         cx.notify();
     }
@@ -731,6 +755,43 @@ impl DeepSeaApp {
         self.modal = None;
         self.pending_focus = Some(FocusTarget::Root);
         self.show_frame(frame, cx);
+    }
+
+    /// Open the packet-comment dialog for the selected frame. sharkd can only
+    /// append comments, so the dialog says so instead of pretending to edit.
+    pub(crate) fn open_packet_comment(&mut self, cx: &mut Context<Self>) {
+        let Some(frame) = self.state.selection.frame else {
+            self.set_toast("Select a frame before adding a comment", true);
+            cx.notify();
+            return;
+        };
+        self.comment_frame = Some(frame);
+        self.open_modal(Modal::PacketComment, cx);
+    }
+
+    pub(crate) fn submit_comment(&mut self, text: String, cx: &mut Context<Self>) {
+        let Some(frame) = self.comment_frame else {
+            self.close_modal(cx);
+            return;
+        };
+        let comment = match validate_comment(&text) {
+            Ok(comment) => comment,
+            Err(message) => {
+                self.set_toast(message, true);
+                cx.notify();
+                return;
+            }
+        };
+        self.modal = None;
+        self.comment_frame = None;
+        self.pending_focus = Some(FocusTarget::Root);
+        let generation = self.next_generation();
+        self.send(worker::Request::SetComment {
+            generation,
+            frame,
+            comment,
+        });
+        cx.notify();
     }
 
     pub(crate) fn command_changed(&mut self, text: String, cx: &mut Context<Self>) {
@@ -797,6 +858,7 @@ impl DeepSeaApp {
                 CommandId::SetLayout(layout) => self.set_layout(layout, cx),
                 CommandId::ExpandAll => self.expand_all(cx),
                 CommandId::CollapseAll => self.collapse_all(cx),
+                CommandId::PacketComment => self.open_packet_comment(cx),
                 CommandId::FollowFirst => {
                     if let Some(follower) = self
                         .state
@@ -956,6 +1018,13 @@ impl DeepSeaApp {
                 let opened_ok = origin == worker::Origin::Open && state.error.is_none() && state.file_path.is_some();
                 if let (worker::Origin::Open, Some(err)) = (origin, state.error.as_ref()) {
                     self.set_toast(err.to_string(), true);
+                }
+                if origin == worker::Origin::Comment {
+                    if let Some(err) = state.error.as_ref() {
+                        self.set_toast(err.to_string(), true);
+                    } else if let Some(frame) = state.selection.frame {
+                        self.set_toast(format!("Comment added to frame {frame}"), false);
+                    }
                 }
                 if origin == worker::Origin::Filter {
                     if let Some(err) = state.error.as_ref() {
@@ -1232,6 +1301,16 @@ fn format_ascii_bytes(bytes: &[u8]) -> String {
         .collect()
 }
 
+/// Trim a packet comment and reject blank input before it reaches the engine.
+fn validate_comment(text: &str) -> Result<String, &'static str> {
+    let comment = text.trim();
+    if comment.is_empty() {
+        Err("Type a comment before saving")
+    } else {
+        Ok(comment.to_string())
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct StartupArgs {
     theme: Option<Theme>,
@@ -1444,6 +1523,14 @@ mod tests {
     }
 
     #[test]
+    fn packet_comment_validation_trims_and_rejects_blank() {
+        assert_eq!(validate_comment("  hello  "), Ok("hello".to_string()));
+        assert_eq!(validate_comment("first\nsecond"), Ok("first\nsecond".to_string()));
+        assert!(validate_comment("").is_err());
+        assert!(validate_comment("   \t ").is_err());
+    }
+
+    #[test]
     fn startup_args_mode_density_layout_override() {
         let parsed = parse_startup_args(args(&[
             "--mode=professional",
@@ -1494,7 +1581,7 @@ mod tests {
         state.page.limit = 100;
         state.page.offset = 0;
         state.page.rows = (479..=542)
-            .map(|num| deepsea_core::FrameRow { num, c: Vec::new(), bg: None, fg: None })
+            .map(|num| deepsea_core::FrameRow { num, c: Vec::new(), bg: None, fg: None, ct: false, comments: Vec::new(), marked: false, ignored: false })
             .collect();
         state.applied_filter = "dns".into();
         // Frames on the filtered page can be selected in place even though

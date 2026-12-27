@@ -34,6 +34,10 @@ mod tests {
                     c: vec![num.to_string(), "0.0".into(), "TCP".into()],
                     bg: None,
                     fg: None,
+                    ct: false,
+                    comments: Vec::new(),
+                    marked: false,
+                    ignored: false,
                 }).collect())),
                 frame_details: Arc::new(Mutex::new(HashMap::new())),
                 filter_valid: Arc::new(Mutex::new(HashMap::new())),
@@ -139,7 +143,26 @@ mod tests {
             Ok(Value::Null)
         }
 
-        fn set_comment(&mut self, _frame: u32, _comment: &str) -> Result<(), EngineError> {
+        fn set_comment(&mut self, frame: u32, comment: &str) -> Result<(), EngineError> {
+            let mut rows = self.frames.lock().unwrap();
+            let Some(row) = rows.iter_mut().find(|r| r.num == frame) else {
+                return Err(EngineError::InvalidInput("frame out of range".into()));
+            };
+            // sharkd appends; it never replaces or removes comments.
+            row.ct = true;
+            row.comments.push(comment.to_string());
+            let comments = row.comments.clone();
+            drop(rows);
+            let mut details = self.frame_details.lock().unwrap();
+            let detail = details.entry(frame).or_insert_with(|| FrameDetail {
+                frame,
+                tree: vec![TreeNode { l: "Mock node".into(), ..Default::default() }],
+                col: vec![frame.to_string()],
+                bytes: vec![0xDE, 0xAD, 0xBE, 0xEF],
+                ..Default::default()
+            });
+            detail.comments = comments;
+            detail.comment = detail.comments.first().cloned();
             Ok(())
         }
     }
@@ -326,5 +349,59 @@ mod tests {
         assert_eq!(rows[0].label, "Root");
         assert_eq!(rows[1].label, "Child A");
         assert_eq!(rows[2].label, "Child B");
+    }
+
+    #[test]
+    fn test_add_frame_comment_updates_rows_and_detail() {
+        let mut session = Session::new(Box::new(MockEngine::default()));
+        session.open_file("/work/test.pcap").unwrap();
+        session.select_frame(3).unwrap();
+        session.state.selection.expanded.insert(vec![0]);
+        assert!(session.select_tree_path(&[0]));
+
+        session.add_frame_comment(3, "first note").unwrap();
+        let row = session
+            .state
+            .page
+            .rows
+            .iter()
+            .find(|r| r.num == 3)
+            .expect("frame 3 on the first page");
+        assert!(row.has_comment());
+        assert_eq!(row.comment_text().as_deref(), Some("first note"));
+        let detail = session.state.selection.detail.as_ref().unwrap();
+        assert_eq!(detail.comments, vec!["first note".to_string()]);
+        assert_eq!(detail.comment.as_deref(), Some("first note"));
+        // Adding a comment must not collapse the tree or drop the selected field.
+        assert!(session.state.selection.expanded.contains(&vec![0]));
+        assert!(session.state.selection.selected_field.is_some());
+
+        // A second comment is appended, never replaced.
+        session.add_frame_comment(3, "second note").unwrap();
+        let row = session
+            .state
+            .page
+            .rows
+            .iter()
+            .find(|r| r.num == 3)
+            .unwrap();
+        assert_eq!(row.comment_text().as_deref(), Some("first note; second note"));
+
+        let other = session.state.page.rows.iter().find(|r| r.num == 4).unwrap();
+        assert!(!other.has_comment());
+        assert_eq!(other.comment_text(), None);
+    }
+
+    #[test]
+    fn test_add_frame_comment_rejects_out_of_range() {
+        let mut session = Session::new(Box::new(MockEngine::default()));
+        session.open_file("/work/test.pcap").unwrap();
+        let err = session.add_frame_comment(99, "nope").unwrap_err();
+        assert!(matches!(err, UiError::InvalidFrame(_)), "{err}");
+        assert!(session.state.page.rows.iter().all(|r| !r.has_comment()));
+
+        let mut empty = Session::new(Box::new(MockEngine::default()));
+        let err = empty.add_frame_comment(1, "nope").unwrap_err();
+        assert!(matches!(err, UiError::Load(_)), "{err}");
     }
 }
