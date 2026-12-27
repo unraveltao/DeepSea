@@ -43,8 +43,8 @@ pub(crate) fn builtin_commands() -> Vec<PaletteItem> {
         cmd("Focus display filter", "Ctrl+F", CommandId::ApplyFilter),
         cmd("Clear display filter", "Ctrl+Shift+F", CommandId::ClearFilter),
         cmd("Toggle light/dark theme", "Ctrl+T", CommandId::ToggleTheme),
-        cmd("Compact mode", "", CommandId::SetMode(Mode::Compact)),
-        cmd("Professional mode", "", CommandId::SetMode(Mode::Professional)),
+        cmd("Simple mode", "", CommandId::SetMode(Mode::Compact)),
+        cmd("Extended Toolbar", "", CommandId::SetExtendedToolbar(true)),
         cmd("Focus mode", "", CommandId::SetMode(Mode::Focus)),
         cmd("Density: compact", "", CommandId::SetDensity(Density::Compact)),
         cmd("Density: standard", "", CommandId::SetDensity(Density::Standard)),
@@ -123,8 +123,8 @@ fn menu_spec(name: &'static str) -> Vec<MenuEntry> {
         "View" => vec![
             e("Packets", "", Some(CommandId::View(View::Packets))),
             e("Toggle theme", "Ctrl+T", Some(CommandId::ToggleTheme)),
-            e("Compact mode", "", Some(CommandId::SetMode(Mode::Compact))),
-            e("Professional mode", "", Some(CommandId::SetMode(Mode::Professional))),
+            e("Simple mode", "", Some(CommandId::SetMode(Mode::Compact))),
+            e("Extended Toolbar", "", Some(CommandId::SetExtendedToolbar(true))),
             e("Focus mode", "", Some(CommandId::SetMode(Mode::Focus))),
             e("Density: compact", "", Some(CommandId::SetDensity(Density::Compact))),
             e("Density: standard", "", Some(CommandId::SetDensity(Density::Standard))),
@@ -308,10 +308,10 @@ impl DeepSeaApp {
         let status = self.render_status_bar(cx);
         let modal = self.render_modal(cx);
         let menu_overlay = self.render_menu_overlay(cx);
-        let sidebar = match mode {
-            Mode::Compact => Some(self.render_icon_rail(cx).into_any_element()),
-            Mode::Professional => Some(self.render_sidebar(cx).into_any_element()),
-            Mode::Focus => None,
+        let sidebar = match self.prefs.effective_sidebar() {
+            crate::preferences::SidebarMode::Icons => Some(self.render_icon_rail(cx).into_any_element()),
+            crate::preferences::SidebarMode::Expanded => Some(self.render_sidebar(cx).into_any_element()),
+            crate::preferences::SidebarMode::Hidden => None,
         };
         let toolbar = if mode == Mode::Focus {
             None
@@ -434,48 +434,6 @@ impl DeepSeaApp {
             );
 
         match mode {
-            Mode::Professional => {
-                bar = bar.child(
-                    div()
-                        .flex()
-                        .flex_row()
-                        .items_center()
-                        .gap(px(1.))
-                        .px(px(4.))
-                        .flex_shrink_0()
-                        .child(
-                            div()
-                                .flex()
-                                .flex_row()
-                                .items_center()
-                                .gap(px(1.))
-                                .id("menu-bar")
-                                .children(MENUS.iter().map(|name| {
-                                    let active = self.menu == Some(*name);
-                                    div()
-                                        .id(SharedString::from(format!("menu-{name}")))
-                                        .px(px(8.))
-                                        .py(px(3.))
-                                        .rounded(px(4.))
-                                        .cursor_pointer()
-                                        .text_size(px(12.))
-                                        .text_color(theme::c(if active { p.accent } else { p.text_muted }))
-                                        .when(active, |d| d.bg(theme::c(p.accent_bg)))
-                                        .hover(|s| s.bg(theme::c(p.button_hover)))
-                                        .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| {
-                                            cx.stop_propagation();
-                                        })
-                                        .on_click(cx.listener(move |this, _: &gpui::ClickEvent, _window, cx| {
-                                            this.menu = if this.menu == Some(*name) { None } else { Some(*name) };
-                                            this.overflow_open = false;
-                                            cx.stop_propagation();
-                                            cx.notify();
-                                        }))
-                                        .child(*name)
-                                })),
-                        ),
-                );
-            }
             Mode::Compact | Mode::Focus => {
                 let active = self.overflow_open;
                 bar = bar.child(
@@ -536,29 +494,6 @@ impl DeepSeaApp {
 
     fn render_menu_overlay(&self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
         let p = self.palette;
-        if self.prefs.mode == Mode::Professional {
-            let name = self.menu?;
-            let entries = menu_spec(name);
-            let index = MENUS.iter().position(|m| *m == name).unwrap_or(0);
-            let mut panel = div()
-                .absolute()
-                .top(px(TITLEBAR_H))
-                .left(px(100. + index as f32 * 47.))
-                .w(px(270.))
-                .flex()
-                .flex_col()
-                .p(px(4.))
-                .gap(px(1.))
-                .rounded(px(6.))
-                .bg(theme::c(p.panel))
-                .border_1()
-                .border_color(theme::c(p.border))
-                .shadow_lg()
-                .occlude()
-                .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation());
-            panel = panel.children(menu_entries(name, entries, p, cx));
-            return Some(panel.into_any_element());
-        }
         if !self.overflow_open {
             return None;
         }
@@ -943,7 +878,7 @@ impl DeepSeaApp {
                     ),
             );
         }
-        if mode == Mode::Professional {
+        if self.prefs.extended_toolbar {
             bar = bar.child(chips);
         }
         let query = filter_util::completion_query(self.filter_input.read(cx).content());

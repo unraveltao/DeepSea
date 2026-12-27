@@ -1487,8 +1487,8 @@ impl DeepSeaApp {
                 .child(button(&p, "prefs-mode-compact", "Compact", self.prefs.mode == Mode::Compact, cx, |this, cx| {
                     this.set_mode(Mode::Compact, cx);
                 }))
-                .child(button(&p, "prefs-mode-professional", "Professional", self.prefs.mode == Mode::Professional, cx, |this, cx| {
-                    this.set_mode(Mode::Professional, cx);
+                .child(button(&p, "prefs-extended-toolbar", "Extended Toolbar", self.prefs.extended_toolbar, cx, |this, cx| {
+                    this.toggle_extended_toolbar(cx);
                 }))
                 .child(button(&p, "prefs-mode-focus", "Focus", self.prefs.mode == Mode::Focus, cx, |this, cx| {
                     this.set_mode(Mode::Focus, cx);

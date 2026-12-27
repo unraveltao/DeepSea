@@ -11,12 +11,14 @@ use std::path::PathBuf;
 
 use deepsea_core::{Theme, View};
 
-/// UI mode: compact (default), professional, or focus.
+/// UI mode: Simple (saved as `compact`, the default) or Focus.
+///
+/// The legacy `professional` preference is a compatibility alias for Simple
+/// with the independent Extended Toolbar option enabled; see `Preferences`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Mode {
     Compact,
-    Professional,
     Focus,
 }
 
@@ -30,16 +32,50 @@ impl Mode {
     pub fn as_str(self) -> &'static str {
         match self {
             Mode::Compact => "compact",
-            Mode::Professional => "professional",
             Mode::Focus => "focus",
+        }
+    }
+
+    pub fn display_name(self) -> &'static str {
+        match self {
+            Mode::Compact => "Simple",
+            Mode::Focus => "Focus",
         }
     }
 
     pub fn from_str(s: &str) -> Option<Self> {
         match s.trim().to_ascii_lowercase().as_str() {
-            "compact" => Some(Mode::Compact),
-            "professional" => Some(Mode::Professional),
+            "compact" | "simple" => Some(Mode::Compact),
+            "professional" => Some(Mode::Compact),
             "focus" => Some(Mode::Focus),
+            _ => None,
+        }
+    }
+}
+
+/// Sidebar rail presentation. Independent of mode, theme, density and layout.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum SidebarMode {
+    Icons,
+    Expanded,
+    Hidden,
+}
+
+impl SidebarMode {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            SidebarMode::Icons => "icons",
+            SidebarMode::Expanded => "expanded",
+            SidebarMode::Hidden => "hidden",
+        }
+    }
+
+    pub fn from_str(s: &str) -> Option<Self> {
+        match s.trim().to_ascii_lowercase().as_str() {
+            "icons" => Some(SidebarMode::Icons),
+            "expanded" => Some(SidebarMode::Expanded),
+            "hidden" => Some(SidebarMode::Hidden),
             _ => None,
         }
     }
@@ -115,27 +151,35 @@ impl Layout {
     }
 }
 
-/// User preferences: theme, mode, density, layout, last navigation view and
-/// the display-filter history/favourites.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+/// User preferences: theme, mode, toolbar density, layout, sidebar rail, split
+/// ratios, last navigation view and the display-filter history/favourites.
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Preferences {
-    #[serde(default)]
     pub theme: Theme,
-    #[serde(default)]
     pub mode: Mode,
-    #[serde(default)]
     pub density: Density,
-    #[serde(default)]
     pub layout: Layout,
-    #[serde(default)]
+    /// Independent "Extended Toolbar" option: two-row toolbar (80 px).
+    pub extended_toolbar: bool,
+    /// Manual sidebar rail override (`None` = mode default: Simple icons, Focus hidden).
+    pub sidebar: Option<SidebarMode>,
+    /// Last non-hidden rail presentation, restored when leaving Hidden.
+    pub sidebar_remembered: SidebarMode,
+    /// Fraction of the work area height used by the packet list (default 0.52).
+    pub split_vertical: f32,
+    /// Fraction of the work area width used by the protocol tree (default 0.5).
+    pub split_bottom: f32,
+    /// Manual bytes-per-row choice (8, 16 or 32); `None` = automatic.
+    pub bytes_per_row: Option<u8>,
     pub view: View,
     /// Most recently applied non-empty filters, newest first.
-    #[serde(default)]
     pub filter_history: Vec<String>,
     /// Filters the user pinned as favourites.
-    #[serde(default)]
     pub filter_favorites: Vec<String>,
 }
+
+pub const DEFAULT_SPLIT_VERTICAL: f32 = 0.52;
+pub const DEFAULT_SPLIT_BOTTOM: f32 = 0.5;
 
 impl Default for Preferences {
     fn default() -> Self {
@@ -144,10 +188,102 @@ impl Default for Preferences {
             mode: Mode::Compact,
             density: Density::Compact,
             layout: Layout::A,
+            extended_toolbar: false,
+            sidebar: None,
+            sidebar_remembered: SidebarMode::Icons,
+            split_vertical: DEFAULT_SPLIT_VERTICAL,
+            split_bottom: DEFAULT_SPLIT_BOTTOM,
+            bytes_per_row: None,
             view: View::Packets,
             filter_history: Vec::new(),
             filter_favorites: Vec::new(),
         }
+    }
+}
+
+/// Wire form used to read preferences, including the legacy `professional`
+/// mode alias that becomes Simple + Extended Toolbar.
+#[derive(Deserialize)]
+struct PreferencesRepr {
+    #[serde(default)]
+    theme: Option<Theme>,
+    #[serde(default)]
+    mode: Option<String>,
+    #[serde(default)]
+    density: Option<Density>,
+    #[serde(default)]
+    layout: Option<Layout>,
+    #[serde(default)]
+    extended_toolbar: Option<bool>,
+    #[serde(default)]
+    sidebar: Option<SidebarMode>,
+    #[serde(default)]
+    sidebar_hidden: Option<bool>,
+    #[serde(default)]
+    sidebar_remembered: Option<SidebarMode>,
+    #[serde(default)]
+    split_vertical: Option<f32>,
+    #[serde(default)]
+    split_bottom: Option<f32>,
+    #[serde(default)]
+    bytes_per_row: Option<u8>,
+    #[serde(default)]
+    view: Option<View>,
+    #[serde(default)]
+    filter_history: Vec<String>,
+    #[serde(default)]
+    filter_favorites: Vec<String>,
+}
+
+impl<'de> Deserialize<'de> for Preferences {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let raw = PreferencesRepr::deserialize(deserializer)?;
+        let default = Preferences::default();
+        let legacy_professional = raw
+            .mode
+            .as_deref()
+            .is_some_and(|m| m.trim().eq_ignore_ascii_case("professional"));
+        let mode = raw
+            .mode
+            .as_deref()
+            .and_then(Mode::from_str)
+            .unwrap_or(default.mode);
+        let sidebar = match raw.sidebar {
+            Some(s) => Some(s),
+            None if raw.sidebar_hidden == Some(true) => Some(SidebarMode::Hidden),
+            None => None,
+        };
+        let remembered = raw
+            .sidebar_remembered
+            .or_else(|| match sidebar {
+                Some(SidebarMode::Hidden) | None => None,
+                Some(s) => Some(s),
+            })
+            .unwrap_or(default.sidebar_remembered);
+        let bytes_per_row = raw.bytes_per_row.filter(|n| matches!(n, 8 | 16 | 32));
+        Ok(Preferences {
+            theme: raw.theme.unwrap_or(default.theme),
+            mode,
+            density: raw.density.unwrap_or(default.density),
+            layout: raw.layout.unwrap_or(default.layout),
+            extended_toolbar: raw.extended_toolbar.unwrap_or(legacy_professional),
+            sidebar,
+            sidebar_remembered: remembered,
+            split_vertical: raw
+                .split_vertical
+                .filter(|v| v.is_finite())
+                .map(|v| v.clamp(0.25, 0.8))
+                .unwrap_or(default.split_vertical),
+            split_bottom: raw
+                .split_bottom
+                .filter(|v| v.is_finite())
+                .map(|v| v.clamp(0.25, 0.75))
+                .unwrap_or(default.split_bottom),
+            bytes_per_row,
+            view: raw.view.unwrap_or(default.view),
+            filter_history: raw.filter_history,
+            filter_favorites: raw.filter_favorites,
+        })
     }
 }
 
@@ -198,6 +334,37 @@ impl Preferences {
         let before = self.filter_favorites.len();
         self.filter_favorites.retain(|f| f != filter.trim());
         self.filter_favorites.len() != before
+    }
+
+    /// The rail presentation actually rendered for a mode: a manual override
+    /// wins, otherwise Simple shows icons and Focus hides the rail.
+    pub fn effective_sidebar(&self) -> SidebarMode {
+        match self.sidebar {
+            Some(override_mode) => override_mode,
+            None => match self.mode {
+                Mode::Compact => SidebarMode::Icons,
+                Mode::Focus => SidebarMode::Hidden,
+            },
+        }
+    }
+
+    /// Apply a rail choice. Hidden remembers the last visible presentation so
+    /// the split button can restore it. Returns true when anything changed.
+    pub fn set_sidebar(&mut self, sidebar: SidebarMode) -> bool {
+        let mut changed = self.sidebar != Some(sidebar);
+        self.sidebar = Some(sidebar);
+        if sidebar != SidebarMode::Hidden && self.sidebar_remembered != sidebar {
+            self.sidebar_remembered = sidebar;
+            changed = true;
+        }
+        changed
+    }
+
+    /// Drop the manual override so the mode default applies again.
+    pub fn clear_sidebar_override(&mut self) -> bool {
+        let changed = self.sidebar.is_some();
+        self.sidebar = None;
+        changed
     }
 
     /// Load preferences from the config file or return defaults.
@@ -267,10 +434,14 @@ mod tests {
     #[test]
     fn mode_roundtrip() {
         assert_eq!(Mode::from_str("compact"), Some(Mode::Compact));
-        assert_eq!(Mode::from_str("Professional"), Some(Mode::Professional));
+        assert_eq!(Mode::from_str("simple"), Some(Mode::Compact));
+        // Compatibility alias: the legacy id still parses, as Simple.
+        assert_eq!(Mode::from_str("Professional"), Some(Mode::Compact));
         assert_eq!(Mode::from_str("FOCUS"), Some(Mode::Focus));
         assert_eq!(Mode::from_str("unknown"), None);
         assert_eq!(Mode::Compact.as_str(), "compact");
+        assert_eq!(Mode::Compact.display_name(), "Simple");
+        assert_eq!(Mode::Focus.display_name(), "Focus");
     }
 
     #[test]
@@ -293,6 +464,15 @@ mod tests {
     }
 
     #[test]
+    fn sidebar_mode_roundtrip() {
+        assert_eq!(SidebarMode::from_str("icons"), Some(SidebarMode::Icons));
+        assert_eq!(SidebarMode::from_str("Expanded"), Some(SidebarMode::Expanded));
+        assert_eq!(SidebarMode::from_str("HIDDEN"), Some(SidebarMode::Hidden));
+        assert_eq!(SidebarMode::from_str("wide"), None);
+        assert_eq!(SidebarMode::Hidden.as_str(), "hidden");
+    }
+
+    #[test]
     fn preferences_defaults() {
         let prefs = Preferences::default();
         assert_eq!(prefs.theme, Theme::Dark);
@@ -300,27 +480,65 @@ mod tests {
         assert_eq!(prefs.density, Density::Compact);
         assert_eq!(prefs.layout, Layout::A);
         assert_eq!(prefs.view, View::Packets);
+        assert!(!prefs.extended_toolbar, "Simple one-row toolbar is the default");
+        assert_eq!(prefs.sidebar, None, "no manual rail override by default");
+        assert_eq!(prefs.effective_sidebar(), SidebarMode::Icons);
+        assert_eq!(prefs.split_vertical, DEFAULT_SPLIT_VERTICAL);
+        assert_eq!(prefs.split_bottom, DEFAULT_SPLIT_BOTTOM);
+        assert_eq!(prefs.bytes_per_row, None);
+    }
+
+    #[test]
+    fn sidebar_override_is_independent_of_mode_toolbar_and_theme() {
+        let mut prefs = Preferences::default();
+        prefs.mode = Mode::Focus;
+        assert_eq!(prefs.effective_sidebar(), SidebarMode::Hidden);
+        assert!(prefs.set_sidebar(SidebarMode::Expanded));
+        assert_eq!(prefs.effective_sidebar(), SidebarMode::Expanded);
+        // Toggling the Extended Toolbar or the theme never touches the rail.
+        let mut toggled = prefs.clone();
+        toggled.extended_toolbar = true;
+        toggled.theme = Theme::Light;
+        toggled.layout = Layout::C;
+        assert_eq!(toggled.effective_sidebar(), SidebarMode::Expanded);
+        assert_eq!(toggled.sidebar_remembered, SidebarMode::Expanded);
+        // Hidden remembers the last visible presentation.
+        assert!(prefs.set_sidebar(SidebarMode::Hidden));
+        assert_eq!(prefs.effective_sidebar(), SidebarMode::Hidden);
+        assert_eq!(prefs.sidebar_remembered, SidebarMode::Expanded);
+        assert!(prefs.clear_sidebar_override());
+        assert_eq!(prefs.effective_sidebar(), SidebarMode::Hidden, "Focus default");
     }
 
     #[test]
     fn preferences_json_roundtrip() {
         let prefs = Preferences {
             theme: Theme::Light,
-            mode: Mode::Professional,
+            mode: Mode::Compact,
             density: Density::Standard,
             layout: Layout::B,
+            extended_toolbar: true,
+            sidebar: Some(SidebarMode::Expanded),
+            sidebar_remembered: SidebarMode::Expanded,
+            split_vertical: 0.6,
+            split_bottom: 0.4,
+            bytes_per_row: Some(8),
             view: View::Statistics,
             ..Preferences::default()
         };
         let json = serde_json::to_string(&prefs).unwrap();
         let parsed: Preferences = serde_json::from_str(&json).unwrap();
         assert_eq!(parsed, prefs);
+        // The saved mode id stays `compact`; there is no professional mode to write.
+        assert!(json.contains("\"mode\":\"compact\""), "{json}");
+        assert!(!json.contains("professional"), "{json}");
     }
 
     #[test]
     fn preferences_malformed_json_fallback() {
         let parsed: Preferences = serde_json::from_str("{\"invalid\": true}").unwrap_or_default();
         assert_eq!(parsed, Preferences::default());
+        assert_eq!(Preferences::load_from(std::path::Path::new("/nonexistent/deepsea.json")), Preferences::default());
     }
 
     #[test]
@@ -336,6 +554,12 @@ mod tests {
             mode: Mode::Focus,
             density: Density::Comfortable,
             layout: Layout::D,
+            extended_toolbar: true,
+            sidebar: Some(SidebarMode::Icons),
+            sidebar_remembered: SidebarMode::Icons,
+            split_vertical: 0.45,
+            split_bottom: 0.55,
+            bytes_per_row: Some(32),
             view: View::Preferences,
             ..Preferences::default()
         };
@@ -347,6 +571,55 @@ mod tests {
         // Missing file returns defaults.
         std::fs::remove_dir_all(&dir).unwrap();
         assert_eq!(Preferences::load_from(&path), Preferences::default());
+    }
+
+    #[test]
+    fn legacy_professional_preference_maps_to_simple_with_extended_toolbar() {
+        let parsed: Preferences = serde_json::from_str(
+            "{\"mode\":\"professional\",\"layout\":\"C\",\"density\":\"comfortable\",\"sidebar\":\"expanded\"}",
+        )
+        .unwrap();
+        assert_eq!(parsed.mode, Mode::Compact, "legacy alias resolves to Simple");
+        assert!(parsed.extended_toolbar, "legacy alias keeps the two-row toolbar");
+        // The user's own layout, density and rail setting are retained.
+        assert_eq!(parsed.layout, Layout::C);
+        assert_eq!(parsed.density, Density::Comfortable);
+        assert_eq!(parsed.effective_sidebar(), SidebarMode::Expanded);
+
+        // An explicit Extended Toolbar choice wins over the alias, either way.
+        let parsed: Preferences =
+            serde_json::from_str("{\"mode\":\"professional\",\"extended_toolbar\":false}").unwrap();
+        assert!(!parsed.extended_toolbar);
+        let parsed: Preferences =
+            serde_json::from_str("{\"mode\":\"compact\",\"extended_toolbar\":true}").unwrap();
+        assert_eq!(parsed.mode, Mode::Compact);
+        assert!(parsed.extended_toolbar);
+    }
+
+    #[test]
+    fn preferences_partial_json_uses_defaults() {
+        let parsed: Preferences = serde_json::from_str("{\"mode\":\"focus\"}").unwrap();
+        assert_eq!(parsed.mode, Mode::Focus);
+        assert!(!parsed.extended_toolbar);
+        assert_eq!(parsed.theme, Theme::Dark);
+        assert_eq!(parsed.density, Density::Compact);
+        assert_eq!(parsed.layout, Layout::A);
+        assert_eq!(parsed.view, View::Packets);
+
+        let parsed: Preferences = serde_json::from_str("{\"view\":\"statistics\"}").unwrap();
+        assert_eq!(parsed.view, View::Statistics);
+        assert_eq!(parsed.mode, Mode::Compact);
+    }
+
+    #[test]
+    fn out_of_range_split_and_bytes_values_fall_back() {
+        let parsed: Preferences = serde_json::from_str(
+            "{\"split_vertical\":0.0,\"split_bottom\":9.0,\"bytes_per_row\":7}",
+        )
+        .unwrap();
+        assert_eq!(parsed.split_vertical, 0.25);
+        assert_eq!(parsed.split_bottom, 0.75);
+        assert_eq!(parsed.bytes_per_row, None, "only 8, 16 and 32 are accepted");
     }
 
     #[test]
@@ -404,18 +677,5 @@ mod tests {
         let old: Preferences = serde_json::from_str("{\"mode\":\"focus\"}").unwrap();
         assert!(old.filter_history.is_empty());
         assert!(old.filter_favorites.is_empty());
-    }
-
-    #[test]
-    fn preferences_partial_json_uses_defaults() {
-        let parsed: Preferences = serde_json::from_str("{\"mode\":\"professional\"}").unwrap();
-        assert_eq!(parsed.mode, Mode::Professional);
-        assert_eq!(parsed.theme, Theme::Dark);
-        assert_eq!(parsed.density, Density::Compact);
-        assert_eq!(parsed.layout, Layout::A);
-        assert_eq!(parsed.view, View::Packets);
-
-        let parsed: Preferences = serde_json::from_str("{\"view\":\"statistics\"}").unwrap();
-        assert_eq!(parsed.view, View::Statistics);
     }
 }

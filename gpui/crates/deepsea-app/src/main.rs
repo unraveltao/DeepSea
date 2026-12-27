@@ -28,7 +28,7 @@ use actions::*;
 use deepsea_core::{
     CheckResult, FollowResult, Info, Theme, View, WorkbenchState, DEFAULT_PAGE_SIZE,
 };
-use preferences::{Density, Layout, Mode, Preferences};
+use preferences::{Density, Layout, Mode, Preferences, SidebarMode};
 use text_input::{TextInput, TextInputEvent};
 use theme::{palette, Palette};
 
@@ -68,6 +68,10 @@ pub(crate) enum CommandId {
     ClearFilter,
     View(View),
     SetMode(Mode),
+    /// Independent, persistent "Extended Toolbar" option (not a mode).
+    SetExtendedToolbar(bool),
+    SetSidebar(SidebarMode),
+    ResetSplits,
     SetDensity(Density),
     SetLayout(Layout),
     ExpandAll,
@@ -145,6 +149,16 @@ pub struct DeepSeaApp {
     pub(crate) saved: Preferences,
     /// Active tab in layout D's bottom drawer: 0 = protocol tree, 1 = bytes.
     pub(crate) pane_tab: usize,
+    /// Open dropdown in the titlebar (`None` = file label shown).
+    pub(crate) title_menu_open: bool,
+    /// Rail-width dropdown opened from the sidebar split button.
+    pub(crate) sidebar_menu_open: bool,
+    /// Toolbar overflow dropdown.
+    pub(crate) toolbar_menu_open: bool,
+    /// Split being dragged: 0 = none, 1 = vertical (list/lower), 2 = bottom (tree/bytes).
+    pub(crate) dragging_split: u8,
+    /// Split drag origin (pointer x, y, start fraction, axis size).
+    pub(crate) drag_start: (f32, f32, f32, f32),
     _subscriptions: Vec<Subscription>,
 }
 
@@ -250,6 +264,12 @@ impl DeepSeaApp {
         if let Some(layout) = startup.layout {
             prefs.layout = layout;
         }
+        if let Some(extended) = startup.extended_toolbar {
+            prefs.extended_toolbar = extended;
+        }
+        if let Some(sidebar) = startup.sidebar {
+            prefs.set_sidebar(sidebar);
+        }
 
         let (tx, event_rx) = worker::spawn_worker();
         cx.spawn(async move |this, cx| {
@@ -311,6 +331,11 @@ impl DeepSeaApp {
             prefs,
             saved,
             pane_tab: 0,
+            title_menu_open: false,
+            sidebar_menu_open: false,
+            toolbar_menu_open: false,
+            dragging_split: 0,
+            drag_start: (0., 0., 0., 0.),
             _subscriptions: subscriptions,
         };
         app.state.page.limit = DEFAULT_PAGE_SIZE;
@@ -335,6 +360,8 @@ impl DeepSeaApp {
         self.saved.save();
     }
 
+    /// Switch the mode. Mode never touches the sidebar override, the Extended
+    /// Toolbar choice, the active packet/field, the filter or the layout.
     pub(crate) fn set_mode(&mut self, mode: Mode, cx: &mut Context<Self>) {
         if self.prefs.mode != mode {
             self.prefs.mode = mode;
@@ -344,6 +371,62 @@ impl DeepSeaApp {
             self.save_prefs();
             cx.notify();
         }
+    }
+
+    /// Independent "Extended Toolbar" option: two-row toolbar instead of one row.
+    pub(crate) fn set_extended_toolbar(&mut self, extended: bool, cx: &mut Context<Self>) {
+        if self.prefs.extended_toolbar != extended {
+            self.prefs.extended_toolbar = extended;
+            self.saved.extended_toolbar = extended;
+            self.save_prefs();
+            cx.notify();
+        }
+    }
+
+    pub(crate) fn toggle_extended_toolbar(&mut self, cx: &mut Context<Self>) {
+        let extended = !self.prefs.extended_toolbar;
+        self.set_extended_toolbar(extended, cx);
+        self.set_toast(
+            if extended {
+                "Extended Toolbar on"
+            } else {
+                "Extended Toolbar off"
+            },
+            false,
+        );
+        cx.notify();
+    }
+
+    /// Manual sidebar rail choice. Persisted separately from mode, theme,
+    /// toolbar density and layout.
+    pub(crate) fn set_sidebar(&mut self, sidebar: SidebarMode, cx: &mut Context<Self>) {
+        if self.prefs.set_sidebar(sidebar) {
+            self.saved.sidebar = self.prefs.sidebar;
+            self.saved.sidebar_remembered = self.prefs.sidebar_remembered;
+            self.save_prefs();
+        }
+        self.sidebar_menu_open = false;
+        cx.notify();
+    }
+
+    /// Clicking the sidebar icon toggles 52 px icons / 168 px text. Hidden
+    /// restores the last visible width.
+    pub(crate) fn toggle_sidebar_width(&mut self, cx: &mut Context<Self>) {
+        let next = match self.prefs.effective_sidebar() {
+            SidebarMode::Icons => SidebarMode::Expanded,
+            SidebarMode::Expanded | SidebarMode::Hidden => SidebarMode::Icons,
+        };
+        self.set_sidebar(next, cx);
+    }
+
+    pub(crate) fn reset_splits(&mut self, cx: &mut Context<Self>) {
+        self.prefs.split_vertical = preferences::DEFAULT_SPLIT_VERTICAL;
+        self.prefs.split_bottom = preferences::DEFAULT_SPLIT_BOTTOM;
+        self.saved.split_vertical = self.prefs.split_vertical;
+        self.saved.split_bottom = self.prefs.split_bottom;
+        self.save_prefs();
+        self.set_toast("Pane sizes reset to 52/48 and 50/50", false);
+        cx.notify();
     }
 
     pub(crate) fn set_density(&mut self, density: Density, cx: &mut Context<Self>) {
@@ -854,6 +937,9 @@ impl DeepSeaApp {
                     self.show_view(view, cx);
                 }
                 CommandId::SetMode(mode) => self.set_mode(mode, cx),
+                CommandId::SetExtendedToolbar(extended) => self.set_extended_toolbar(extended, cx),
+                CommandId::SetSidebar(sidebar) => self.set_sidebar(sidebar, cx),
+                CommandId::ResetSplits => self.reset_splits(cx),
                 CommandId::SetDensity(density) => self.set_density(density, cx),
                 CommandId::SetLayout(layout) => self.set_layout(layout, cx),
                 CommandId::ExpandAll => self.expand_all(cx),
@@ -1315,6 +1401,8 @@ fn validate_comment(text: &str) -> Result<String, &'static str> {
 struct StartupArgs {
     theme: Option<Theme>,
     mode: Option<Mode>,
+    extended_toolbar: Option<bool>,
+    sidebar: Option<SidebarMode>,
     density: Option<Density>,
     layout: Option<Layout>,
     capture_path: Option<String>,
@@ -1343,6 +1431,8 @@ fn parse_theme_arg(value: &str) -> Option<Theme> {
 fn parse_startup_args<I: IntoIterator<Item = String>>(args: I) -> StartupArgs {
     let mut theme = None;
     let mut mode = None;
+    let mut extended_toolbar = None;
+    let mut sidebar = None;
     let mut density = None;
     let mut layout = None;
     let mut capture_path = None;
@@ -1370,9 +1460,21 @@ fn parse_startup_args<I: IntoIterator<Item = String>>(args: I) -> StartupArgs {
             }
             "--mode" => {
                 if let Some(value) = take_value(&mut iter) {
+                    // The legacy `professional` id still works: Simple + Extended Toolbar.
+                    let legacy = value.trim().eq_ignore_ascii_case("professional");
                     if let Some(parsed) = Mode::from_str(&value) {
                         mode = Some(parsed);
+                        if legacy {
+                            extended_toolbar = Some(true);
+                        }
                     }
+                }
+            }
+            "--extended-toolbar" => extended_toolbar = Some(true),
+            "--simple-toolbar" => extended_toolbar = Some(false),
+            "--sidebar" => {
+                if let Some(value) = take_value(&mut iter) {
+                    sidebar = SidebarMode::from_str(&value);
                 }
             }
             "--density" => {
@@ -1399,6 +1501,8 @@ fn parse_startup_args<I: IntoIterator<Item = String>>(args: I) -> StartupArgs {
     StartupArgs {
         theme,
         mode,
+        extended_toolbar,
+        sidebar,
         density,
         layout,
         capture_path,
@@ -1540,7 +1644,9 @@ mod tests {
             "--theme=light",
             "capture.pcap",
         ]));
-        assert_eq!(parsed.mode, Some(Mode::Professional));
+        // Legacy alias: `--mode professional` is Simple + Extended Toolbar.
+        assert_eq!(parsed.mode, Some(Mode::Compact));
+        assert_eq!(parsed.extended_toolbar, Some(true));
         assert_eq!(parsed.density, Some(Density::Comfortable));
         assert_eq!(parsed.layout, Some(Layout::C));
         assert_eq!(parsed.theme, Some(Theme::Light));
@@ -1551,6 +1657,14 @@ mod tests {
         assert_eq!(parsed.layout, Some(Layout::B));
         assert_eq!(parsed.density, Some(Density::Standard));
         assert_eq!(parse_startup_args(args(&["--mode=unknown", "capture.pcap"])).mode, None);
+
+        let parsed = parse_startup_args(args(&["--extended-toolbar", "--sidebar", "expanded", "capture.pcap"]));
+        assert_eq!(parsed.extended_toolbar, Some(true));
+        assert_eq!(parsed.sidebar, Some(SidebarMode::Expanded));
+        assert_eq!(parsed.capture_path.as_deref(), Some("capture.pcap"));
+        let parsed = parse_startup_args(args(&["--mode=professional", "--simple-toolbar"]));
+        assert_eq!(parsed.extended_toolbar, Some(false), "explicit flag wins over the alias");
+        assert_eq!(parse_startup_args(args(&["--sidebar", "wide"])).sidebar, None);
     }
 
     #[test]
