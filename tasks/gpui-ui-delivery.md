@@ -113,3 +113,7 @@ UI-02、UI-03、UI-12 以 [三模式 × 双主题定稿](../doc/deepsea/gpui/spe
 | UI-12 | [#13](https://github.com/unraveltao/DeepSea/issues/13) |
 
 已启用 GitHub Issues；ready-for-agent 标签用于已确认的任务。Linear 专用团队创建因当前套餐团队数量上限阻塞，尚未开启双向同步或创建重复任务。当前以 GitHub Issues 为实施跟踪入口。
+
+## 性能与页面对照补充
+
+以 [专项验收规范](../doc/deepsea/gpui/spec/PERFORMANCE-ACCEPTANCE.md) 为验收条件。#2/#5/#6/#7/#9 分别提交引擎与任务、列表过滤、树/字节、捕获、图表的性能及正确性证据；#13 整合原版与 GPUI 同机同状态对照、10 万/100 万公开样本原始测量记录、28 屏和六套模式截图。#3/#4 优先交付一体标题栏、模式与主题切换和实际 Windows 验收截图。
