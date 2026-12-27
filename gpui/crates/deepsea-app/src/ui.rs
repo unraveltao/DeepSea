@@ -46,6 +46,8 @@ pub(crate) fn builtin_commands() -> Vec<PaletteItem> {
         cmd("Toggle light/dark theme", "Ctrl+T", CommandId::ToggleTheme),
         cmd("Simple mode", "", CommandId::SetMode(Mode::Compact)),
         cmd("Extended Toolbar", "", CommandId::ToggleExtendedToolbar),
+        cmd("Show extra columns", "", CommandId::SetExtraColumns(true)),
+        cmd("Hide extra columns", "", CommandId::SetExtraColumns(false)),
         cmd("Focus mode", "", CommandId::SetMode(Mode::Focus)),
         cmd("Density: compact", "", CommandId::SetDensity(Density::Compact)),
         cmd("Density: standard", "", CommandId::SetDensity(Density::Standard)),

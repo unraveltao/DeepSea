@@ -4,8 +4,8 @@
 use std::ops::Range;
 
 use gpui::{
-    Context, FontWeight, IntoElement, SharedString, UniformListScrollHandle, div, prelude::*, px,
-    uniform_list,
+    Context, FontWeight, IntoElement, SharedString, StatefulInteractiveElement,
+    UniformListScrollHandle, div, prelude::*, px, uniform_list,
 };
 use deepsea_core::{ColumnInfo, FilterState, FrameDetail, View, WorkbenchState};
 
@@ -14,7 +14,131 @@ use crate::preferences::{Density, Layout, Mode};
 use crate::{DeepSeaApp, Modal};
 use crate::theme;
 
-const FLAGS_W: f32 = 44.;
+const GRID_PAD_X: f32 = 8.;
+const GRID_BORDER_W: f32 = 2.;
+const INDICATOR_W: f32 = 44.;
+const HEADER_H: f32 = 30.;
+const HEADER_FONT: f32 = 13.;
+const BODY_FONT: f32 = 14.;
+const PROTOCOL_W: f32 = 100.;
+const BADGE_W: f32 = 72.;
+const BADGE_H: f32 = 20.;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum ColumnRole {
+    Number,
+    Time,
+    Source,
+    Destination,
+    Protocol,
+    Length,
+    Info,
+    Delta,
+    Flags,
+    Custom,
+}
+
+impl ColumnRole {
+    fn from_title(title: &str) -> Self {
+        match title.trim().to_ascii_lowercase().as_str() {
+            "no." | "no" | "#" => ColumnRole::Number,
+            "time" => ColumnRole::Time,
+            "source" => ColumnRole::Source,
+            "destination" => ColumnRole::Destination,
+            "protocol" => ColumnRole::Protocol,
+            "length" => ColumnRole::Length,
+            "info" => ColumnRole::Info,
+            "delta" => ColumnRole::Delta,
+            "flags" => ColumnRole::Flags,
+            _ => ColumnRole::Custom,
+        }
+    }
+
+    fn default_width(self) -> Option<f32> {
+        match self {
+            ColumnRole::Number => Some(72.),
+            ColumnRole::Time => Some(120.),
+            ColumnRole::Source => Some(180.),
+            ColumnRole::Destination => Some(180.),
+            ColumnRole::Protocol => Some(PROTOCOL_W),
+            ColumnRole::Length => Some(80.),
+            ColumnRole::Info => None,
+            ColumnRole::Delta => Some(80.),
+            ColumnRole::Flags => Some(60.),
+            ColumnRole::Custom => Some(120.),
+        }
+    }
+
+    fn align(self) -> gpui::TextAlign {
+        match self {
+            ColumnRole::Number | ColumnRole::Time | ColumnRole::Length | ColumnRole::Delta => {
+                gpui::TextAlign::Right
+            }
+            ColumnRole::Protocol => gpui::TextAlign::Center,
+            _ => gpui::TextAlign::Left,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+struct ColumnSpec {
+    source_index: usize,
+    title: String,
+    role: ColumnRole,
+    width: Option<f32>,
+    align: gpui::TextAlign,
+}
+
+/// One plan shared by the header and every row: original engine column index,
+/// role, alignment and logical width (at most one flexible Info column).
+fn build_column_plan(columns: &[ColumnInfo], show_extras: bool) -> Vec<ColumnSpec> {
+    let mut plan = Vec::new();
+    let mut has_fill = false;
+    for (source_index, col) in columns.iter().enumerate() {
+        let role = ColumnRole::from_title(&col.title);
+        let include = match role {
+            ColumnRole::Delta | ColumnRole::Flags => show_extras,
+            ColumnRole::Custom => col.visible || show_extras,
+            _ => true,
+        };
+        if !include {
+            continue;
+        }
+        let mut role = role;
+        let width = if role == ColumnRole::Info {
+            if has_fill {
+                role = ColumnRole::Custom;
+                role.default_width()
+            } else {
+                has_fill = true;
+                None
+            }
+        } else {
+            role.default_width()
+        };
+        let title = if col.title.is_empty() {
+            format!("Column {}", source_index + 1)
+        } else {
+            col.title.clone()
+        };
+        plan.push(ColumnSpec {
+            source_index,
+            title,
+            role,
+            width,
+            align: role.align(),
+        });
+    }
+    plan
+}
+
+fn row_height_for(density: Density) -> f32 {
+    match density {
+        Density::Compact => 26.,
+        Density::Standard => 30.,
+        Density::Comfortable => 34.,
+    }
+}
 
 fn truncate_label(label: &str, max: usize) -> String {
     if label.len() <= max {
@@ -26,11 +150,7 @@ fn truncate_label(label: &str, max: usize) -> String {
 
 impl DeepSeaApp {
     pub(crate) fn row_height(&self) -> f32 {
-        match self.prefs.density {
-            Density::Compact => 24.,
-            Density::Standard => 28.,
-            Density::Comfortable => 32.,
-        }
+        row_height_for(self.prefs.density)
     }
 
     pub(crate) fn tree_row_height(&self) -> f32 {
@@ -331,47 +451,43 @@ impl DeepSeaApp {
 
     fn render_column_header(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let p = self.palette;
-        let widths = column_widths(&self.state.columns);
+        let plan = build_column_plan(&self.state.columns, self.prefs.show_extra_columns);
         let mut row = div()
             .flex()
             .flex_row()
             .items_center()
-            .h(px(26.))
+            .w_full()
+            .min_w(px(0.))
+            .h(px(HEADER_H))
             .flex_shrink_0()
-            .px(px(8.))
+            .overflow_hidden()
+            .px(px(GRID_PAD_X))
+            .border_l(px(GRID_BORDER_W))
+            .border_color(theme::c(p.panel_alt))
             .bg(theme::c(p.panel_alt))
             .border_b_1()
-            .border_color(theme::c(p.border))
             .text_color(theme::c(p.text_muted))
-            .text_size(px(11.))
+            .text_size(px(HEADER_FONT))
+            .font_family(theme::ui_font())
             .font_weight(FontWeight::SEMIBOLD);
-        for (i, col) in self.state.columns.iter().enumerate() {
-            let title = if col.title.is_empty() {
-                format!("Column {}", i + 1)
-            } else {
-                col.title.clone()
-            };
+        for (plan_idx, spec) in plan.iter().enumerate() {
             let mut cell = div()
+                .id(("frame-header-cell", plan_idx))
                 .overflow_hidden()
                 .whitespace_nowrap()
                 .text_ellipsis()
                 .px(px(4.))
-                .child(SharedString::from(title));
-            cell = match widths.get(i).copied().flatten() {
+                .text_align(spec.align)
+                .aria_label(spec.title.clone())
+                .child(SharedString::from(spec.title.clone()));
+            cell = match spec.width {
                 Some(w) => cell.w(px(w)).flex_shrink_0(),
-                None => cell.flex_1().min_w(px(60.)),
+                None => cell.flex_1().min_w(px(0.)),
             };
             row = row.child(cell);
         }
-        if !self.state.columns.is_empty() {
-            row = row.child(
-                div()
-                    .w(px(FLAGS_W))
-                    .flex_shrink_0()
-                    .px(px(2.))
-                    .text_align(gpui::TextAlign::Right)
-                    .child("Flags"),
-            );
+        if !plan.is_empty() {
+            row = row.child(div().w(px(INDICATOR_W)).flex_shrink_0());
         }
         if self.state.columns.is_empty() {
             row = row.child(
@@ -391,6 +507,7 @@ impl DeepSeaApp {
     fn render_frame_list(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let count = self.state.page.rows.len();
         let handle: UniformListScrollHandle = self.scroll_handle.clone();
+        let plan = build_column_plan(&self.state.columns, self.prefs.show_extra_columns);
         let list = uniform_list(
             "frame-list",
             count,
@@ -399,14 +516,7 @@ impl DeepSeaApp {
                 let row_h = this.row_height();
                 let theme_kind = this.state.theme;
                 let selected = this.state.selection.frame;
-                let widths = column_widths(&this.state.columns);
                 let rows = &this.state.page.rows;
-                let is_protocol_col: Vec<bool> = this
-                    .state
-                    .columns
-                    .iter()
-                    .map(|c| c.title.eq_ignore_ascii_case("protocol"))
-                    .collect();
                 let mut out: Vec<gpui::AnyElement> = Vec::with_capacity(range.len());
                 for idx in range {
                     let Some(row) = rows.get(idx) else { continue };
@@ -420,54 +530,70 @@ impl DeepSeaApp {
                         .flex()
                         .flex_row()
                         .items_center()
+                        .w_full()
+                        .min_w(px(0.))
                         .h(px(row_h))
-                        .px(px(8.))
+                        .flex_shrink_0()
+                        .overflow_hidden()
+                        .px(px(GRID_PAD_X))
+                        .border_l(px(GRID_BORDER_W))
+                        .border_color(if is_selected { theme::c(p.accent) } else { row_bg })
                         .cursor_pointer()
                         .bg(row_bg)
                         .text_color(row_fg)
-                        .when(is_selected, |d| d.border_l_2().border_color(theme::c(p.accent)))
                         .hover(|s| s.bg(theme::c(p.button_hover)))
                         .on_click(cx.listener(move |this, _: &gpui::ClickEvent, _window, cx| {
                             this.show_frame(num, cx);
                         }));
-                    let cell_count = if widths.is_empty() { row.c.len() } else { widths.len().max(row.c.len()) };
-                    for i in 0..cell_count {
-                        let text = row.c.get(i).cloned().unwrap_or_default();
-                        let is_protocol = is_protocol_col.get(i).copied().unwrap_or(false);
-                        if is_protocol && !text.is_empty() {
-                            let (badge_bg, badge_fg) = protocol_badge_colors(&p, &text);
-                            let mut cell = div().overflow_hidden().px(px(4.)).flex_shrink_0();
-                            cell = match widths.get(i).copied().flatten() {
-                                Some(w) => cell.w(px(w)),
-                                None => cell.flex_1().min_w(px(60.)),
-                            };
-                            r = r.child(
-                                cell.child(
+                    for spec in &plan {
+                        let text = row.c.get(spec.source_index).cloned().unwrap_or_default();
+                        if spec.role == ColumnRole::Protocol {
+                            let mut cell = div()
+                                .w(px(spec.width.unwrap_or(PROTOCOL_W)))
+                                .flex_shrink_0()
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .overflow_hidden();
+                            if !text.is_empty() {
+                                let (badge_bg, badge_fg) = theme::protocol_badge(theme_kind, &text);
+                                cell = cell.child(
                                     div()
-                                        .px(px(6.))
-                                        .py(px(1.))
+                                        .id(("frame-badge", idx * 4096 + spec.source_index))
+                                        .w(px(BADGE_W))
+                                        .h(px(BADGE_H))
+                                        .flex()
+                                        .items_center()
+                                        .justify_center()
+                                        .overflow_hidden()
                                         .rounded(px(4.))
                                         .bg(theme::c(badge_bg))
                                         .text_color(theme::c(badge_fg))
-                                        .text_size(px(11.))
+                                        .text_size(px(13.))
                                         .font_family(theme::mono_font())
                                         .whitespace_nowrap()
+                                        .text_ellipsis()
+                                        .aria_label(text.clone())
                                         .child(SharedString::from(text)),
-                                ),
-                            );
+                                );
+                            }
+                            r = r.child(cell);
                             continue;
                         }
                         let mut cell = div()
+                            .id(("frame-cell", idx * 4096 + spec.source_index))
                             .overflow_hidden()
                             .whitespace_nowrap()
                             .text_ellipsis()
                             .px(px(4.))
-                            .text_size(px(11.))
+                            .text_size(px(BODY_FONT))
                             .font_family(theme::mono_font())
+                            .text_align(spec.align)
+                            .aria_label(text.clone())
                             .child(SharedString::from(text));
-                        cell = match widths.get(i).copied().flatten() {
+                        cell = match spec.width {
                             Some(w) => cell.w(px(w)).flex_shrink_0(),
-                            None => cell.flex_1().min_w(px(60.)),
+                            None => cell.flex_1().min_w(px(0.)),
                         };
                         r = r.child(cell);
                     }
@@ -484,14 +610,16 @@ impl DeepSeaApp {
                     if row.has_comment() {
                         flags.push('\u{270e}');
                     }
-                    if !widths.is_empty() || !row.c.is_empty() {
+                    if !plan.is_empty() {
                         let cell = div()
-                            .w(px(FLAGS_W))
+                            .id(("frame-indicator", idx))
+                            .w(px(INDICATOR_W))
                             .flex_shrink_0()
                             .px(px(2.))
                             .text_align(gpui::TextAlign::Right)
-                            .text_size(px(11.))
+                            .text_size(px(12.))
                             .font_family(theme::mono_font())
+                            .aria_label(flags.clone())
                             .child(SharedString::from(flags));
                         r = r.child(cell);
                     }
@@ -507,6 +635,9 @@ impl DeepSeaApp {
             .flex_col()
             .flex_1()
             .min_h(px(0.))
+            .min_w(px(0.))
+            .w_full()
+            .overflow_hidden()
             .child(list)
             .into_any_element()
     }
@@ -1507,6 +1638,13 @@ impl DeepSeaApp {
                 })),
         );
         col = col.child(
+            pref_row("Columns", if self.prefs.show_extra_columns { "with extras" } else { "defaults" })
+                .child(button(&p, "prefs-extra-columns", "Extra columns (Delta, Flags)", self.prefs.show_extra_columns, cx, |this, cx| {
+                    let show = !this.prefs.show_extra_columns;
+                    this.set_extra_columns(show, cx);
+                })),
+        );
+        col = col.child(
             pref_row("Layout", self.prefs.layout.as_str())
                 .child(button(&p, "prefs-layout-a", "A", self.prefs.layout == Layout::A, cx, |this, cx| {
                     this.set_layout(Layout::A, cx);
@@ -1612,46 +1750,178 @@ impl DeepSeaApp {
     }
 }
 
-/// Fixed widths for the well-known default columns; `None` means flexible.
-fn protocol_badge_colors(p: &theme::Palette, protocol: &str) -> (u32, u32) {
-    match protocol.trim().to_ascii_uppercase().as_str() {
-        "TCP" => (p.accent_bg, p.accent_text),
-        "DNS" | "UDP" => (p.accent_bg, p.accent),
-        "TLS" | "HTTP" | "HTTP/JSON" | "QUIC" => (p.green_bg, p.green),
-        "ICMP" | "ICMPV6" | "ARP" => (p.badge_bg, p.amber),
-        _ => (p.badge_bg, p.text_muted),
-    }
-}
+#[cfg(test)]
+mod grid_tests {
+    use super::*;
 
-fn column_widths(columns: &[ColumnInfo]) -> Vec<Option<f32>> {
-    if columns.is_empty() {
-        return Vec::new();
-    }
-    let mut widths: Vec<Option<f32>> = columns
-        .iter()
-        .map(|col| {
-            let t = col.title.to_lowercase();
-            if t == "no." || t == "no" || t == "#" {
-                Some(54.)
-            } else if t.contains("time") {
-                Some(96.)
-            } else if t.contains("source") || t.contains("destination") {
-                Some(150.)
-            } else if t.contains("protocol") {
-                Some(78.)
-            } else if t.contains("length") || t.contains("len") {
-                Some(64.)
-            } else {
-                None
-            }
-        })
-        .collect();
-    if !widths.iter().any(|w| w.is_none()) {
-        if let Some(last) = widths.last_mut() {
-            *last = None;
+    fn col(title: &str, visible: bool) -> ColumnInfo {
+        ColumnInfo {
+            title: title.into(),
+            format: String::new(),
+            visible,
+            display: "R".into(),
         }
     }
-    widths
+
+    fn defaults() -> Vec<ColumnInfo> {
+        vec![
+            col("No.", true),
+            col("Time", true),
+            col("Source", true),
+            col("Destination", true),
+            col("Protocol", true),
+            col("Length", true),
+            col("Info", true),
+        ]
+    }
+
+    #[test]
+    fn seven_default_roles_have_exact_widths_alignment_and_source_indices() {
+        let plan = build_column_plan(&defaults(), false);
+        let roles: Vec<ColumnRole> = plan.iter().map(|s| s.role).collect();
+        assert_eq!(
+            roles,
+            vec![
+                ColumnRole::Number,
+                ColumnRole::Time,
+                ColumnRole::Source,
+                ColumnRole::Destination,
+                ColumnRole::Protocol,
+                ColumnRole::Length,
+                ColumnRole::Info,
+            ]
+        );
+        assert_eq!(
+            plan.iter().map(|s| s.width).collect::<Vec<_>>(),
+            vec![
+                Some(72.),
+                Some(120.),
+                Some(180.),
+                Some(180.),
+                Some(100.),
+                Some(80.),
+                None,
+            ]
+        );
+        for (i, spec) in plan.iter().enumerate() {
+            assert_eq!(spec.source_index, i);
+        }
+        assert_eq!(plan[0].align, gpui::TextAlign::Right);
+        assert_eq!(plan[1].align, gpui::TextAlign::Right);
+        assert_eq!(plan[2].align, gpui::TextAlign::Left);
+        assert_eq!(plan[3].align, gpui::TextAlign::Left);
+        assert_eq!(plan[4].align, gpui::TextAlign::Center);
+        assert_eq!(plan[5].align, gpui::TextAlign::Right);
+        assert_eq!(plan[6].align, gpui::TextAlign::Left);
+    }
+
+    #[test]
+    fn header_and_rows_share_geometry_constants() {
+        assert_eq!(GRID_PAD_X, 8.);
+        assert_eq!(GRID_BORDER_W, 2.);
+        assert_eq!(INDICATOR_W, 44.);
+        assert_eq!(HEADER_H, 30.);
+        assert_eq!(HEADER_FONT, 13.);
+        assert_eq!(BODY_FONT, 14.);
+        assert_eq!(PROTOCOL_W, 100.);
+        assert_eq!(BADGE_W, 72.);
+        assert_eq!(BADGE_H, 20.);
+        assert_eq!(row_height_for(Density::Compact), 26.);
+        assert_eq!(row_height_for(Density::Standard), 30.);
+        assert_eq!(row_height_for(Density::Comfortable), 34.);
+    }
+
+    #[test]
+    fn delta_is_hidden_by_default_and_extras_do_not_shift_indices() {
+        let mut columns = defaults();
+        columns.push(col("Delta", true));
+        columns.push(col("Custom", true));
+        columns.push(col("Flags", true));
+
+        let default_plan = build_column_plan(&columns, false);
+        assert_eq!(default_plan.len(), 8);
+        assert_eq!(default_plan[4].role, ColumnRole::Protocol);
+        assert_eq!(default_plan[4].source_index, 4);
+        assert_eq!(default_plan[7].title, "Custom");
+        assert_eq!(default_plan[7].source_index, 8);
+        assert_eq!(default_plan[7].width, Some(120.));
+        assert_eq!(default_plan[7].align, gpui::TextAlign::Left);
+
+        let extras_plan = build_column_plan(&columns, true);
+        assert_eq!(extras_plan.len(), 10);
+        assert_eq!(extras_plan[4].role, ColumnRole::Protocol);
+        assert_eq!(extras_plan[4].source_index, 4);
+        assert_eq!(extras_plan[7].role, ColumnRole::Delta);
+        assert_eq!(extras_plan[7].source_index, 7);
+        assert_eq!(extras_plan[7].width, Some(80.));
+        assert_eq!(extras_plan[7].align, gpui::TextAlign::Right);
+        assert_eq!(extras_plan[8].title, "Custom");
+        assert_eq!(extras_plan[8].source_index, 8);
+        assert_eq!(extras_plan[9].role, ColumnRole::Flags);
+        assert_eq!(extras_plan[9].source_index, 9);
+    }
+
+    #[test]
+    fn custom_columns_are_kept_and_hidden_ones_need_extras() {
+        let mut columns = defaults();
+        columns.push(col("", false));
+        let plan = build_column_plan(&columns, false);
+        assert_eq!(plan.len(), 7);
+        let extras = build_column_plan(&columns, true);
+        assert_eq!(extras.len(), 8);
+        assert_eq!(extras[7].title, "Column 8");
+        assert_eq!(extras[7].role, ColumnRole::Custom);
+        assert_eq!(extras[7].width, Some(120.));
+    }
+
+    #[test]
+    fn protocol_badges_use_all_eight_theme_families() {
+        use deepsea_core::Theme;
+        let cases = [
+            ("TCP", "TCP"),
+            ("UDP", "UDP"),
+            ("DNS", "DNS"),
+            ("mDNS", "DNS"),
+            ("TLSv1.3", "TLS"),
+            ("HTTP", "HTTP"),
+            ("QUIC", "QUIC"),
+            ("ARP", "CONTROL"),
+            ("ICMPv6", "CONTROL"),
+            ("Other", "OTHER"),
+        ];
+        let families = ["TCP", "UDP", "DNS", "TLS", "HTTP", "QUIC", "CONTROL", "OTHER"];
+        for theme in [Theme::Light, Theme::Dark] {
+            let expected: Vec<(u32, u32)> = families
+                .iter()
+                .map(|f| match theme {
+                    Theme::Light => match *f {
+                        "TCP" => (0xdfecfe, 0x194e91),
+                        "UDP" => (0xddf3fa, 0x095c7b),
+                        "DNS" => (0xfaefd5, 0x794f0b),
+                        "TLS" => (0xd9f2ed, 0x095e57),
+                        "HTTP" => (0xfce8d9, 0x8d4515),
+                        "QUIC" => (0xe6eafb, 0x394e8b),
+                        "CONTROL" => (0xe7efe0, 0x425d28),
+                        _ => (0xeaedf1, 0x475567),
+                    },
+                    Theme::Dark => match *f {
+                        "TCP" => (0x233c5c, 0xaed1ff),
+                        "UDP" => (0x173b49, 0x98e0f6),
+                        "DNS" => (0x463615, 0xffda8c),
+                        "TLS" => (0x143f3b, 0x8de4d6),
+                        "HTTP" => (0x4a3022, 0xffc69e),
+                        "QUIC" => (0x303955, 0xbccbff),
+                        "CONTROL" => (0x303e25, 0xc6e3a7),
+                        _ => (0x30353d, 0xcfd6df),
+                    },
+                })
+                .collect();
+            for (name, family) in cases {
+                let idx = families.iter().position(|f| *f == family).unwrap();
+                assert_eq!(theme::protocol_badge(theme, name), expected[idx], "{name}");
+            }
+        }
+    }
 }
 
 #[allow(dead_code)]

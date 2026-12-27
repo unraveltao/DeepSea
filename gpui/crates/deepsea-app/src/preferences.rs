@@ -161,6 +161,8 @@ pub struct Preferences {
     pub layout: Layout,
     /// Independent "Extended Toolbar" option: two-row toolbar (80 px).
     pub extended_toolbar: bool,
+    /// Show optional engine columns such as Delta and Flags in the packet grid.
+    pub show_extra_columns: bool,
     /// Manual sidebar rail override (`None` = mode default: Simple icons, Focus hidden).
     pub sidebar: Option<SidebarMode>,
     /// Last non-hidden rail presentation, restored when leaving Hidden.
@@ -189,6 +191,7 @@ impl Default for Preferences {
             density: Density::Compact,
             layout: Layout::A,
             extended_toolbar: false,
+            show_extra_columns: false,
             sidebar: None,
             sidebar_remembered: SidebarMode::Icons,
             split_vertical: DEFAULT_SPLIT_VERTICAL,
@@ -215,6 +218,8 @@ struct PreferencesRepr {
     layout: Option<Layout>,
     #[serde(default)]
     extended_toolbar: Option<bool>,
+    #[serde(default)]
+    show_extra_columns: Option<bool>,
     #[serde(default)]
     sidebar: Option<SidebarMode>,
     #[serde(default)]
@@ -267,6 +272,7 @@ impl<'de> Deserialize<'de> for Preferences {
             density: raw.density.unwrap_or(default.density),
             layout: raw.layout.unwrap_or(default.layout),
             extended_toolbar: raw.extended_toolbar.unwrap_or(legacy_professional),
+            show_extra_columns: raw.show_extra_columns.unwrap_or(false),
             sidebar,
             sidebar_remembered: remembered,
             split_vertical: raw

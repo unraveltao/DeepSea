@@ -71,6 +71,7 @@ pub(crate) enum CommandId {
     /// Independent, persistent "Extended Toolbar" option (not a mode).
     SetExtendedToolbar(bool),
     ToggleExtendedToolbar,
+    SetExtraColumns(bool),
     SetSidebar(SidebarMode),
     ResetSplits,
     SetDensity(Density),
@@ -379,6 +380,16 @@ impl DeepSeaApp {
         if self.prefs.extended_toolbar != extended {
             self.prefs.extended_toolbar = extended;
             self.saved.extended_toolbar = extended;
+            self.save_prefs();
+            cx.notify();
+        }
+    }
+
+    /// Optional engine columns (Delta, Flags) in the packet grid; hidden by default.
+    pub(crate) fn set_extra_columns(&mut self, show: bool, cx: &mut Context<Self>) {
+        if self.prefs.show_extra_columns != show {
+            self.prefs.show_extra_columns = show;
+            self.saved.show_extra_columns = show;
             self.save_prefs();
             cx.notify();
         }
@@ -940,6 +951,7 @@ impl DeepSeaApp {
                 CommandId::SetMode(mode) => self.set_mode(mode, cx),
                 CommandId::SetExtendedToolbar(extended) => self.set_extended_toolbar(extended, cx),
                 CommandId::ToggleExtendedToolbar => self.toggle_extended_toolbar(cx),
+                CommandId::SetExtraColumns(show) => self.set_extra_columns(show, cx),
                 CommandId::SetSidebar(sidebar) => self.set_sidebar(sidebar, cx),
                 CommandId::ResetSplits => self.reset_splits(cx),
                 CommandId::SetDensity(density) => self.set_density(density, cx),
