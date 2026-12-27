@@ -384,6 +384,51 @@ impl DeepSeaApp {
         cx.notify();
     }
 
+    fn selected_byte_range(&self) -> Option<(usize, usize)> {
+        let detail = self.state.selection.detail.as_ref()?;
+        let (start, len) = self
+            .state
+            .selection
+            .selected_field
+            .as_ref()
+            .and_then(|f| f.range)?;
+        let start = start as usize;
+        let end = start.saturating_add(len as usize);
+        (len > 0 && end <= detail.bytes.len()).then_some((start, len as usize))
+    }
+
+    pub(crate) fn copy_selected_hex(&mut self, cx: &mut Context<Self>) {
+        let Some((start, len)) = self.selected_byte_range() else {
+            return;
+        };
+        let Some(detail) = self.state.selection.detail.as_ref() else {
+            return;
+        };
+        let hex = format_hex_bytes(&detail.bytes[start..start + len]);
+        cx.write_to_clipboard(gpui::ClipboardItem::new_string(hex));
+        self.set_toast(
+            format!("Copied {len} bytes from offset 0x{start:04x} as hex"),
+            false,
+        );
+        cx.notify();
+    }
+
+    pub(crate) fn copy_selected_ascii(&mut self, cx: &mut Context<Self>) {
+        let Some((start, len)) = self.selected_byte_range() else {
+            return;
+        };
+        let Some(detail) = self.state.selection.detail.as_ref() else {
+            return;
+        };
+        let text = format_ascii_bytes(&detail.bytes[start..start + len]);
+        cx.write_to_clipboard(gpui::ClipboardItem::new_string(text));
+        self.set_toast(
+            format!("Copied {len} bytes from offset 0x{start:04x} as ASCII"),
+            false,
+        );
+        cx.notify();
+    }
+
     pub(crate) fn expand_all(&mut self, cx: &mut Context<Self>) {
         let generation = self.next_generation();
         self.send(worker::Request::ExpandAll { generation });
@@ -886,6 +931,27 @@ impl DeepSeaApp {
     }
 }
 
+fn format_hex_bytes(bytes: &[u8]) -> String {
+    bytes
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+fn format_ascii_bytes(bytes: &[u8]) -> String {
+    bytes
+        .iter()
+        .map(|&b| {
+            if (0x20..=0x7e).contains(&b) {
+                b as char
+            } else {
+                '.'
+            }
+        })
+        .collect()
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct StartupArgs {
     theme: Option<Theme>,
@@ -1011,6 +1077,18 @@ mod tests {
         let parsed = parse_startup_args(args(&["--theme", "light", "capture.pcap"]));
         assert_eq!(parsed.theme, Some(Theme::Light));
         assert_eq!(parsed.capture_path.as_deref(), Some("capture.pcap"));
+    }
+
+    #[test]
+    fn byte_copy_formatting_is_plain_hex_and_printable_ascii() {
+        let bytes = b"GET / HTTP/1.1\r\n\0\xff";
+        assert_eq!(
+            format_hex_bytes(bytes),
+            "47 45 54 20 2f 20 48 54 54 50 2f 31 2e 31 0d 0a 00 ff"
+        );
+        assert_eq!(format_ascii_bytes(bytes), "GET / HTTP/1.1....");
+        assert_eq!(format_hex_bytes(&[]), "");
+        assert_eq!(format_ascii_bytes(&[]), "");
     }
 
     #[test]

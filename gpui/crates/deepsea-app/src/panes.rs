@@ -228,6 +228,12 @@ impl DeepSeaApp {
                 let selected = this.state.selection.frame;
                 let widths = column_widths(&this.state.columns);
                 let rows = &this.state.page.rows;
+                let is_protocol_col: Vec<bool> = this
+                    .state
+                    .columns
+                    .iter()
+                    .map(|c| c.title.eq_ignore_ascii_case("protocol"))
+                    .collect();
                 let mut out: Vec<gpui::AnyElement> = Vec::with_capacity(range.len());
                 for idx in range {
                     let Some(row) = rows.get(idx) else { continue };
@@ -254,6 +260,30 @@ impl DeepSeaApp {
                     let cell_count = if widths.is_empty() { row.c.len() } else { widths.len().max(row.c.len()) };
                     for i in 0..cell_count {
                         let text = row.c.get(i).cloned().unwrap_or_default();
+                        let is_protocol = is_protocol_col.get(i).copied().unwrap_or(false);
+                        if is_protocol && !text.is_empty() {
+                            let (badge_bg, badge_fg) = protocol_badge_colors(&p, &text);
+                            let mut cell = div().overflow_hidden().px(px(4.)).flex_shrink_0();
+                            cell = match widths.get(i).copied().flatten() {
+                                Some(w) => cell.w(px(w)),
+                                None => cell.flex_1().min_w(px(60.)),
+                            };
+                            r = r.child(
+                                cell.child(
+                                    div()
+                                        .px(px(6.))
+                                        .py(px(1.))
+                                        .rounded(px(4.))
+                                        .bg(theme::c(badge_bg))
+                                        .text_color(theme::c(badge_fg))
+                                        .text_size(px(11.))
+                                        .font_family(theme::mono_font())
+                                        .whitespace_nowrap()
+                                        .child(SharedString::from(text)),
+                                ),
+                            );
+                            continue;
+                        }
                         let mut cell = div()
                             .overflow_hidden()
                             .whitespace_nowrap()
@@ -405,8 +435,63 @@ impl DeepSeaApp {
                     .min_w(px(0.))
                     .h_full()
                     .child(self.render_bytes_header())
-                    .child(self.render_bytes(cx)),
+                    .child(self.render_bytes(cx))
+                    .child(self.render_bytes_footer(cx)),
             )
+    }
+
+    fn render_bytes_footer(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let p = self.palette;
+        let selected = self.state.selection.selected_field.as_ref();
+        let (offset_text, count) = match selected.and_then(|f| f.range) {
+            Some((start, len)) => (format!("Offset 0x{start:04x}"), len),
+            None => ("No byte range selected".to_string(), 0),
+        };
+        let detail = self.state.selection.detail.as_ref();
+        let can_copy = detail.is_some()
+            && selected.and_then(|f| f.range).is_some_and(|(start, len)| {
+                len > 0
+                    && detail
+                        .map(|d| (start as usize).saturating_add(len as usize) <= d.bytes.len())
+                        .unwrap_or(false)
+            });
+        let copy_button = |id: &'static str, label: &'static str, hex: bool| {
+            div()
+                .id(id)
+                .px(px(6.))
+                .py(px(1.))
+                .rounded(px(4.))
+                .text_color(theme::c(if can_copy { p.text } else { p.text_faint }))
+                .when(can_copy, |d| {
+                    d.cursor_pointer()
+                        .hover(|s| s.bg(theme::c(p.button_hover)))
+                        .on_click(cx.listener(move |this, _: &gpui::ClickEvent, _window, cx| {
+                            if hex {
+                                this.copy_selected_hex(cx);
+                            } else {
+                                this.copy_selected_ascii(cx);
+                            }
+                        }))
+                })
+                .child(label)
+        };
+        div()
+            .flex()
+            .flex_row()
+            .items_center()
+            .gap(px(10.))
+            .h(px(22.))
+            .flex_shrink_0()
+            .px(px(8.))
+            .bg(theme::c(p.panel_alt))
+            .border_t_1()
+            .border_color(theme::c(p.border))
+            .text_size(px(10.))
+            .text_color(theme::c(p.text_muted))
+            .child(SharedString::from(format!("{offset_text} / {count} bytes selected")))
+            .child(div().flex_1())
+            .child(copy_button("copy-hex", "Copy hex", true))
+            .child(copy_button("copy-ascii", "Copy ASCII", false))
     }
 
     fn render_tree_header(&self, cx: &mut Context<Self>) -> impl IntoElement {
@@ -652,7 +737,9 @@ impl DeepSeaApp {
             .border_color(theme::c(p.border))
             .text_size(px(11.))
             .text_color(theme::c(p.text_muted))
+            .justify_between()
             .child(SharedString::from(label))
+            .child("ASCII")
     }
 
     fn render_bytes(&mut self, cx: &mut Context<Self>) -> impl IntoElement {
@@ -1233,6 +1320,16 @@ impl DeepSeaApp {
 }
 
 /// Fixed widths for the well-known default columns; `None` means flexible.
+fn protocol_badge_colors(p: &theme::Palette, protocol: &str) -> (u32, u32) {
+    match protocol.trim().to_ascii_uppercase().as_str() {
+        "TCP" => (p.accent_bg, p.accent_text),
+        "DNS" | "UDP" => (p.accent_bg, p.accent),
+        "TLS" | "HTTP" | "HTTP/JSON" | "QUIC" => (p.green_bg, p.green),
+        "ICMP" | "ICMPV6" | "ARP" => (p.badge_bg, p.amber),
+        _ => (p.badge_bg, p.text_muted),
+    }
+}
+
 fn column_widths(columns: &[ColumnInfo]) -> Vec<Option<f32>> {
     if columns.is_empty() {
         return Vec::new();
