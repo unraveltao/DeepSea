@@ -10,11 +10,9 @@ use gpui::{
 use deepsea_core::{ColumnInfo, FilterState, FrameDetail, View, WorkbenchState};
 
 use crate::ui::{button, icon_el};
+use crate::preferences::{Density, Layout, Mode};
 use crate::{DeepSeaApp, Modal};
 use crate::theme;
-
-const ROW_H: f32 = 24.;
-const TREE_ROW_H: f32 = 22.;
 
 fn truncate_label(label: &str, max: usize) -> String {
     if label.len() <= max {
@@ -25,6 +23,30 @@ fn truncate_label(label: &str, max: usize) -> String {
 }
 
 impl DeepSeaApp {
+    pub(crate) fn row_height(&self) -> f32 {
+        match self.prefs.density {
+            Density::Compact => 24.,
+            Density::Standard => 28.,
+            Density::Comfortable => 32.,
+        }
+    }
+
+    pub(crate) fn tree_row_height(&self) -> f32 {
+        match self.prefs.density {
+            Density::Compact => 22.,
+            Density::Standard => 26.,
+            Density::Comfortable => 30.,
+        }
+    }
+
+    pub(crate) fn bytes_row_height(&self) -> f32 {
+        match self.prefs.density {
+            Density::Compact => 20.,
+            Density::Standard => 23.,
+            Density::Comfortable => 26.,
+        }
+    }
+
     pub(crate) fn render_body(&mut self, cx: &mut Context<Self>) -> impl IntoElement {
         let p = self.palette;
         let main = self.render_main(cx);
@@ -145,26 +167,170 @@ impl DeepSeaApp {
         let header = self.render_column_header(cx);
         let list = self.render_frame_list(cx);
         let pager = self.render_pager(cx);
-        let lower = self.render_lower_panes(cx);
-        div()
+        let list_pane = div()
             .flex()
             .flex_col()
             .flex_1()
-            .min_h(px(0.))
-            .w_full()
-            .child(header)
-            .child(
+            .min_h(px(120.))
+            .min_w(px(0.))
+            .bg(theme::c(p.panel))
+            .child(list);
+        match self.prefs.layout {
+            Layout::A => {
+                let lower = self.render_lower_panes(cx);
                 div()
                     .flex()
                     .flex_col()
                     .flex_1()
-                    .min_h(px(160.))
-                    .min_w(px(0.))
-                    .bg(theme::c(p.panel))
-                    .child(list),
-            )
-            .child(pager)
-            .child(lower)
+                    .min_h(px(0.))
+                    .w_full()
+                    .child(header)
+                    .child(list_pane)
+                    .child(pager)
+                    .child(lower)
+            }
+            Layout::B => {
+                let tree = self.tree_pane(cx, false);
+                let bytes = self.bytes_pane(cx, false);
+                div()
+                    .flex()
+                    .flex_col()
+                    .flex_1()
+                    .min_h(px(0.))
+                    .w_full()
+                    .child(header)
+                    .child(list_pane)
+                    .child(pager)
+                    .child(
+                        div()
+                            .flex()
+                            .flex_col()
+                            .flex_1()
+                            .min_h(px(0.))
+                            .border_t_1()
+                            .border_color(theme::c(p.border))
+                            .child(tree)
+                            .child(bytes),
+                    )
+            }
+            Layout::C => {
+                let tree = self.tree_pane(cx, false);
+                let bytes = self.bytes_pane(cx, false);
+                div()
+                    .flex()
+                    .flex_col()
+                    .flex_1()
+                    .min_h(px(0.))
+                    .w_full()
+                    .child(header)
+                    .child(
+                        div()
+                            .flex()
+                            .flex_row()
+                            .flex_1()
+                            .min_h(px(0.))
+                            .w_full()
+                            .child(
+                                div()
+                                    .flex()
+                                    .flex_col()
+                                    .flex_1()
+                                    .min_w(px(0.))
+                                    .min_h(px(0.))
+                                    .child(list_pane)
+                                    .child(pager),
+                            )
+                            .child(
+                                div()
+                                    .flex()
+                                    .flex_col()
+                                    .w(gpui::relative(0.46))
+                                    .min_w(px(220.))
+                                    .flex_shrink_0()
+                                    .h_full()
+                                    .min_h(px(0.))
+                                    .border_l_1()
+                                    .border_color(theme::c(p.border))
+                                    .child(tree)
+                                    .child(bytes),
+                            ),
+                    )
+            }
+            Layout::D => {
+                let tab = self.pane_tab;
+                let content = if tab == 0 {
+                    self.tree_pane(cx, false)
+                } else {
+                    self.bytes_pane(cx, false)
+                };
+                let drawer_tabs = div()
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .gap(px(2.))
+                    .h(px(26.))
+                    .px(px(6.))
+                    .flex_shrink_0()
+                    .bg(theme::c(p.panel_alt))
+                    .border_b_1()
+                    .border_color(theme::c(p.border))
+                    .text_size(px(11.))
+                    .child(
+                        div()
+                            .id("drawer-tab-tree")
+                            .px(px(8.))
+                            .py(px(2.))
+                            .rounded(px(4.))
+                            .cursor_pointer()
+                            .when(tab == 0, |d| {
+                                d.bg(theme::c(p.accent_bg)).text_color(theme::c(p.accent_text))
+                            })
+                            .hover(|s| s.bg(theme::c(p.button_hover)))
+                            .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
+                                this.pane_tab = 0;
+                                cx.notify();
+                            }))
+                            .child("Protocol tree"),
+                    )
+                    .child(
+                        div()
+                            .id("drawer-tab-bytes")
+                            .px(px(8.))
+                            .py(px(2.))
+                            .rounded(px(4.))
+                            .cursor_pointer()
+                            .when(tab == 1, |d| {
+                                d.bg(theme::c(p.accent_bg)).text_color(theme::c(p.accent_text))
+                            })
+                            .hover(|s| s.bg(theme::c(p.button_hover)))
+                            .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
+                                this.pane_tab = 1;
+                                cx.notify();
+                            }))
+                            .child("Bytes"),
+                    );
+                div()
+                    .flex()
+                    .flex_col()
+                    .flex_1()
+                    .min_h(px(0.))
+                    .w_full()
+                    .child(header)
+                    .child(list_pane)
+                    .child(pager)
+                    .child(
+                        div()
+                            .flex()
+                            .flex_col()
+                            .h(px(280.))
+                            .flex_shrink_0()
+                            .border_t_1()
+                            .border_color(theme::c(p.border))
+                            .child(drawer_tabs)
+                            .child(content),
+                    )
+            }
+        }
     }
 
     fn render_column_header(&self, cx: &mut Context<Self>) -> impl IntoElement {
@@ -224,6 +390,7 @@ impl DeepSeaApp {
             count,
             cx.processor(move |this: &mut DeepSeaApp, range: Range<usize>, _window, cx| {
                 let p = this.palette;
+                let row_h = this.row_height();
                 let theme_kind = this.state.theme;
                 let selected = this.state.selection.frame;
                 let widths = column_widths(&this.state.columns);
@@ -247,7 +414,7 @@ impl DeepSeaApp {
                         .flex()
                         .flex_row()
                         .items_center()
-                        .h(px(ROW_H))
+                        .h(px(row_h))
                         .px(px(8.))
                         .cursor_pointer()
                         .bg(row_bg)
@@ -415,29 +582,45 @@ impl DeepSeaApp {
             .w_full()
             .border_t_1()
             .border_color(theme::c(p.border))
-            .child(
-                div()
-                    .flex()
-                    .flex_col()
-                    .flex_1()
-                    .min_w(px(0.))
-                    .h_full()
-                    .border_r_1()
-                    .border_color(theme::c(p.border))
-                    .child(self.render_tree_header(cx))
-                    .child(self.render_tree(cx)),
-            )
-            .child(
-                div()
-                    .flex()
-                    .flex_col()
-                    .flex_1()
-                    .min_w(px(0.))
-                    .h_full()
-                    .child(self.render_bytes_header())
-                    .child(self.render_bytes(cx))
-                    .child(self.render_bytes_footer(cx)),
-            )
+            .child(self.tree_pane(cx, true))
+            .child(self.bytes_pane(cx, true))
+    }
+
+    fn tree_pane(&mut self, cx: &mut Context<Self>, fill_height: bool) -> gpui::AnyElement {
+        let p = self.palette;
+        let mut pane = div()
+            .flex()
+            .flex_col()
+            .flex_1()
+            .min_w(px(0.))
+            .min_h(px(0.))
+            .border_r_1()
+            .border_color(theme::c(p.border));
+        if fill_height {
+            pane = pane.h_full();
+        }
+        pane.child(self.render_tree_header(cx))
+            .child(self.render_tree(cx))
+            .into_any_element()
+    }
+
+    fn bytes_pane(&mut self, cx: &mut Context<Self>, fill_height: bool) -> gpui::AnyElement {
+        let p = self.palette;
+        let mut pane = div()
+            .flex()
+            .flex_col()
+            .flex_1()
+            .min_w(px(0.))
+            .min_h(px(0.))
+            .border_r_1()
+            .border_color(theme::c(p.border));
+        if fill_height {
+            pane = pane.h_full();
+        }
+        pane.child(self.render_bytes_header())
+            .child(self.render_bytes(cx))
+            .child(self.render_bytes_footer(cx))
+            .into_any_element()
     }
 
     fn render_bytes_footer(&self, cx: &mut Context<Self>) -> impl IntoElement {
@@ -597,6 +780,7 @@ impl DeepSeaApp {
             count,
             cx.processor(move |this: &mut DeepSeaApp, range: Range<usize>, _window, cx| {
                 let p = this.palette;
+                let tree_row_h = this.tree_row_height();
                 let theme_kind = this.state.theme;
                 let rows = this.state.visible_tree();
                 let selected_path = this
@@ -642,7 +826,7 @@ impl DeepSeaApp {
                         .items_center()
                         .justify_center()
                         .w(px(16.))
-                        .h(px(TREE_ROW_H))
+                        .h(px(tree_row_h))
                         .flex_shrink_0()
                         .when(has_children, |d| {
                             d.cursor_pointer()
@@ -669,7 +853,7 @@ impl DeepSeaApp {
                         .flex()
                         .flex_row()
                         .items_center()
-                        .h(px(TREE_ROW_H))
+                        .h(px(tree_row_h))
                         .pl(px(indent))
                         .pr(px(8.))
                         .bg(bg)
@@ -771,6 +955,7 @@ impl DeepSeaApp {
             row_count,
             cx.processor(move |this: &mut DeepSeaApp, range: Range<usize>, _window, cx| {
                 let p = this.palette;
+                let bytes_row_h = this.bytes_row_height();
                 let highlights = this.state.byte_highlights();
                 let detail: Option<&FrameDetail> = this.state.selection.detail.as_ref();
                 let bytes = detail.map(|d| d.bytes.as_slice()).unwrap_or(&[]);
@@ -834,7 +1019,7 @@ impl DeepSeaApp {
                         .flex()
                         .flex_row()
                         .items_center()
-                        .h(px(20.))
+                        .h(px(bytes_row_h))
                         .px(px(8.))
                         .gap(px(10.))
                         .child(
@@ -1233,6 +1418,64 @@ impl DeepSeaApp {
                         .text_color(theme::c(p.text_muted))
                         .child(SharedString::from(format!("current: {}", self.state.theme.as_str()))),
                 ),
+        );
+        let mut pref_row = |label: &'static str, current: &'static str| {
+            div()
+                .flex()
+                .flex_row()
+                .items_center()
+                .gap(px(8.))
+                .child(div().w(px(70.)).child(label))
+                .child(
+                    div()
+                        .text_color(theme::c(p.text_faint))
+                        .child(SharedString::from(format!("current: {current}"))),
+                )
+        };
+        col = col.child(
+            pref_row("Mode", self.prefs.mode.as_str())
+                .child(button(&p, "prefs-mode-compact", "Compact", self.prefs.mode == Mode::Compact, cx, |this, cx| {
+                    this.set_mode(Mode::Compact, cx);
+                }))
+                .child(button(&p, "prefs-mode-professional", "Professional", self.prefs.mode == Mode::Professional, cx, |this, cx| {
+                    this.set_mode(Mode::Professional, cx);
+                }))
+                .child(button(&p, "prefs-mode-focus", "Focus", self.prefs.mode == Mode::Focus, cx, |this, cx| {
+                    this.set_mode(Mode::Focus, cx);
+                })),
+        );
+        col = col.child(
+            pref_row("Density", self.prefs.density.as_str())
+                .child(button(&p, "prefs-density-compact", "Compact", self.prefs.density == Density::Compact, cx, |this, cx| {
+                    this.set_density(Density::Compact, cx);
+                }))
+                .child(button(&p, "prefs-density-standard", "Standard", self.prefs.density == Density::Standard, cx, |this, cx| {
+                    this.set_density(Density::Standard, cx);
+                }))
+                .child(button(&p, "prefs-density-comfortable", "Comfortable", self.prefs.density == Density::Comfortable, cx, |this, cx| {
+                    this.set_density(Density::Comfortable, cx);
+                })),
+        );
+        col = col.child(
+            pref_row("Layout", self.prefs.layout.as_str())
+                .child(button(&p, "prefs-layout-a", "A", self.prefs.layout == Layout::A, cx, |this, cx| {
+                    this.set_layout(Layout::A, cx);
+                }))
+                .child(button(&p, "prefs-layout-b", "B", self.prefs.layout == Layout::B, cx, |this, cx| {
+                    this.set_layout(Layout::B, cx);
+                }))
+                .child(button(&p, "prefs-layout-c", "C", self.prefs.layout == Layout::C, cx, |this, cx| {
+                    this.set_layout(Layout::C, cx);
+                }))
+                .child(button(&p, "prefs-layout-d", "D", self.prefs.layout == Layout::D, cx, |this, cx| {
+                    this.set_layout(Layout::D, cx);
+                })),
+        );
+        col = col.child(
+            div()
+                .text_color(theme::c(p.text_faint))
+                .text_size(px(11.))
+                .child("Mode, density, layout and theme are saved automatically to the user config file and restored on the next launch."),
         );
         col = col.child(
             div()

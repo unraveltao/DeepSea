@@ -14,7 +14,8 @@ use crate::model::{Analyse, ColumnInfo, FrameDetail, FrameRow, Status, TreeNode}
 /// Default number of rows requested per page.
 pub const DEFAULT_PAGE_SIZE: usize = 100;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Theme {
     #[default]
     Dark,

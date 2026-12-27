@@ -3,18 +3,21 @@
 
 use gpui::{
     App, Context, CursorStyle, Entity, Focusable, FontWeight, IntoElement, Rgba, SharedString,
-    Window, div, prelude::*, px, svg,
+    Window, WindowControlArea, div, prelude::*, px, svg,
 };
 use deepsea_core::{FilterState, Theme, View};
 
+use crate::preferences::{Density, Layout, Mode};
 use crate::{CommandId, DeepSeaApp, FocusTarget, Modal, PaletteItem};
 use crate::text_input::TextInput;
 use crate::theme;
 
-const MENU_H: f32 = 28.;
-const HEADER_H: f32 = 44.;
-const FILTER_H: f32 = 62.;
+const TITLEBAR_H: f32 = 34.;
+const TOOLBAR_H: f32 = 40.;
+const LEGACY_HEADER_H: f32 = 44.;
+const LEGACY_FILTER_H: f32 = 62.;
 const SIDEBAR_W: f32 = 202.;
+const RAIL_W: f32 = 48.;
 const STATUS_H: f32 = 24.;
 
 const QUICK_FILTERS: [(&str, &str); 8] = [
@@ -37,9 +40,20 @@ pub(crate) fn builtin_commands() -> Vec<PaletteItem> {
     vec![
         cmd("Open capture file…", "Ctrl+O", CommandId::OpenFile),
         cmd("Go to frame…", "Ctrl+G", CommandId::GoToFrame),
+        cmd("Command palette…", "Ctrl+Shift+K", CommandId::CommandPalette),
         cmd("Focus display filter", "Ctrl+F", CommandId::ApplyFilter),
         cmd("Clear display filter", "Ctrl+Shift+F", CommandId::ClearFilter),
         cmd("Toggle light/dark theme", "Ctrl+T", CommandId::ToggleTheme),
+        cmd("Compact mode", "", CommandId::SetMode(Mode::Compact)),
+        cmd("Professional mode", "", CommandId::SetMode(Mode::Professional)),
+        cmd("Focus mode", "", CommandId::SetMode(Mode::Focus)),
+        cmd("Density: compact", "", CommandId::SetDensity(Density::Compact)),
+        cmd("Density: standard", "", CommandId::SetDensity(Density::Standard)),
+        cmd("Density: comfortable", "", CommandId::SetDensity(Density::Comfortable)),
+        cmd("Layout A (three panes)", "", CommandId::SetLayout(Layout::A)),
+        cmd("Layout B (stacked)", "", CommandId::SetLayout(Layout::B)),
+        cmd("Layout C (side detail)", "", CommandId::SetLayout(Layout::C)),
+        cmd("Layout D (tab drawer)", "", CommandId::SetLayout(Layout::D)),
         cmd("Next frame", "↓", CommandId::NextFrame),
         cmd("Previous frame", "↑", CommandId::PrevFrame),
         cmd("First frame", "Home", CommandId::FirstFrame),
@@ -103,11 +117,21 @@ fn menu_spec(name: &'static str) -> Vec<MenuEntry> {
         "Edit" => vec![
             e("Focus display filter", "Ctrl+F", Some(CommandId::ApplyFilter)),
             e("Clear display filter", "Ctrl+Shift+F", Some(CommandId::ClearFilter)),
-            e("Command palette…", "Ctrl+Shift+K", Some(CommandId::About)),
+            e("Command palette…", "Ctrl+Shift+K", Some(CommandId::CommandPalette)),
         ],
         "View" => vec![
             e("Packets", "", Some(CommandId::View(View::Packets))),
             e("Toggle theme", "Ctrl+T", Some(CommandId::ToggleTheme)),
+            e("Compact mode", "", Some(CommandId::SetMode(Mode::Compact))),
+            e("Professional mode", "", Some(CommandId::SetMode(Mode::Professional))),
+            e("Focus mode", "", Some(CommandId::SetMode(Mode::Focus))),
+            e("Density: compact", "", Some(CommandId::SetDensity(Density::Compact))),
+            e("Density: standard", "", Some(CommandId::SetDensity(Density::Standard))),
+            e("Density: comfortable", "", Some(CommandId::SetDensity(Density::Comfortable))),
+            e("Layout A (three panes)", "", Some(CommandId::SetLayout(Layout::A))),
+            e("Layout B (stacked)", "", Some(CommandId::SetLayout(Layout::B))),
+            e("Layout C (side detail)", "", Some(CommandId::SetLayout(Layout::C))),
+            e("Layout D (tab drawer)", "", Some(CommandId::SetLayout(Layout::D))),
             e("Expand all", "", Some(CommandId::ExpandAll)),
             e("Collapse all", "", Some(CommandId::CollapseAll)),
             e("Follow stream", "", Some(CommandId::View(View::FollowStream))),
@@ -166,6 +190,98 @@ pub(crate) fn icon_el(kind: &str, color: u32, size: f32) -> impl IntoElement {
         .h(px(size))
 }
 
+fn render_window_controls(p: &theme::Palette, cx: &mut Context<DeepSeaApp>) -> impl IntoElement {
+    let base = |id: &'static str, area: WindowControlArea, icon: &'static str, color: u32| {
+        div()
+            .id(id)
+            .flex()
+            .items_center()
+            .justify_center()
+            .w(px(46.))
+            .h(px(TITLEBAR_H))
+            .flex_shrink_0()
+            .cursor_pointer()
+            .window_control_area(area)
+            .hover(|s| s.bg(theme::c(p.button_hover)))
+            .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .child(icon_el(icon, color, 13.))
+    };
+    div()
+        .id("window-controls")
+        .flex()
+        .flex_row()
+        .items_center()
+        .h_full()
+        .flex_shrink_0()
+        .child(base("win-min", WindowControlArea::Min, "minimize", p.text_muted).on_click(
+            cx.listener(|_this, _: &gpui::ClickEvent, window, _cx| {
+                window.minimize_window();
+            }),
+        ))
+        .child(base("win-max", WindowControlArea::Max, "maximize", p.text_muted).on_click(
+            cx.listener(|_this, _: &gpui::ClickEvent, window, _cx| {
+                window.zoom_window();
+            }),
+        ))
+        .child(
+            base("win-close", WindowControlArea::Close, "close", p.text_muted)
+                .hover(|s| s.bg(gpui::rgb(0xc42b2b)))
+                .on_click(cx.listener(|_this, _: &gpui::ClickEvent, window, _cx| {
+                    window.remove_window();
+                })),
+        )
+}
+
+fn menu_entries(
+    name: &'static str,
+    entries: Vec<MenuEntry>,
+    p: theme::Palette,
+    cx: &mut Context<DeepSeaApp>,
+) -> Vec<gpui::AnyElement> {
+    let mut out = Vec::with_capacity(entries.len());
+    for entry in entries {
+        let command = entry.command;
+        let enabled = command.is_some();
+        let text_color = if enabled { p.text } else { p.text_faint };
+        out.push(
+            div()
+                .id(SharedString::from(format!("menu-item-{name}-{}", entry.label)))
+                .flex()
+                .flex_row()
+                .items_center()
+                .justify_between()
+                .px(px(8.))
+                .py(px(4.))
+                .rounded(px(4.))
+                .when(enabled, |d| d.cursor_pointer().hover(|s| s.bg(theme::c(p.button_hover))))
+                .on_click(cx.listener(move |this, _: &gpui::ClickEvent, _window, cx| {
+                    if let Some(command) = command {
+                        this.menu = None;
+                        this.overflow_open = false;
+                        this.run_palette_item(
+                            PaletteItem::Command {
+                                label: String::new(),
+                                hint: String::new(),
+                                action: command,
+                            },
+                            cx,
+                        );
+                        cx.stop_propagation();
+                    }
+                }))
+                .child(div().text_color(theme::c(text_color)).child(entry.label))
+                .child(
+                    div()
+                        .text_color(theme::c(p.text_faint))
+                        .text_size(px(11.))
+                        .child(entry.hint),
+                )
+                .into_any_element(),
+        );
+    }
+    out
+}
+
 impl DeepSeaApp {
     pub(crate) fn render_root(
         &mut self,
@@ -191,13 +307,23 @@ impl DeepSeaApp {
         }
 
         let p = self.palette;
-        let menu = self.render_menu(cx);
-        let header = self.render_header(cx);
+        let mode = self.prefs.mode;
+        let titlebar = self.render_titlebar(cx);
         let filter_bar = self.render_filter_bar(cx);
         let body = self.render_body(cx);
         let status = self.render_status_bar(cx);
         let modal = self.render_modal(cx);
-        let sidebar = self.render_sidebar(cx);
+        let menu_overlay = self.render_menu_overlay(cx);
+        let sidebar = match mode {
+            Mode::Compact => Some(self.render_icon_rail(cx).into_any_element()),
+            Mode::Professional => Some(self.render_sidebar(cx).into_any_element()),
+            Mode::Focus => None,
+        };
+        let toolbar = if mode == Mode::Focus {
+            None
+        } else {
+            Some(self.render_header(cx).into_any_element())
+        };
 
         div()
             .key_context("Main")
@@ -225,15 +351,18 @@ impl DeepSeaApp {
             .on_action(cx.listener(Self::on_collapse_all))
             .on_action(cx.listener(Self::on_open_capture_options))
             .on_action(cx.listener(Self::on_quit))
+            .on_key_down(cx.listener(Self::on_root_key_down))
             .on_mouse_down(
                 gpui::MouseButton::Left,
                 cx.listener(|this, _: &gpui::MouseDownEvent, _window, cx| {
-                    if this.menu.is_some() {
+                    if this.menu.is_some() || this.overflow_open {
                         this.menu = None;
+                        this.overflow_open = false;
                         cx.notify();
                     }
                 }),
             )
+            .child(titlebar)
             .child(
                 div()
                     .flex()
@@ -241,7 +370,7 @@ impl DeepSeaApp {
                     .flex_1()
                     .min_h(px(0.))
                     .w_full()
-                    .child(sidebar)
+                    .children(sidebar)
                     .child(
                         div()
                             .flex()
@@ -249,58 +378,177 @@ impl DeepSeaApp {
                             .flex_1()
                             .min_w(px(0.))
                             .min_h(px(0.))
-                            .child(menu)
-                            .child(header)
+                            .children(toolbar)
                             .child(filter_bar)
-                            .child(body)
-                            .child(status),
+                            .child(body),
                     ),
             )
+            .child(status)
+            .children(menu_overlay)
             .children(modal)
     }
 
-    fn render_menu(&self, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render_titlebar(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let p = self.palette;
+        let mode = self.prefs.mode;
+        let logo_data = self.logo.clone();
+        let file_name = self
+            .state
+            .file_name
+            .clone()
+            .unwrap_or_else(|| "No capture open".into());
+        let windows = cfg!(target_os = "windows");
+
         let mut bar = div()
-            .id("menu-bar")
-            .relative()
+            .id("titlebar")
             .flex()
             .flex_row()
             .items_center()
-            .h(px(MENU_H))
+            .h(px(TITLEBAR_H))
             .flex_shrink_0()
-            .px(px(6.))
-            .gap(px(2.))
+            .w_full()
             .bg(theme::c(p.header_bg))
             .border_b_1()
-            .border_color(theme::c(p.border));
-        for name in MENUS {
-            let active = self.menu == Some(name);
-            bar = bar.child(
+            .border_color(theme::c(p.border))
+            .text_size(px(12.))
+            .child(
                 div()
-                    .id(SharedString::from(format!("menu-{name}")))
-                    .px(px(8.))
-                    .py(px(3.))
-                    .rounded(px(4.))
-                    .cursor_pointer()
-                    .text_color(theme::c(if active { p.accent } else { p.text_muted }))
-                    .when(active, |d| d.bg(theme::c(p.accent_bg)))
-                    .hover(|s| s.bg(theme::c(p.button_hover)))
-                    .child(name)
-                    .on_click(cx.listener(move |this, _: &gpui::ClickEvent, _window, cx| {
-                        this.menu = if this.menu == Some(name) { None } else { Some(name) };
-                        cx.stop_propagation();
-                        cx.notify();
-                    })),
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .gap(px(8.))
+                    .h_full()
+                    .px(px(10.))
+                    .flex_shrink_0()
+                    .when(windows, |d| d.window_control_area(WindowControlArea::Drag))
+                    .child(
+                        svg()
+                            .data(&logo_data)
+                            .text_color(theme::c(p.accent))
+                            .w(px(20.))
+                            .h(px(20.))
+                            .flex_shrink_0(),
+                    )
+                    .child(
+                        div()
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .text_size(px(13.))
+                            .child("DeepSea"),
+                    ),
             );
+
+        match mode {
+            Mode::Professional => {
+                bar = bar.child(
+                    div()
+                        .flex()
+                        .flex_row()
+                        .items_center()
+                        .gap(px(1.))
+                        .px(px(4.))
+                        .flex_shrink_0()
+                        .child(
+                            div()
+                                .flex()
+                                .flex_row()
+                                .items_center()
+                                .gap(px(1.))
+                                .id("menu-bar")
+                                .children(MENUS.iter().map(|name| {
+                                    let active = self.menu == Some(*name);
+                                    div()
+                                        .id(SharedString::from(format!("menu-{name}")))
+                                        .px(px(8.))
+                                        .py(px(3.))
+                                        .rounded(px(4.))
+                                        .cursor_pointer()
+                                        .text_size(px(12.))
+                                        .text_color(theme::c(if active { p.accent } else { p.text_muted }))
+                                        .when(active, |d| d.bg(theme::c(p.accent_bg)))
+                                        .hover(|s| s.bg(theme::c(p.button_hover)))
+                                        .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| {
+                                            cx.stop_propagation();
+                                        })
+                                        .on_click(cx.listener(move |this, _: &gpui::ClickEvent, _window, cx| {
+                                            this.menu = if this.menu == Some(*name) { None } else { Some(*name) };
+                                            this.overflow_open = false;
+                                            cx.stop_propagation();
+                                            cx.notify();
+                                        }))
+                                        .child(*name)
+                                })),
+                        ),
+                );
+            }
+            Mode::Compact | Mode::Focus => {
+                let active = self.overflow_open;
+                bar = bar.child(
+                    div()
+                        .id("menu-toggle")
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .w(px(28.))
+                        .h(px(26.))
+                        .mx(px(4.))
+                        .flex_shrink_0()
+                        .rounded(px(4.))
+                        .cursor_pointer()
+                        .when(active, |d| d.bg(theme::c(p.accent_bg)))
+                        .hover(|s| s.bg(theme::c(p.button_hover)))
+                        .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| {
+                            cx.stop_propagation();
+                        })
+                        .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
+                            this.overflow_open = !this.overflow_open;
+                            this.menu = None;
+                            cx.stop_propagation();
+                            cx.notify();
+                        }))
+                        .child(icon_el("menu", if active { p.accent } else { p.text_muted }, 15.)),
+                );
+            }
         }
-        if let Some(name) = self.menu {
+
+        bar = bar.child(
+            div()
+                .flex()
+                .flex_1()
+                .min_w(px(16.))
+                .h_full()
+                .flex()
+                .flex_row()
+                .items_center()
+                .justify_center()
+                .px(px(10.))
+                .when(windows, |d| d.window_control_area(WindowControlArea::Drag))
+                .child(
+                    div()
+                        .text_size(px(11.))
+                        .text_color(theme::c(p.text_muted))
+                        .whitespace_nowrap()
+                        .text_ellipsis()
+                        .child(SharedString::from(file_name)),
+                ),
+        );
+
+        if windows {
+            bar = bar.child(render_window_controls(&p, cx));
+        }
+        bar
+    }
+
+    fn render_menu_overlay(&self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
+        let p = self.palette;
+        if self.prefs.mode == Mode::Professional {
+            let name = self.menu?;
             let entries = menu_spec(name);
+            let index = MENUS.iter().position(|m| *m == name).unwrap_or(0);
             let mut panel = div()
                 .absolute()
-                .top(px(MENU_H))
-                .left(px(8.))
-                .w(px(260.))
+                .top(px(TITLEBAR_H))
+                .left(px(100. + index as f32 * 47.))
+                .w(px(270.))
                 .flex()
                 .flex_col()
                 .p(px(4.))
@@ -310,56 +558,51 @@ impl DeepSeaApp {
                 .border_1()
                 .border_color(theme::c(p.border))
                 .shadow_lg()
-                .occlude();
-            for entry in entries {
-                let command = entry.command;
-                let enabled = command.is_some();
-                let text_color = if enabled { p.text } else { p.text_faint };
-                panel = panel.child(
-                    div()
-                        .id(SharedString::from(format!("menu-item-{name}-{}", entry.label)))
-                        .flex()
-                        .flex_row()
-                        .items_center()
-                        .justify_between()
-                        .px(px(8.))
-                        .py(px(4.))
-                        .rounded(px(4.))
-                        .when(enabled, |d| d.cursor_pointer().hover(|s| s.bg(theme::c(p.button_hover))))
-                        .on_click(cx.listener(move |this, _: &gpui::ClickEvent, _window, cx| {
-                            if let Some(command) = command {
-                                this.menu = None;
-                                this.run_palette_item(
-                                    PaletteItem::Command {
-                                        label: String::new(),
-                                        hint: String::new(),
-                                        action: command,
-                                    },
-                                    cx,
-                                );
-                            }
-                        }))
-                        .child(div().text_color(theme::c(text_color)).child(entry.label))
-                        .child(
-                            div()
-                                .text_color(theme::c(p.text_faint))
-                                .text_size(px(11.))
-                                .child(entry.hint),
-                        ),
-                );
-            }
-            bar = bar.child(panel);
+                .occlude()
+                .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation());
+            panel = panel.children(menu_entries(name, entries, p, cx));
+            return Some(panel.into_any_element());
         }
-        bar
+        if !self.overflow_open {
+            return None;
+        }
+        let mut panel = div()
+            .id("all-menus")
+            .absolute()
+            .top(px(TITLEBAR_H))
+            .left(px(8.))
+            .w(px(320.))
+            .max_h(px(480.))
+            .overflow_y_scroll()
+            .flex()
+            .flex_col()
+            .p(px(4.))
+            .gap(px(1.))
+            .rounded(px(6.))
+            .bg(theme::c(p.panel))
+            .border_1()
+            .border_color(theme::c(p.border))
+            .shadow_lg()
+            .occlude()
+            .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation());
+        for name in MENUS {
+            panel = panel.child(
+                div()
+                    .px(px(8.))
+                    .pt(px(6.))
+                    .pb(px(2.))
+                    .text_size(px(10.))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .text_color(theme::c(p.text_faint))
+                    .child(name),
+            );
+            panel = panel.children(menu_entries(name, menu_spec(name), p, cx));
+        }
+        Some(panel.into_any_element())
     }
 
     fn render_header(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let p = self.palette;
-        let file_name = self
-            .state
-            .file_name
-            .clone()
-            .unwrap_or_else(|| "No capture open".into());
         let frame_count = self.state.total_frames();
         let subtitle = if self.state.loading_file {
             "Loading…".to_string()
@@ -368,51 +611,19 @@ impl DeepSeaApp {
         } else {
             "Open a capture file to inspect packets".to_string()
         };
+        let overflow_active = self.overflow_open;
 
         div()
             .flex()
             .flex_row()
             .items_center()
-            .h(px(HEADER_H))
+            .h(px(TOOLBAR_H))
             .flex_shrink_0()
-            .px(px(12.))
-            .gap(px(10.))
-            .bg(theme::c(p.header_bg))
+            .px(px(10.))
+            .gap(px(8.))
+            .bg(theme::c(p.panel))
             .border_b_1()
             .border_color(theme::c(p.border))
-            .child(
-                div()
-                    .flex()
-                    .flex_col()
-                    .flex_1()
-                    .min_w(px(0.))
-                    .child(
-                        div()
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .text_size(px(15.))
-                            .whitespace_nowrap()
-                            .text_ellipsis()
-                            .child(SharedString::from(file_name)),
-                    )
-                    .child(
-                        div()
-                            .text_color(theme::c(p.text_muted))
-                            .text_size(px(11.))
-                            .whitespace_nowrap()
-                            .text_ellipsis()
-                            .child(SharedString::from(subtitle)),
-                    ),
-            )
-            .child(disabled_capture_button("capture-start", "Start", p, cx))
-            .child(disabled_capture_button("capture-stop", "Stop", p, cx))
-            .child(disabled_capture_button("capture-options", "Options", p, cx))
-            .child(
-                div()
-                    .text_color(theme::c(p.text_faint))
-                    .text_size(px(10.))
-                    .whitespace_nowrap()
-                    .child("capture unavailable"),
-            )
             .child(
                 div()
                     .id("open-button")
@@ -432,7 +643,49 @@ impl DeepSeaApp {
                         this.open_modal(Modal::OpenFile, cx);
                     }))
                     .child(icon_el("files", p.text_muted, 14.))
-                    .child("Open capture"),
+                    .child("Open"),
+            )
+            .child(disabled_capture_button("capture-start", "Start", p, cx))
+            .child(disabled_capture_button("capture-stop", "Stop", p, cx))
+            .child(disabled_capture_button("capture-options", "Options", p, cx))
+            .child(
+                div()
+                    .text_color(theme::c(p.text_faint))
+                    .text_size(px(10.))
+                    .whitespace_nowrap()
+                    .child("capture unavailable"),
+            )
+            .child(
+                div()
+                    .text_color(theme::c(p.text_muted))
+                    .text_size(px(11.))
+                    .whitespace_nowrap()
+                    .text_ellipsis()
+                    .child(SharedString::from(subtitle)),
+            )
+            .child(div().flex_1())
+            .child(
+                div()
+                    .id("toolbar-overflow")
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .w(px(28.))
+                    .h(px(26.))
+                    .rounded(px(4.))
+                    .cursor_pointer()
+                    .when(overflow_active, |d| d.bg(theme::c(p.accent_bg)))
+                    .hover(|s| s.bg(theme::c(p.button_hover)))
+                    .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| {
+                        cx.stop_propagation();
+                    })
+                    .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
+                        this.overflow_open = !this.overflow_open;
+                        this.menu = None;
+                        cx.stop_propagation();
+                        cx.notify();
+                    }))
+                    .child(icon_el("more", p.text_muted, 15.)),
             )
     }
 
@@ -516,13 +769,13 @@ impl DeepSeaApp {
                     .child("● Anomaly"),
             );
 
-        div()
+        let mode = self.prefs.mode;
+        let mut bar = div()
             .flex()
             .flex_col()
-            .h(px(FILTER_H))
             .flex_shrink_0()
             .px(px(12.))
-            .py(px(5.))
+            .py(px(if mode == Mode::Focus { 8. } else { 5. }))
             .gap(px(4.))
             .bg(theme::c(p.panel))
             .border_b_1()
@@ -533,7 +786,7 @@ impl DeepSeaApp {
                     .flex_row()
                     .items_center()
                     .gap(px(8.))
-                    .h(px(28.))
+                    .h(px(if mode == Mode::Focus { 32. } else { 28. }))
                     .child(icon_el("search", p.text_muted, 14.))
                     .child(
                         div()
@@ -541,7 +794,7 @@ impl DeepSeaApp {
                             .items_center()
                             .flex_1()
                             .min_w(px(0.))
-                            .h(px(28.))
+                            .h(px(if mode == Mode::Focus { 32. } else { 28. }))
                             .px(px(8.))
                             .rounded(px(5.))
                             .bg(theme::c(p.input_bg))
@@ -604,8 +857,125 @@ impl DeepSeaApp {
                                     .child(SharedString::from(applied)),
                             ),
                     ),
+            );
+        if mode == Mode::Focus {
+            bar = bar.child(
+                div()
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .gap(px(8.))
+                    .child(disabled_capture_button("capture-stop-focus", "Stop", p, cx))
+                    .child(
+                        div()
+                            .text_color(theme::c(p.text_faint))
+                            .text_size(px(10.))
+                            .whitespace_nowrap()
+                            .child("Capture unavailable · no active capture"),
+                    ),
+            );
+        }
+        if mode == Mode::Professional {
+            bar = bar.child(chips);
+        }
+        bar
+    }
+
+    fn render_icon_rail(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let p = self.palette;
+        let theme_icon = match self.state.theme {
+            Theme::Dark => "sun",
+            Theme::Light => "moon",
+        };
+        let mut col = div()
+            .id("icon-rail")
+            .flex()
+            .flex_col()
+            .items_center()
+            .w(px(RAIL_W))
+            .flex_shrink_0()
+            .h_full()
+            .py(px(6.))
+            .gap(px(2.))
+            .bg(theme::c(p.sidebar))
+            .border_r_1()
+            .border_color(theme::c(p.border));
+        for view in View::sidebar() {
+            if *view == View::Preferences {
+                continue;
+            }
+            let active = self.state.view == *view;
+            let icon_color = if active { p.accent } else { p.text_muted };
+            col = col.child(
+                div()
+                    .id(SharedString::from(format!("rail-nav-{}", view.label())))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .w(px(34.))
+                    .h(px(32.))
+                    .rounded(px(5.))
+                    .cursor_pointer()
+                    .when(active, |d| d.bg(theme::c(p.accent_bg)))
+                    .hover(|s| s.bg(theme::c(p.button_hover)))
+                    .on_click(cx.listener(move |this, _: &gpui::ClickEvent, _window, cx| {
+                        this.state.view = *view;
+                        this.menu = None;
+                        this.overflow_open = false;
+                        this.on_view_entered(*view, cx);
+                    }))
+                    .child(icon_el(view_icon(*view), icon_color, 16.)),
+            );
+        }
+        col = col
+            .child(div().flex_1())
+            .child(
+                div()
+                    .id("rail-preferences")
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .w(px(34.))
+                    .h(px(32.))
+                    .rounded(px(5.))
+                    .cursor_pointer()
+                    .when(self.state.view == View::Preferences, |d| {
+                        d.bg(theme::c(p.accent_bg))
+                    })
+                    .hover(|s| s.bg(theme::c(p.button_hover)))
+                    .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
+                        this.state.view = View::Preferences;
+                        this.menu = None;
+                        this.overflow_open = false;
+                        this.on_view_entered(View::Preferences, cx);
+                    }))
+                    .child(icon_el(
+                        "preferences",
+                        if self.state.view == View::Preferences {
+                            p.accent
+                        } else {
+                            p.text_muted
+                        },
+                        16.,
+                    )),
             )
-            .child(chips)
+            .child(
+                div()
+                    .id("rail-theme-toggle")
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .w(px(34.))
+                    .h(px(32.))
+                    .rounded(px(5.))
+                    .cursor_pointer()
+                    .hover(|s| s.bg(theme::c(p.button_hover)))
+                    .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
+                        this.toggle_theme(cx);
+                    }))
+                    .child(icon_el(theme_icon, p.text_muted, 15.)),
+            );
+        col
     }
 
     pub(crate) fn render_sidebar(&self, cx: &mut Context<Self>) -> impl IntoElement {
@@ -691,22 +1061,7 @@ impl DeepSeaApp {
                 continue;
             }
             let active = self.state.view == *view;
-            let kind = match view {
-                View::Packets => "packets",
-                View::StartCapture => "capture",
-                View::Files => "files",
-                View::Analyze => "analyze",
-                View::Statistics => "statistics",
-                View::Conversations => "conversations",
-                View::ExpertInfo => "expert",
-                View::Telephony => "telephony",
-                View::Wireless => "wireless",
-                View::Tools => "tools",
-                View::Preferences => "preferences",
-                View::FollowStream => "follow",
-                View::IoGraph => "statistics",
-                View::Filters => "search",
-            };
+            let kind = view_icon(*view);
             let icon_color = if active { p.accent } else { p.text_muted };
             col = col.child(
                 div()
@@ -1252,5 +1607,24 @@ impl DeepSeaApp {
             }
         };
         Some(overlay(content))
+    }
+}
+
+fn view_icon(view: View) -> &'static str {
+    match view {
+        View::Packets => "packets",
+        View::StartCapture => "capture",
+        View::Files => "files",
+        View::Analyze => "analyze",
+        View::Statistics => "statistics",
+        View::Conversations => "conversations",
+        View::ExpertInfo => "expert",
+        View::Telephony => "telephony",
+        View::Wireless => "wireless",
+        View::Tools => "tools",
+        View::Preferences => "preferences",
+        View::FollowStream => "follow",
+        View::IoGraph => "statistics",
+        View::Filters => "search",
     }
 }

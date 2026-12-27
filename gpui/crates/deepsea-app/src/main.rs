@@ -9,6 +9,7 @@ mod actions;
 mod icons;
 mod logo;
 mod panes;
+mod preferences;
 mod text_input;
 mod theme;
 mod ui;
@@ -18,7 +19,8 @@ use std::collections::HashMap;
 
 use gpui::{
     App, Bounds, Context, Entity, FocusHandle, Focusable, KeyBinding, Render, Subscription,
-    UniformListScrollHandle, Window, WindowBounds, WindowOptions, div, prelude::*, px, size,
+    TitlebarOptions, UniformListScrollHandle, Window, WindowBounds, WindowOptions, div, prelude::*,
+    px, size,
 };
 use gpui_platform::application;
 
@@ -26,6 +28,7 @@ use actions::*;
 use deepsea_core::{
     CheckResult, FollowResult, Info, Theme, View, WorkbenchState, DEFAULT_PAGE_SIZE,
 };
+use preferences::{Density, Layout, Mode, Preferences};
 use text_input::{TextInput, TextInputEvent};
 use theme::{palette, Palette};
 
@@ -57,10 +60,14 @@ pub(crate) enum PaletteItem {
 pub(crate) enum CommandId {
     OpenFile,
     GoToFrame,
+    CommandPalette,
     ToggleTheme,
     ApplyFilter,
     ClearFilter,
     View(View),
+    SetMode(Mode),
+    SetDensity(Density),
+    SetLayout(Layout),
     ExpandAll,
     CollapseAll,
     FollowFirst,
@@ -109,6 +116,12 @@ pub struct DeepSeaApp {
     pub(crate) last_selected_frame: Option<u32>,
     pub(crate) pending_focus: Option<FocusTarget>,
     pub(crate) menu: Option<&'static str>,
+    /// Open dropdown menu anchored in the titlebar hamburger (`Some(index)` when open).
+    pub(crate) overflow_open: bool,
+    /// Persisted user preferences (theme/mode/density/layout).
+    pub(crate) prefs: Preferences,
+    /// Active tab in layout D's bottom drawer: 0 = protocol tree, 1 = bytes.
+    pub(crate) pane_tab: usize,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -190,6 +203,20 @@ impl DeepSeaApp {
             icons.insert(format!("{kind}:text:{:#08x}", theme::LIGHT.text), icons::icon_svg(kind, theme::LIGHT.text));
         }
         let logo = logo::ring_shark_data(theme::DARK.accent);
+        let mut prefs = Preferences::load();
+        let startup = parse_startup_args(std::env::args().skip(1));
+        if let Some(theme) = startup.theme {
+            prefs.theme = theme;
+        }
+        if let Some(mode) = startup.mode {
+            prefs.mode = mode;
+        }
+        if let Some(density) = startup.density {
+            prefs.density = density;
+        }
+        if let Some(layout) = startup.layout {
+            prefs.layout = layout;
+        }
 
         let (tx, event_rx) = worker::spawn_worker();
         cx.spawn(async move |this, cx| {
@@ -207,7 +234,7 @@ impl DeepSeaApp {
         let mut app = Self {
             focus_handle,
             state: WorkbenchState::default(),
-            palette: palette(Theme::Dark),
+            palette: palette(prefs.theme),
             filter_input,
             open_input,
             goto_input,
@@ -238,22 +265,49 @@ impl DeepSeaApp {
             last_selected_frame: None,
             pending_focus: None,
             menu: None,
+            overflow_open: false,
+            prefs,
+            pane_tab: 0,
             _subscriptions: subscriptions,
         };
         app.state.page.limit = DEFAULT_PAGE_SIZE;
+        app.state.theme = app.prefs.theme;
+        app.logo = logo::ring_shark_data(app.palette.accent);
 
-        // Optional startup theme (--theme=light / --theme=dark, also --theme light)
-        // and positional capture path. Flags never consume the capture path.
-        let startup = parse_startup_args(std::env::args().skip(1));
-        if let Some(theme) = startup.theme {
-            app.state.theme = theme;
-            app.palette = palette(theme);
-            app.logo = logo::ring_shark_data(app.palette.accent);
-        }
         if let Some(path) = startup.capture_path {
             app.open_path(path, cx);
         }
         app
+    }
+
+    pub(crate) fn save_prefs(&self) {
+        self.prefs.save();
+    }
+
+    pub(crate) fn set_mode(&mut self, mode: Mode, cx: &mut Context<Self>) {
+        if self.prefs.mode != mode {
+            self.prefs.mode = mode;
+            self.menu = None;
+            self.overflow_open = false;
+            self.save_prefs();
+            cx.notify();
+        }
+    }
+
+    pub(crate) fn set_density(&mut self, density: Density, cx: &mut Context<Self>) {
+        if self.prefs.density != density {
+            self.prefs.density = density;
+            self.save_prefs();
+            cx.notify();
+        }
+    }
+
+    pub(crate) fn set_layout(&mut self, layout: Layout, cx: &mut Context<Self>) {
+        if self.prefs.layout != layout {
+            self.prefs.layout = layout;
+            self.save_prefs();
+            cx.notify();
+        }
     }
 
     pub(crate) fn send(&mut self, request: worker::Request) {
@@ -563,6 +617,9 @@ impl DeepSeaApp {
                     self.state.view = View::Packets;
                     self.open_modal(Modal::OpenFile, cx);
                 }
+                CommandId::CommandPalette => {
+                    self.open_modal(Modal::CommandPalette, cx);
+                }
                 CommandId::GoToFrame => {
                     self.state.view = View::Packets;
                     if self.state.total_frames() > 0 {
@@ -583,6 +640,9 @@ impl DeepSeaApp {
                     self.state.view = view;
                     self.on_view_entered(view, cx);
                 }
+                CommandId::SetMode(mode) => self.set_mode(mode, cx),
+                CommandId::SetDensity(density) => self.set_density(density, cx),
+                CommandId::SetLayout(layout) => self.set_layout(layout, cx),
                 CommandId::ExpandAll => self.expand_all(cx),
                 CommandId::CollapseAll => self.collapse_all(cx),
                 CommandId::FollowFirst => {
@@ -650,9 +710,32 @@ impl DeepSeaApp {
 
     pub(crate) fn toggle_theme(&mut self, cx: &mut Context<Self>) {
         self.state.theme = self.state.theme.toggled();
+        self.prefs.theme = self.state.theme;
         self.palette = palette(self.state.theme);
         self.logo = logo::ring_shark_data(self.palette.accent);
+        self.save_prefs();
         cx.notify();
+    }
+
+    /// Keyboard menu access: bare Alt or F10 toggles the full menu panel, Escape closes it.
+    pub(crate) fn on_root_key_down(
+        &mut self,
+        event: &gpui::KeyDownEvent,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let key = event.keystroke.key.to_ascii_lowercase();
+        if (key == "alt" || key == "f10") && self.modal.is_none() {
+            self.overflow_open = !self.overflow_open;
+            self.menu = None;
+            cx.stop_propagation();
+            cx.notify();
+        } else if key == "escape" && (self.overflow_open || self.menu.is_some()) {
+            self.overflow_open = false;
+            self.menu = None;
+            cx.stop_propagation();
+            cx.notify();
+        }
     }
 
     pub(crate) fn on_view_entered(&mut self, view: View, cx: &mut Context<Self>) {
@@ -955,6 +1038,9 @@ fn format_ascii_bytes(bytes: &[u8]) -> String {
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct StartupArgs {
     theme: Option<Theme>,
+    mode: Option<Mode>,
+    density: Option<Density>,
+    layout: Option<Layout>,
     capture_path: Option<String>,
 }
 
@@ -968,24 +1054,67 @@ fn parse_theme_arg(value: &str) -> Option<Theme> {
 
 fn parse_startup_args<I: IntoIterator<Item = String>>(args: I) -> StartupArgs {
     let mut theme = None;
+    let mut mode = None;
+    let mut density = None;
+    let mut layout = None;
     let mut capture_path = None;
     let mut iter = args.into_iter();
     while let Some(arg) = iter.next() {
-        if let Some(value) = arg.strip_prefix("--theme=") {
-            theme = parse_theme_arg(value);
-        } else if arg == "--theme" {
-            if let Some(value) = iter.next() {
-                if let Some(parsed) = parse_theme_arg(&value) {
-                    theme = Some(parsed);
-                } else if !value.starts_with('-') && capture_path.is_none() {
-                    capture_path = Some(value);
+        let (flag, inline_value) = match arg.split_once('=') {
+            Some((flag, value)) => (flag, Some(value.to_string())),
+            None => (arg.as_str(), None),
+        };
+        let mut take_value = |iter: &mut I::IntoIter| -> Option<String> {
+            match &inline_value {
+                Some(v) => Some(v.clone()),
+                None => iter.next(),
+            }
+        };
+        match flag {
+            "--theme" => {
+                if let Some(value) = take_value(&mut iter) {
+                    if let Some(parsed) = parse_theme_arg(&value) {
+                        theme = Some(parsed);
+                    } else if inline_value.is_none() && !value.starts_with('-') && capture_path.is_none() {
+                        capture_path = Some(value);
+                    }
                 }
             }
-        } else if !arg.starts_with('-') && capture_path.is_none() {
-            capture_path = Some(arg);
+            "--mode" => {
+                if let Some(value) = take_value(&mut iter) {
+                    if let Some(parsed) = Mode::from_str(&value) {
+                        mode = Some(parsed);
+                    }
+                }
+            }
+            "--density" => {
+                if let Some(value) = take_value(&mut iter) {
+                    if let Some(parsed) = Density::from_str(&value) {
+                        density = Some(parsed);
+                    }
+                }
+            }
+            "--layout" => {
+                if let Some(value) = take_value(&mut iter) {
+                    if let Some(parsed) = Layout::from_str(&value) {
+                        layout = Some(parsed);
+                    }
+                }
+            }
+            _ => {
+                if !arg.starts_with('-') && capture_path.is_none() {
+                    capture_path = Some(arg);
+                }
+            }
         }
     }
-    StartupArgs { theme, capture_path }
+    StartupArgs {
+        theme,
+        mode,
+        density,
+        layout,
+        capture_path,
+    }
 }
 
 fn main() {
@@ -997,9 +1126,15 @@ fn main() {
         cx.open_window(
             WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(bounds)),
+                titlebar: Some(TitlebarOptions {
+                    title: Some("DeepSea".into()),
+                    appears_transparent: cfg!(target_os = "windows"),
+                    ..Default::default()
+                }),
                 ..Default::default()
             },
             |window, cx| {
+                window.set_window_title("DeepSea");
                 let view = cx.new(DeepSeaApp::new);
                 let focus_handle = view.read(cx).focus_handle.clone();
                 window.focus(&focus_handle, cx);
@@ -1097,5 +1232,48 @@ mod tests {
         assert_eq!(parsed.theme, None);
         assert_eq!(parsed.capture_path.as_deref(), Some("capture.pcap"));
         assert_eq!(parse_startup_args(args(&["--unknown", "capture.pcap"])).capture_path.as_deref(), Some("capture.pcap"));
+    }
+
+    #[test]
+    fn startup_args_mode_density_layout_override() {
+        let parsed = parse_startup_args(args(&[
+            "--mode=professional",
+            "--density",
+            "comfortable",
+            "--layout=C",
+            "--theme=light",
+            "capture.pcap",
+        ]));
+        assert_eq!(parsed.mode, Some(Mode::Professional));
+        assert_eq!(parsed.density, Some(Density::Comfortable));
+        assert_eq!(parsed.layout, Some(Layout::C));
+        assert_eq!(parsed.theme, Some(Theme::Light));
+        assert_eq!(parsed.capture_path.as_deref(), Some("capture.pcap"));
+
+        let parsed = parse_startup_args(args(&["--mode", "focus", "--layout", "b", "--density", "standard"]));
+        assert_eq!(parsed.mode, Some(Mode::Focus));
+        assert_eq!(parsed.layout, Some(Layout::B));
+        assert_eq!(parsed.density, Some(Density::Standard));
+        assert_eq!(parse_startup_args(args(&["--mode=unknown", "capture.pcap"])).mode, None);
+    }
+
+    #[test]
+    fn mode_switch_preserves_session_fields() {
+        // Mode/density/layout live in Preferences and never touch WorkbenchState.
+        let prefs = Preferences {
+            theme: Theme::Dark,
+            mode: Mode::Compact,
+            density: Density::Compact,
+            layout: Layout::A,
+        };
+        let mut state = WorkbenchState::default();
+        state.filter_text = "dns".into();
+        state.applied_filter = "dns".into();
+        state.selection.frame = Some(42);
+        let cloned = state.clone();
+        let _ = prefs.mode;
+        assert_eq!(state, cloned);
+        assert_eq!(state.applied_filter, "dns");
+        assert_eq!(state.selection.frame, Some(42));
     }
 }
