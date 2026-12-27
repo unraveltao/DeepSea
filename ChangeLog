@@ -13,6 +13,10 @@ DeepSea GPUI development branch (unreleased)
   (`--theme`, `--mode`, `--density`, `--layout`).
 - Filtered-frame selection stays on the filtered page; mode switches keep the
   loaded capture, applied filter and selection.
+- Display-filter field-name completion from the sharkd `complete` method
+  (Tab/click accepts), persisted applied-filter history (Up/Down navigates)
+  and pinned favorites shown in the filter bar, history panel and
+  Professional-mode chips.
 - README, status, feature register and screenshots for the GPUI frontend.
 
 commit 1b1af3aa7d

@@ -124,7 +124,7 @@ UI-02、UI-03、UI-12 以 [三模式 × 双主题定稿](../doc/deepsea/gpui/spe
 |---|---|---|---|
 | #3 | UI-02 | Linux 已交付，Windows 待验 | `2f96eba`；`doc/deepsea/gpui/screenshots/` 三模式双主题、菜单与 Alt；Windows 自定义标题栏、Snap/DPI 截图待 Windows 主机 |
 | #4 | UI-03 | Linux 已交付，Windows 待验 | `2f96eba`、`514f561`；A/B/C/D 布局、密度、首选项持久化与重启恢复；Windows 待验 |
-| #5 | UI-04 | 进行中 | 真实分页列表、过滤校验/应用/清除、快捷过滤、命令面板、过滤后选包；列配置/排序/标记/规则/过滤历史未完成 |
+| #5 | UI-04 | 进行中 | 真实分页列表、过滤校验/应用/清除、字段补全、过滤历史与收藏、快捷过滤、命令面板、过滤后选包（`fec8cc2`，证据 `/work/evidence/gpui-ui04-fec8cc2/`）；列配置/排序/标记/规则/虚拟滚动未完成 |
 | #2, #6–#12 | UI-01, UI-05–UI-11 | 进行中 | 真实 sharkd 适配与基础协议树/字节联动已具备；捕获、统计、电话、无线、导出等多数待实现 |
 
 详细实测记录见 [doc/deepsea/gpui/STATUS.md](../doc/deepsea/gpui/STATUS.md)。

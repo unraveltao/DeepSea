@@ -75,6 +75,10 @@ Theme, mode, density, layout and the last view are stored independently.
 - **Menus**: the hamburger or F10 opens the full state-aware menu panel; bare
   Alt also recalls it (on X11 the window needs keyboard focus, as on a normal
   desktop). Escape closes menus and dialogs.
+- **Display filter**: as you type, field names from the engine are suggested
+  for the current word (Tab or click accepts); applied filters are remembered
+  newest first and Up/Down in the filter field walks them. ☆ pins the current
+  filter as a favorite; History lists favorites and recent filters.
 - **Shortcuts**: Ctrl+O Open, Ctrl+F Focus display filter, Ctrl+Shift+F Clear
   filter, Ctrl+K Capture Options (reserved), Ctrl+Shift+K Command palette,
   Ctrl+T Toggle theme, Ctrl+G Go to frame, Ctrl+Q Quit, Up/Down and
