@@ -92,3 +92,24 @@ VoIP/SIP/信令、RTP 丢包抖动/波形/播放器/导出、WLAN、Bluetooth De
 本地或模拟截图仅供设计对照。每项实际验收须更新 [功能保全矩阵](../doc/deepsea/gpui/FEATURE-PARITY.md)、报告和对应提交。
 
 UI-02、UI-03、UI-12 以 [三模式 × 双主题定稿](../doc/deepsea/gpui/spec/design/integrated-titlebar-modes.png) 为新增视觉基准，逐项验证窗口系统行为和切换时捕获/选择/过滤状态不变，交付六套原生 Windows 实机截图。
+
+## GitHub Issue 正式编号
+
+总规范 [#1](https://github.com/unraveltao/DeepSea/issues/1)
+
+| 模块 | GitHub Issue |
+|---|---|
+| UI-01 | [#2](https://github.com/unraveltao/DeepSea/issues/2) |
+| UI-02 | [#3](https://github.com/unraveltao/DeepSea/issues/3) |
+| UI-03 | [#4](https://github.com/unraveltao/DeepSea/issues/4) |
+| UI-04 | [#5](https://github.com/unraveltao/DeepSea/issues/5) |
+| UI-05 | [#6](https://github.com/unraveltao/DeepSea/issues/6) |
+| UI-06 | [#7](https://github.com/unraveltao/DeepSea/issues/7) |
+| UI-07 | [#8](https://github.com/unraveltao/DeepSea/issues/8) |
+| UI-08 | [#9](https://github.com/unraveltao/DeepSea/issues/9) |
+| UI-09 | [#10](https://github.com/unraveltao/DeepSea/issues/10) |
+| UI-10 | [#11](https://github.com/unraveltao/DeepSea/issues/11) |
+| UI-11 | [#12](https://github.com/unraveltao/DeepSea/issues/12) |
+| UI-12 | [#13](https://github.com/unraveltao/DeepSea/issues/13) |
+
+已启用 GitHub Issues；ready-for-agent 标签用于已确认的任务。Linear 专用团队创建因当前套餐团队数量上限阻塞，尚未开启双向同步或创建重复任务。当前以 GitHub Issues 为实施跟踪入口。
