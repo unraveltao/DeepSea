@@ -4,8 +4,8 @@
 use std::ops::Range;
 
 use gpui::{
-    Context, FontWeight, IntoElement, SharedString, StatefulInteractiveElement,
-    UniformListScrollHandle, div, prelude::*, px, uniform_list,
+    AnyView, App, Context, FontWeight, IntoElement, SharedString, StatefulInteractiveElement,
+    UniformListScrollHandle, Window, div, prelude::*, px, uniform_list,
 };
 use deepsea_core::{ColumnInfo, FilterState, FrameDetail, View, WorkbenchState};
 
@@ -15,14 +15,61 @@ use crate::{DeepSeaApp, Modal};
 use crate::theme;
 
 const GRID_PAD_X: f32 = 8.;
+const CELL_PAD_X: f32 = 8.;
 const GRID_BORDER_W: f32 = 2.;
 const INDICATOR_W: f32 = 44.;
 const HEADER_H: f32 = 30.;
+const PAGER_H: f32 = 30.;
+const MIN_LOWER_H: f32 = 120.;
+const MIN_SPLIT_VERTICAL: f32 = 0.25;
+const MAX_SPLIT_VERTICAL: f32 = 0.8;
+const LAYOUT_EPSILON_PX: f32 = 0.01;
 const HEADER_FONT: f32 = 13.;
 const BODY_FONT: f32 = 14.;
 const PROTOCOL_W: f32 = 100.;
 const BADGE_W: f32 = 72.;
 const BADGE_H: f32 = 20.;
+
+struct CellTooltip {
+    text: SharedString,
+    palette: theme::Palette,
+}
+
+impl gpui::Render for CellTooltip {
+    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+        let p = self.palette;
+        div()
+            .max_w(px(560.))
+            .px(px(8.))
+            .py(px(4.))
+            .rounded(px(4.))
+            .bg(theme::c(p.panel_alt))
+            .border_1()
+            .border_color(theme::c(p.border))
+            .text_color(theme::c(p.text))
+            .text_size(px(12.))
+            .font_family(theme::ui_font())
+            .child(self.text.clone())
+    }
+}
+
+fn cell_tooltip(
+    text: SharedString,
+    palette: theme::Palette,
+) -> impl Fn(&mut Window, &mut App) -> AnyView + 'static {
+    move |_window, cx| {
+        let text = text.clone();
+        cx.new(move |_| CellTooltip { text, palette }).into()
+    }
+}
+
+fn cell_font_for(role: ColumnRole) -> &'static str {
+    if role == ColumnRole::Info {
+        theme::ui_font()
+    } else {
+        theme::mono_font()
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum ColumnRole {
@@ -140,6 +187,41 @@ fn row_height_for(density: Density) -> f32 {
     }
 }
 
+fn packet_list_height(
+    viewport_height: f32,
+    chrome_height: f32,
+    split_vertical: f32,
+    row_height: f32,
+) -> f32 {
+    if !viewport_height.is_finite()
+        || !chrome_height.is_finite()
+        || !row_height.is_finite()
+        || row_height <= 0.
+    {
+        return 0.;
+    }
+    let work_height = (viewport_height - chrome_height - HEADER_H - PAGER_H).max(0.);
+    let split = if split_vertical.is_finite() {
+        split_vertical.clamp(MIN_SPLIT_VERTICAL, MAX_SPLIT_VERTICAL)
+    } else {
+        crate::preferences::DEFAULT_SPLIT_VERTICAL
+    };
+    let desired_rows =
+        ((work_height * split + LAYOUT_EPSILON_PX) / row_height).floor().max(0.) as usize;
+    let max_rows = if work_height >= MIN_LOWER_H {
+        (((work_height - MIN_LOWER_H) + LAYOUT_EPSILON_PX) / row_height)
+            .floor()
+            .max(0.) as usize
+    } else {
+        0
+    };
+    let mut rows = desired_rows.min(max_rows);
+    if rows == 0 && work_height >= row_height {
+        rows = 1;
+    }
+    rows as f32 * row_height
+}
+
 fn truncate_label(label: &str, max: usize) -> String {
     if label.len() <= max {
         label.to_string()
@@ -169,9 +251,13 @@ impl DeepSeaApp {
         }
     }
 
-    pub(crate) fn render_body(&mut self, cx: &mut Context<Self>) -> impl IntoElement {
+    pub(crate) fn render_body(
+        &mut self,
+        viewport: gpui::Size<gpui::Pixels>,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement {
         let p = self.palette;
-        let main = self.render_main(cx);
+        let main = self.render_main(viewport, cx);
         div()
             .flex()
             .flex_row()
@@ -190,9 +276,13 @@ impl DeepSeaApp {
             )
     }
 
-    fn render_main(&mut self, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render_main(
+        &mut self,
+        viewport: gpui::Size<gpui::Pixels>,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement {
         match self.state.view {
-            View::Packets => self.render_packets(cx).into_any_element(),
+            View::Packets => self.render_packets(viewport, cx).into_any_element(),
             View::FollowStream => self.render_follow(cx).into_any_element(),
             View::Files => self.render_files(cx).into_any_element(),
             View::Analyze => self.render_analyze(cx).into_any_element(),
@@ -278,19 +368,37 @@ impl DeepSeaApp {
 
     // ---- packet list ----
 
-    fn render_packets(&mut self, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render_packets(
+        &mut self,
+        viewport: gpui::Size<gpui::Pixels>,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement {
         let p = self.palette;
         let header = self.render_column_header(cx);
         let list = self.render_frame_list(cx);
         let pager = self.render_pager(cx);
-        let list_pane = div()
+        let layout_a_height = if self.prefs.layout == Layout::A {
+            let chrome =
+                crate::ui::shell_chrome_height(self.prefs.mode, self.prefs.extended_toolbar);
+            Some(packet_list_height(
+                viewport.height.as_f32(),
+                chrome,
+                self.prefs.split_vertical,
+                self.row_height(),
+            ))
+        } else {
+            None
+        };
+        let mut list_pane = div()
             .flex()
             .flex_col()
-            .flex_1()
-            .min_h(px(120.))
             .min_w(px(0.))
-            .bg(theme::c(p.panel))
-            .child(list);
+            .bg(theme::c(p.panel));
+        list_pane = match layout_a_height {
+            Some(height) => list_pane.h(px(height)).flex_shrink_0().min_h(px(0.)),
+            None => list_pane.flex_1().min_h(px(120.)),
+        };
+        let list_pane = list_pane.child(list);
         match self.prefs.layout {
             Layout::A => {
                 let lower = self.render_lower_panes(cx);
@@ -476,10 +584,13 @@ impl DeepSeaApp {
                 .overflow_hidden()
                 .whitespace_nowrap()
                 .text_ellipsis()
-                .px(px(4.))
+                .px(px(CELL_PAD_X))
                 .text_align(spec.align)
                 .aria_label(spec.title.clone())
                 .child(SharedString::from(spec.title.clone()));
+            if !spec.title.is_empty() {
+                cell = cell.tooltip(cell_tooltip(SharedString::from(spec.title.clone()), p));
+            }
             cell = match spec.width {
                 Some(w) => cell.w(px(w)).flex_shrink_0(),
                 None => cell.flex_1().min_w(px(0.)),
@@ -554,43 +665,52 @@ impl DeepSeaApp {
                                 .flex()
                                 .items_center()
                                 .justify_center()
+                                .px(px(CELL_PAD_X))
                                 .overflow_hidden();
                             if !text.is_empty() {
                                 let (badge_bg, badge_fg) = theme::protocol_badge(theme_kind, &text);
-                                cell = cell.child(
-                                    div()
-                                        .id(("frame-badge", idx * 4096 + spec.source_index))
-                                        .w(px(BADGE_W))
-                                        .h(px(BADGE_H))
-                                        .flex()
-                                        .items_center()
-                                        .justify_center()
-                                        .overflow_hidden()
-                                        .rounded(px(4.))
-                                        .bg(theme::c(badge_bg))
-                                        .text_color(theme::c(badge_fg))
-                                        .text_size(px(13.))
-                                        .font_family(theme::mono_font())
-                                        .whitespace_nowrap()
-                                        .text_ellipsis()
-                                        .aria_label(text.clone())
-                                        .child(SharedString::from(text)),
-                                );
+                                let label = SharedString::from(text);
+                                let mut badge = div()
+                                    .id(("frame-badge", idx * 4096 + spec.source_index))
+                                    .w(px(BADGE_W))
+                                    .h(px(BADGE_H))
+                                    .flex()
+                                    .items_center()
+                                    .justify_center()
+                                    .overflow_hidden()
+                                    .rounded(px(4.))
+                                    .bg(theme::c(badge_bg))
+                                    .text_color(theme::c(badge_fg))
+                                    .text_size(px(13.))
+                                    .font_family(theme::mono_font())
+                                    .whitespace_nowrap()
+                                    .text_ellipsis()
+                                    .aria_label(label.to_string())
+                                    .child(label.clone());
+                                if !label.is_empty() {
+                                    badge = badge.tooltip(cell_tooltip(label, p));
+                                }
+                                cell = cell.child(badge);
                             }
                             r = r.child(cell);
                             continue;
                         }
+                        let has_text = !text.is_empty();
+                        let label = SharedString::from(text);
                         let mut cell = div()
                             .id(("frame-cell", idx * 4096 + spec.source_index))
                             .overflow_hidden()
                             .whitespace_nowrap()
                             .text_ellipsis()
-                            .px(px(4.))
+                            .px(px(CELL_PAD_X))
                             .text_size(px(BODY_FONT))
-                            .font_family(theme::mono_font())
+                            .font_family(cell_font_for(spec.role))
                             .text_align(spec.align)
-                            .aria_label(text.clone())
-                            .child(SharedString::from(text));
+                            .aria_label(label.to_string())
+                            .child(label.clone());
+                        if has_text {
+                            cell = cell.tooltip(cell_tooltip(label, p));
+                        }
                         cell = match spec.width {
                             Some(w) => cell.w(px(w)).flex_shrink_0(),
                             None => cell.flex_1().min_w(px(0.)),
@@ -709,7 +829,7 @@ impl DeepSeaApp {
             .flex()
             .flex_row()
             .items_center()
-            .h(px(30.))
+            .h(px(PAGER_H))
             .flex_shrink_0()
             .px(px(10.))
             .gap(px(8.))
@@ -738,8 +858,8 @@ impl DeepSeaApp {
         div()
             .flex()
             .flex_row()
-            .h(px(300.))
-            .flex_shrink_0()
+            .flex_1()
+            .min_h(px(0.))
             .w_full()
             .border_t_1()
             .border_color(theme::c(p.border))
@@ -1872,6 +1992,127 @@ mod grid_tests {
         assert_eq!(extras[7].title, "Column 8");
         assert_eq!(extras[7].role, ColumnRole::Custom);
         assert_eq!(extras[7].width, Some(120.));
+    }
+
+    #[test]
+    fn cell_padding_is_symmetric_8px_and_info_uses_ui_font() {
+        assert_eq!(CELL_PAD_X, 8.);
+        assert_eq!(PAGER_H, 30.);
+        assert_eq!(MIN_LOWER_H, 120.);
+        assert_eq!(cell_font_for(ColumnRole::Info), theme::ui_font());
+        for role in [
+            ColumnRole::Number,
+            ColumnRole::Time,
+            ColumnRole::Source,
+            ColumnRole::Destination,
+            ColumnRole::Protocol,
+            ColumnRole::Length,
+            ColumnRole::Delta,
+            ColumnRole::Flags,
+            ColumnRole::Custom,
+        ] {
+            assert_eq!(cell_font_for(role), theme::mono_font(), "{role:?}");
+        }
+    }
+
+    #[test]
+    fn target_viewport_allocates_13_simple_and_12_extended_compact_rows() {
+        let split = crate::preferences::DEFAULT_SPLIT_VERTICAL;
+        let row_h = row_height_for(Density::Compact);
+        let simple_chrome = crate::ui::shell_chrome_height(Mode::Compact, false);
+        let extended_chrome = crate::ui::shell_chrome_height(Mode::Compact, true);
+        let focus_chrome = crate::ui::shell_chrome_height(Mode::Focus, false);
+
+        assert_eq!(packet_list_height(820., simple_chrome, split, row_h), 13. * row_h);
+        assert_eq!(packet_list_height(820., extended_chrome, split, row_h), 12. * row_h);
+        assert_eq!(packet_list_height(820., focus_chrome, split, row_h), 12. * row_h);
+    }
+
+    #[test]
+    fn narrow_viewport_has_whole_rows_and_no_sliver() {
+        let split = crate::preferences::DEFAULT_SPLIT_VERTICAL;
+        let row_h = row_height_for(Density::Compact);
+        let chrome = crate::ui::shell_chrome_height(Mode::Compact, false);
+        let list_h = packet_list_height(680., chrome, split, row_h);
+        let work_h = 680. - chrome - HEADER_H - PAGER_H;
+
+        assert_eq!(list_h, 10. * row_h);
+        assert_eq!(list_h % row_h, 0.);
+        assert_eq!(work_h - list_h, 257.);
+        assert!(work_h - list_h >= MIN_LOWER_H);
+    }
+
+    #[test]
+    fn exact_boundary_and_split_clamp_keep_whole_rows_and_lower_minimum() {
+        let row_h = row_height_for(Density::Compact);
+        let chrome = crate::ui::shell_chrome_height(Mode::Compact, false);
+        let boundary_viewport = 650. + chrome + HEADER_H + PAGER_H;
+        assert_eq!(
+            packet_list_height(boundary_viewport, chrome, 0.52, row_h),
+            13. * row_h
+        );
+
+        let default_split = crate::preferences::DEFAULT_SPLIT_VERTICAL;
+        assert_eq!(
+            packet_list_height(820., chrome, 0.0, row_h),
+            packet_list_height(820., chrome, 0.25, row_h)
+        );
+        assert_eq!(
+            packet_list_height(820., chrome, 9.0, row_h),
+            packet_list_height(820., chrome, 0.8, row_h)
+        );
+        assert_eq!(
+            packet_list_height(820., chrome, f32::NAN, row_h),
+            packet_list_height(820., chrome, default_split, row_h)
+        );
+
+        let clamped_viewport = 520. + chrome + HEADER_H + PAGER_H;
+        let clamped = packet_list_height(clamped_viewport, chrome, 0.8, row_h);
+        assert_eq!(clamped, 15. * row_h);
+        assert!(520. - clamped >= MIN_LOWER_H);
+        assert_eq!(packet_list_height(820., chrome, 0.52, 0.), 0.);
+    }
+
+    #[test]
+    fn resize_and_row_height_keep_whole_rows_and_monotonic_bounds() {
+        let chrome = crate::ui::shell_chrome_height(Mode::Compact, false);
+        let split = crate::preferences::DEFAULT_SPLIT_VERTICAL;
+        let row_h = row_height_for(Density::Compact);
+        let mut previous = f32::INFINITY;
+        for viewport in [900., 820., 800., 760., 720., 680., 640., 600.] {
+            let list_h = packet_list_height(viewport, chrome, split, row_h);
+            let work_h = viewport - chrome - HEADER_H - PAGER_H;
+            assert!(list_h <= previous, "{viewport}");
+            assert_eq!(list_h % row_h, 0., "{viewport}");
+            assert!(list_h <= work_h.max(0.), "{viewport}");
+            if work_h >= MIN_LOWER_H + row_h {
+                assert!(work_h - list_h >= MIN_LOWER_H, "{viewport}");
+            }
+            previous = list_h;
+        }
+
+        for density in [Density::Compact, Density::Standard, Density::Comfortable] {
+            let row_h = row_height_for(density);
+            let list_h = packet_list_height(820., chrome, split, row_h);
+            assert_eq!(list_h % row_h, 0., "{density:?}");
+            let work_h = 820. - chrome - HEADER_H - PAGER_H;
+            assert!(work_h - list_h >= MIN_LOWER_H, "{density:?}");
+        }
+    }
+
+    #[test]
+    fn toolbar_variation_uses_actual_chrome_heights() {
+        let split = crate::preferences::DEFAULT_SPLIT_VERTICAL;
+        let row_h = row_height_for(Density::Compact);
+        let simple = crate::ui::shell_chrome_height(Mode::Compact, false);
+        let extended = crate::ui::shell_chrome_height(Mode::Compact, true);
+        let focus = crate::ui::shell_chrome_height(Mode::Focus, false);
+
+        assert!(extended > simple);
+        assert!(focus > extended);
+        assert_eq!(packet_list_height(820., simple, split, row_h), 13. * row_h);
+        assert_eq!(packet_list_height(820., extended, split, row_h), 12. * row_h);
+        assert_eq!(packet_list_height(820., focus, split, row_h), 12. * row_h);
     }
 
     #[test]

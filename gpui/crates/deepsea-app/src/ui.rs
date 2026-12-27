@@ -16,6 +16,17 @@ use crate::theme;
 const TITLEBAR_H: f32 = 34.;
 const TOOLBAR_H: f32 = 44.;
 const EXTENDED_FILTER_H: f32 = 36.;
+const TOOLBAR_BORDER_H: f32 = 1.;
+const FILTER_BAR_PAD_Y: f32 = 8.;
+const FILTER_BAR_GAP: f32 = 4.;
+const FILTER_FOCUS_ROW_H: f32 = 32.;
+const FILTER_CAPTURE_BUTTON_H: f32 = 31.;
+const FILTER_BAR_BORDER_H: f32 = 1.;
+const FOCUS_FILTER_BAR_H: f32 = FILTER_BAR_PAD_Y * 2.
+    + FILTER_BAR_GAP
+    + FILTER_FOCUS_ROW_H
+    + FILTER_CAPTURE_BUTTON_H
+    + FILTER_BAR_BORDER_H;
 const TOOLBAR_MENU_TOP: f32 = TITLEBAR_H + 40.;
 const TOOLBAR_MENU_RIGHT: f32 = 10.;
 const TOOLBAR_MENU_WIDTH: f32 = 280.;
@@ -26,6 +37,16 @@ const TOOLBAR_MENU_ROW_H: f32 = 26.;
 const SIDEBAR_W: f32 = 202.;
 const RAIL_W: f32 = 48.;
 const STATUS_H: f32 = 24.;
+
+/// Height of the shell chrome above the main content area for a mode/toolbar.
+pub(crate) fn shell_chrome_height(mode: Mode, extended_toolbar: bool) -> f32 {
+    let toolbar = match mode {
+        Mode::Focus => FOCUS_FILTER_BAR_H,
+        Mode::Compact if extended_toolbar => TOOLBAR_H + EXTENDED_FILTER_H + TOOLBAR_BORDER_H,
+        Mode::Compact => TOOLBAR_H + TOOLBAR_BORDER_H,
+    };
+    TITLEBAR_H + toolbar + STATUS_H
+}
 
 const QUICK_FILTERS: [(&str, &str); 8] = [
     ("All", ""),
@@ -375,7 +396,8 @@ impl DeepSeaApp {
         } else {
             None
         };
-        let body = self.render_body(cx);
+        let viewport = window.viewport_size();
+        let body = self.render_body(viewport, cx);
         let status = self.render_status_bar(cx);
         let modal = self.render_modal(cx);
         let menu_overlay = self.render_menu_overlay(cx);
@@ -870,8 +892,8 @@ impl DeepSeaApp {
             .flex_col()
             .flex_shrink_0()
             .px(px(12.))
-            .py(px(if mode == Mode::Focus { 8. } else { 5. }))
-            .gap(px(4.))
+            .py(px(if mode == Mode::Focus { FILTER_BAR_PAD_Y } else { 5. }))
+            .gap(px(FILTER_BAR_GAP))
             .bg(theme::c(p.panel))
             .border_b_1()
             .border_color(theme::c(p.border))
@@ -881,8 +903,8 @@ impl DeepSeaApp {
                     .flex_row()
                     .items_center()
                     .gap(px(8.))
-                    .h(px(if mode == Mode::Focus { 32. } else { 28. }))
-                    .child(self.filter_input_box(p, if mode == Mode::Focus { 32. } else { 28. }))
+                    .h(px(if mode == Mode::Focus { FILTER_FOCUS_ROW_H } else { 28. }))
+                    .child(self.filter_input_box(p, if mode == Mode::Focus { FILTER_FOCUS_ROW_H } else { 28. }))
                     .child(filter_apply_button(p, cx))
                     .child(filter_clear_button(p, cx))
                     .child(pin_filter_button(p, pinned, cx))
@@ -1635,6 +1657,7 @@ fn disabled_capture_button(
 ) -> impl IntoElement {
     div()
         .id(id)
+        .h(px(FILTER_CAPTURE_BUTTON_H))
         .px(px(10.))
         .py(px(5.))
         .rounded(px(5.))
@@ -2212,6 +2235,27 @@ fn view_icon(view: View) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn shell_chrome_heights_cover_simple_extended_and_focus() {
+        assert_eq!(
+            crate::ui::shell_chrome_height(Mode::Compact, false),
+            TITLEBAR_H + TOOLBAR_H + TOOLBAR_BORDER_H + STATUS_H
+        );
+        assert_eq!(
+            crate::ui::shell_chrome_height(Mode::Compact, true),
+            TITLEBAR_H + TOOLBAR_H + EXTENDED_FILTER_H + TOOLBAR_BORDER_H + STATUS_H
+        );
+        assert_eq!(
+            crate::ui::shell_chrome_height(Mode::Focus, false),
+            TITLEBAR_H + FOCUS_FILTER_BAR_H + STATUS_H
+        );
+        assert_eq!(
+            crate::ui::shell_chrome_height(Mode::Focus, true),
+            TITLEBAR_H + FOCUS_FILTER_BAR_H + STATUS_H
+        );
+        assert_eq!(FOCUS_FILTER_BAR_H, 84.);
+    }
 
     #[test]
     fn toolbar_heights_are_44_and_80() {
