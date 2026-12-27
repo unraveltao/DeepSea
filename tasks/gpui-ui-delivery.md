@@ -90,3 +90,5 @@ VoIP/SIP/信令、RTP 丢包抖动/波形/播放器/导出、WLAN、Bluetooth De
 **验收** 同版同配置对照，逐项标记通过/失败/阻塞/未验，100k/1M 真实测量，Windows Npcap 受控抓包，完整依赖及可复现 build，所有功能实际验收。
 
 本地或模拟截图仅供设计对照。每项实际验收须更新 [功能保全矩阵](../doc/deepsea/gpui/FEATURE-PARITY.md)、报告和对应提交。
+
+UI-02、UI-03、UI-12 以 [三模式 × 双主题定稿](../doc/deepsea/gpui/spec/design/integrated-titlebar-modes.png) 为新增视觉基准，逐项验证窗口系统行为和切换时捕获/选择/过滤状态不变，交付六套原生 Windows 实机截图。
