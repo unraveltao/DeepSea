@@ -27,7 +27,6 @@ fn truncate_label(label: &str, max: usize) -> String {
 impl DeepSeaApp {
     pub(crate) fn render_body(&mut self, cx: &mut Context<Self>) -> impl IntoElement {
         let p = self.palette;
-        let sidebar = self.render_sidebar(cx);
         let main = self.render_main(cx);
         div()
             .flex()
@@ -36,7 +35,6 @@ impl DeepSeaApp {
             .min_h(px(0.))
             .w_full()
             .bg(theme::c(p.bg))
-            .child(sidebar)
             .child(
                 div()
                     .flex()

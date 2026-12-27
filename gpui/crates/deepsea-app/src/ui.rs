@@ -147,6 +147,16 @@ const MENUS: [&str; 11] = [
     "Tools", "Help",
 ];
 
+fn section_label(label: &'static str, p: &theme::Palette) -> impl IntoElement {
+    div()
+        .px(px(8.))
+        .py(px(4.))
+        .text_size(px(10.))
+        .font_weight(FontWeight::SEMIBOLD)
+        .text_color(theme::c(p.text_faint))
+        .child(label)
+}
+
 pub(crate) fn icon_el(kind: &str, color: u32, size: f32) -> impl IntoElement {
     let data = crate::icons::icon_svg(kind, color);
     svg()
@@ -187,6 +197,7 @@ impl DeepSeaApp {
         let body = self.render_body(cx);
         let status = self.render_status_bar(cx);
         let modal = self.render_modal(cx);
+        let sidebar = self.render_sidebar(cx);
 
         div()
             .key_context("Main")
@@ -223,11 +234,28 @@ impl DeepSeaApp {
                     }
                 }),
             )
-            .child(menu)
-            .child(header)
-            .child(filter_bar)
-            .child(body)
-            .child(status)
+            .child(
+                div()
+                    .flex()
+                    .flex_row()
+                    .flex_1()
+                    .min_h(px(0.))
+                    .w_full()
+                    .child(sidebar)
+                    .child(
+                        div()
+                            .flex()
+                            .flex_col()
+                            .flex_1()
+                            .min_w(px(0.))
+                            .min_h(px(0.))
+                            .child(menu)
+                            .child(header)
+                            .child(filter_bar)
+                            .child(body)
+                            .child(status),
+                    ),
+            )
             .children(modal)
     }
 
@@ -336,29 +364,10 @@ impl DeepSeaApp {
         let subtitle = if self.state.loading_file {
             "Loading…".to_string()
         } else if self.state.file_path.is_some() {
-            format!(
-                "{} · {} frames",
-                self.state
-                    .status
-                    .as_ref()
-                    .and_then(|s| s.filename.clone())
-                    .unwrap_or_else(|| file_name.clone()),
-                frame_count
-            )
+            format!("{frame_count} frames · Default profile")
         } else {
             "Open a capture file to inspect packets".to_string()
         };
-        let theme_icon = match self.state.theme {
-            Theme::Dark => "sun",
-            Theme::Light => "moon",
-        };
-        let logo_data = self.logo.clone();
-        let logo = svg()
-            .data(&logo_data)
-            .text_color(theme::c(p.accent))
-            .w(px(28.))
-            .h(px(28.))
-            .flex_shrink_0();
 
         div()
             .flex()
@@ -371,7 +380,6 @@ impl DeepSeaApp {
             .bg(theme::c(p.header_bg))
             .border_b_1()
             .border_color(theme::c(p.border))
-            .child(logo)
             .child(
                 div()
                     .flex()
@@ -381,8 +389,10 @@ impl DeepSeaApp {
                     .child(
                         div()
                             .font_weight(FontWeight::SEMIBOLD)
-                            .text_size(px(13.))
-                            .child(SharedString::from(format!("DeepSea — {file_name}"))),
+                            .text_size(px(15.))
+                            .whitespace_nowrap()
+                            .text_ellipsis()
+                            .child(SharedString::from(file_name)),
                     )
                     .child(
                         div()
@@ -423,25 +433,6 @@ impl DeepSeaApp {
                     }))
                     .child(icon_el("files", p.text_muted, 14.))
                     .child("Open capture"),
-            )
-            .child(
-                div()
-                    .id("theme-button")
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .w(px(30.))
-                    .h(px(28.))
-                    .rounded(px(5.))
-                    .bg(theme::c(p.button_bg))
-                    .border_1()
-                    .border_color(theme::c(p.border))
-                    .cursor_pointer()
-                    .hover(|s| s.bg(theme::c(p.button_hover)))
-                    .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
-                        this.toggle_theme(cx);
-                    }))
-                    .child(icon_el(theme_icon, p.text_muted, 14.)),
             )
     }
 
@@ -619,19 +610,86 @@ impl DeepSeaApp {
 
     pub(crate) fn render_sidebar(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let p = self.palette;
+        let theme_icon = match self.state.theme {
+            Theme::Dark => "sun",
+            Theme::Light => "moon",
+        };
+        let logo_data = self.logo.clone();
         let mut col = div()
             .flex()
             .flex_col()
             .w(px(SIDEBAR_W))
             .flex_shrink_0()
             .h_full()
-            .py(px(6.))
-            .px(px(6.))
-            .gap(px(1.))
+            .px(px(8.))
+            .pt(px(8.))
+            .pb(px(8.))
+            .gap(px(2.))
             .bg(theme::c(p.sidebar))
             .border_r_1()
-            .border_color(theme::c(p.border));
+            .border_color(theme::c(p.border))
+            .child(
+                div()
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .gap(px(8.))
+                    .px(px(4.))
+                    .h(px(36.))
+                    .child(
+                        svg()
+                            .data(&logo_data)
+                            .text_color(theme::c(p.accent))
+                            .w(px(24.))
+                            .h(px(24.))
+                            .flex_shrink_0(),
+                    )
+                    .child(
+                        div()
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .text_size(px(15.))
+                            .child("DeepSea"),
+                    ),
+            )
+            .child(
+                div()
+                    .id("quick-command")
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .gap(px(6.))
+                    .h(px(30.))
+                    .px(px(8.))
+                    .mb(px(10.))
+                    .rounded(px(6.))
+                    .bg(theme::c(p.input_bg))
+                    .border_1()
+                    .border_color(theme::c(p.border))
+                    .cursor_pointer()
+                    .hover(|s| s.bg(theme::c(p.button_hover)))
+                    .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
+                        this.open_modal(Modal::CommandPalette, cx);
+                    }))
+                    .child(icon_el("search", p.text_muted, 13.))
+                    .child(
+                        div()
+                            .flex_1()
+                            .text_color(theme::c(p.text_muted))
+                            .text_size(px(11.))
+                            .child("Quick command"),
+                    )
+                    .child(
+                        div()
+                            .text_color(theme::c(p.text_faint))
+                            .text_size(px(10.))
+                            .child("Ctrl+Shift+K"),
+                    ),
+            )
+            .child(section_label("WORKSPACE", &p));
         for view in View::sidebar() {
+            if *view == View::Preferences {
+                continue;
+            }
             let active = self.state.view == *view;
             let kind = match view {
                 View::Packets => "packets",
@@ -673,6 +731,94 @@ impl DeepSeaApp {
                     .child(div().text_size(px(12.)).child(view.label())),
             );
         }
+        col = col
+            .child(div().h(px(10.)))
+            .child(section_label("INTERFACES", &p))
+            .child(
+                div()
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .gap(px(8.))
+                    .px(px(8.))
+                    .py(px(6.))
+                    .text_color(theme::c(p.text_faint))
+                    .text_size(px(11.))
+                    .child(icon_el("wireless", p.text_faint, 15.))
+                    .child(
+                        div()
+                            .flex()
+                            .flex_col()
+                            .min_w(px(0.))
+                            .child("No capture interfaces")
+                            .child(
+                                div()
+                                    .text_size(px(10.))
+                                    .child("Capture backend not implemented"),
+                            ),
+                    ),
+            )
+            .child(div().flex_1())
+            .child(
+                div()
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .gap(px(2.))
+                    .child(
+                        div()
+                            .id("nav-preferences-bottom")
+                            .flex()
+                            .flex_row()
+                            .items_center()
+                            .gap(px(8.))
+                            .flex_1()
+                            .px(px(8.))
+                            .py(px(6.))
+                            .rounded(px(5.))
+                            .cursor_pointer()
+                            .text_color(theme::c(if self.state.view == View::Preferences {
+                                p.accent
+                            } else {
+                                p.text
+                            }))
+                            .when(self.state.view == View::Preferences, |d| {
+                                d.bg(theme::c(p.accent_bg))
+                            })
+                            .hover(|s| s.bg(theme::c(p.button_hover)))
+                            .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
+                                this.state.view = View::Preferences;
+                                this.menu = None;
+                                this.on_view_entered(View::Preferences, cx);
+                            }))
+                            .child(icon_el(
+                                "preferences",
+                                if self.state.view == View::Preferences {
+                                    p.accent
+                                } else {
+                                    p.text_muted
+                                },
+                                15.,
+                            ))
+                            .child(div().text_size(px(12.)).child("Preferences")),
+                    )
+                    .child(
+                        div()
+                            .id("sidebar-theme-toggle")
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .w(px(26.))
+                            .h(px(26.))
+                            .rounded(px(5.))
+                            .cursor_pointer()
+                            .hover(|s| s.bg(theme::c(p.button_hover)))
+                            .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
+                                this.toggle_theme(cx);
+                            }))
+                            .child(icon_el(theme_icon, p.text_muted, 14.)),
+                    ),
+            );
         col
     }
 
