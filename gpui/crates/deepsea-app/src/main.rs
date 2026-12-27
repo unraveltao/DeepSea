@@ -1281,7 +1281,7 @@ impl DeepSeaApp {
                     if let Some(frame) = self.state.selection.frame {
                         if let Some(index) = self.state.page.rows.iter().position(|r| r.num == frame) {
                             self.scroll_handle
-                                .scroll_to_item(index, gpui::ScrollStrategy::Center);
+                                .scroll_to_item(index, packet_scroll_strategy());
                         }
                     }
                     self.last_page_offset = self.state.page.offset;
@@ -1497,6 +1497,13 @@ fn format_ascii_bytes(bytes: &[u8]) -> String {
             }
         })
         .collect()
+}
+
+/// Auto-scroll policy for packet selection/navigation. `Nearest` keeps an
+/// already visible row put and lands offscreen rows on an integral row offset;
+/// `Center` can leave a half-row offset with an even visible row count.
+fn packet_scroll_strategy() -> gpui::ScrollStrategy {
+    gpui::ScrollStrategy::Nearest
 }
 
 /// Trim a packet comment and reject blank input before it reaches the engine.
@@ -1716,6 +1723,14 @@ mod tests {
         let parsed = parse_startup_args(args(&["--theme", "light", "capture.pcap"]));
         assert_eq!(parsed.theme, Some(Theme::Light));
         assert_eq!(parsed.capture_path.as_deref(), Some("capture.pcap"));
+    }
+
+    #[test]
+    fn packet_selection_scroll_uses_integral_nearest_strategy() {
+        assert_eq!(
+            packet_scroll_strategy(),
+            gpui::ScrollStrategy::Nearest
+        );
     }
 
     #[test]

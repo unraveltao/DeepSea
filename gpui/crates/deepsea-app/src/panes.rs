@@ -618,6 +618,7 @@ impl DeepSeaApp {
     fn render_frame_list(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let count = self.state.page.rows.len();
         let handle: UniformListScrollHandle = self.scroll_handle.clone();
+        let list_line_height = self.row_height();
         let plan = build_column_plan(&self.state.columns, self.prefs.show_extra_columns);
         let list = uniform_list(
             "frame-list",
@@ -644,6 +645,7 @@ impl DeepSeaApp {
                         .w_full()
                         .min_w(px(0.))
                         .h(px(row_h))
+                        .line_height(gpui::phi())
                         .flex_shrink_0()
                         .overflow_hidden()
                         .px(px(GRID_PAD_X))
@@ -749,6 +751,7 @@ impl DeepSeaApp {
             }),
         )
         .track_scroll(&handle)
+        .line_height(px(list_line_height))
         .size_full();
         div()
             .flex()
@@ -1933,6 +1936,33 @@ mod grid_tests {
         assert_eq!(plan[4].align, gpui::TextAlign::Center);
         assert_eq!(plan[5].align, gpui::TextAlign::Right);
         assert_eq!(plan[6].align, gpui::TextAlign::Left);
+    }
+
+    #[test]
+    fn wheel_lines_scroll_one_packet_row_per_os_line() {
+        for (density, row_h) in [
+            (Density::Compact, 26.),
+            (Density::Standard, 30.),
+            (Density::Comfortable, 34.),
+        ] {
+            let line_height = row_height_for(density);
+            assert_eq!(line_height, row_h);
+            // Two OS wheel lines scroll exactly two whole packet rows.
+            assert_eq!(line_height * 2., row_h * 2.);
+            assert_eq!(line_height % 1., 0.);
+            let cell_line = gpui::phi()
+                .to_pixels(gpui::AbsoluteLength::Pixels(px(BODY_FONT)), px(16.))
+                .round()
+                .as_f32();
+            let badge_line = gpui::phi()
+                .to_pixels(gpui::AbsoluteLength::Pixels(px(13.)), px(16.))
+                .round()
+                .as_f32();
+            assert!(cell_line < row_h, "{density:?}");
+            assert!(badge_line < row_h, "{density:?}");
+            assert_eq!(cell_line, 23.);
+            assert_eq!(badge_line, 21.);
+        }
     }
 
     #[test]
