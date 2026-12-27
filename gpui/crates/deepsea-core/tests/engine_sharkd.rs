@@ -211,6 +211,13 @@ fn session_workbench_open_filter_clear_with_real_engine() {
     let (ls, ll) = linked.range.expect("byte-linked field has a range");
     assert!(start + len - 1 >= ls && start + len - 1 < ls + ll);
 
+    // A byte click inside the IPv4 destination address selects that field (offset 30, 4 bytes).
+    assert!(session.select_byte(33));
+    let dst = session.state.selection.selected_field.as_ref().expect("byte 33 field");
+    assert_eq!(dst.label, "Destination Address: 192.168.100.158");
+    assert_eq!(dst.range, Some((30, 4)));
+    assert_eq!(session.state.byte_highlights(), vec![(30, 4)]);
+
     // Valid filter uses the engine's actual filtered rows and selects the first match.
     match session.apply_filter("dns").expect("apply dns filter") {
         deepsea_core::FilterOutcome::Applied { .. } => {}

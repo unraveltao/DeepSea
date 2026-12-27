@@ -191,6 +191,7 @@ mod tests {
                         l: "Field".into(),
                         fn_: Some("test.field".into()),
                         hit: Some([3, 4]),
+                        appendix: Some([8, 2]),
                         ..Default::default()
                     }]),
                     ..Default::default()
@@ -207,7 +208,8 @@ mod tests {
         assert_eq!(field.path, vec![0, 0]);
         assert_eq!(field.label, "Field");
         assert_eq!(field.range, Some((3, 4)));
-        assert_eq!(session.state.byte_highlights(), vec![(3, 4)]);
+        assert_eq!(field.appendix, Some((8, 2)));
+        assert_eq!(session.state.byte_highlights(), vec![(3, 4), (8, 2)]);
         assert!(session.state.selection.expanded.contains(&vec![0]));
         assert!(session.state.visible_tree().iter().any(|r| r.path == vec![0, 0]));
     }

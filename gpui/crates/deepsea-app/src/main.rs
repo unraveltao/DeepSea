@@ -680,6 +680,25 @@ impl DeepSeaApp {
                 if origin == worker::Origin::Open && self.state.error.is_none() {
                     self.toast = None;
                 }
+                if origin == worker::Origin::Byte {
+                    if let Some(path) = self
+                        .state
+                        .selection
+                        .selected_field
+                        .as_ref()
+                        .map(|f| f.path.clone())
+                    {
+                        if let Some(index) = self
+                            .state
+                            .visible_tree()
+                            .iter()
+                            .position(|r| r.path == path)
+                        {
+                            self.tree_scroll
+                                .scroll_to_item(index, gpui::ScrollStrategy::Center);
+                        }
+                    }
+                }
                 // Keep the selected row visible when navigating with the keyboard.
                 if selection_changed {
                     if let Some(frame) = self.state.selection.frame {

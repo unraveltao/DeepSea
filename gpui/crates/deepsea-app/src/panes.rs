@@ -619,13 +619,24 @@ impl DeepSeaApp {
             .unwrap_or(0);
         let label = if len > 0 {
             match &self.state.selection.selected_field {
-                Some(field) => match field.range {
-                    Some((start, length)) => format!(
-                        "Packet bytes — {len} bytes · {} (offset 0x{start:04x}, {length} bytes)",
+                Some(field) => {
+                    let ranges = match (field.range, field.appendix) {
+                        (Some((start, length)), Some((a_start, a_len))) => format!(
+                            "offset 0x{start:04x}, {length} bytes · appendix 0x{a_start:04x}, {a_len} bytes"
+                        ),
+                        (Some((start, length)), None) => {
+                            format!("offset 0x{start:04x}, {length} bytes")
+                        }
+                        (None, Some((a_start, a_len))) => {
+                            format!("appendix 0x{a_start:04x}, {a_len} bytes")
+                        }
+                        (None, None) => "no byte range".to_string(),
+                    };
+                    format!(
+                        "Packet bytes — {len} bytes · {} ({ranges})",
                         truncate_label(&field.label, 42)
-                    ),
-                    None => format!("Packet bytes — {len} bytes · {} (no byte range)", truncate_label(&field.label, 42)),
-                },
+                    )
+                }
                 None => format!("Packet bytes — {len} bytes"),
             }
         } else {
