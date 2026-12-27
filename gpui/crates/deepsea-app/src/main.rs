@@ -1,0 +1,914 @@
+//! DeepSea: Rust + GPUI native frontend for the Wireshark 5.0.1 engine.
+//!
+//! Architecture: one background worker thread owns the `sharkd -` child through
+//! `deepsea_core::Session`; the UI renders immutable `WorkbenchState` snapshots and
+//! dispatches typed requests. Nothing here talks to the engine directly, and no row,
+//! byte or label is ever invented by the frontend.
+
+mod actions;
+mod icons;
+mod logo;
+mod panes;
+mod text_input;
+mod theme;
+mod ui;
+mod worker;
+
+use std::collections::HashMap;
+
+use gpui::{
+    App, Bounds, Context, Entity, FocusHandle, Focusable, KeyBinding, Render, Subscription,
+    UniformListScrollHandle, Window, WindowBounds, WindowOptions, div, prelude::*, px, size,
+};
+use gpui_platform::application;
+
+use actions::*;
+use deepsea_core::{
+    CheckResult, FollowResult, Info, Theme, View, WorkbenchState, DEFAULT_PAGE_SIZE,
+};
+use text_input::{TextInput, TextInputEvent};
+use theme::{palette, Palette};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum FocusTarget {
+    OpenInput,
+    GotoInput,
+    CommandInput,
+    FilterInput,
+    Root,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Modal {
+    OpenFile,
+    GoToFrame,
+    CommandPalette,
+    About,
+}
+
+/// A palette entry: either a built-in command or a field completion from the engine.
+#[derive(Clone, Debug)]
+pub(crate) enum PaletteItem {
+    Command { label: String, hint: String, action: CommandId },
+    Field(String),
+}
+
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum CommandId {
+    OpenFile,
+    GoToFrame,
+    ToggleTheme,
+    ApplyFilter,
+    ClearFilter,
+    View(View),
+    ExpandAll,
+    CollapseAll,
+    FollowFirst,
+    OpenCaptureOptions,
+    Quit,
+    NextFrame,
+    PrevFrame,
+    FirstFrame,
+    LastFrame,
+    About,
+}
+
+pub struct DeepSeaApp {
+    pub(crate) focus_handle: FocusHandle,
+    pub(crate) state: WorkbenchState,
+    pub(crate) palette: Palette,
+    pub(crate) filter_input: Entity<TextInput>,
+    pub(crate) open_input: Entity<TextInput>,
+    pub(crate) goto_input: Entity<TextInput>,
+    pub(crate) command_input: Entity<TextInput>,
+    pub(crate) worker: Option<std::sync::mpsc::Sender<worker::Job>>,
+    /// Generation of the latest full-state request; older snapshots are dropped.
+    pub(crate) generation: u64,
+    /// Generation of the latest live filter check.
+    pub(crate) check_generation: u64,
+    pub(crate) info_generation: u64,
+    pub(crate) analyse_generation: u64,
+    pub(crate) follow_generation: u64,
+    pub(crate) completion_generation: u64,
+    pub(crate) scroll_handle: UniformListScrollHandle,
+    pub(crate) tree_scroll: UniformListScrollHandle,
+    pub(crate) bytes_scroll: HashMap<String, UniformListScrollHandle>,
+    pub(crate) icons: HashMap<String, Vec<u8>>,
+    pub(crate) logo: Vec<u8>,
+    pub(crate) modal: Option<Modal>,
+    pub(crate) info: Option<Info>,
+    pub(crate) info_error: Option<String>,
+    pub(crate) info_loading: bool,
+    pub(crate) follow_result: Option<Result<FollowResult, String>>,
+    pub(crate) follow_loading: bool,
+    pub(crate) follow_target: Option<(String, String)>,
+    pub(crate) completion: Vec<String>,
+    pub(crate) palette_index: usize,
+    pub(crate) toast: Option<(String, bool)>,
+    pub(crate) last_page_offset: usize,
+    pub(crate) last_selected_frame: Option<u32>,
+    pub(crate) pending_focus: Option<FocusTarget>,
+    pub(crate) menu: Option<&'static str>,
+    _subscriptions: Vec<Subscription>,
+}
+
+impl DeepSeaApp {
+    fn new(cx: &mut Context<Self>) -> Self {
+        let focus_handle = cx.focus_handle();
+
+        let filter_input = cx.new(|cx| TextInput::new("Display filter (e.g. dns or tcp.port == 443)", "", cx));
+        let open_input = cx.new(|cx| TextInput::new("Path to a capture file (.pcap, .pcapng, …)", "", cx));
+        let goto_input = cx.new(|cx| TextInput::new("Frame number", "", cx));
+        let command_input = cx.new(|cx| TextInput::new("Type a command or field name…", "", cx));
+
+        let mut subscriptions = Vec::new();
+        subscriptions.push(cx.subscribe(&filter_input, |this, _input, event: &TextInputEvent, cx| {
+            match event {
+                TextInputEvent::Changed(text) => {
+                    this.state.filter_text = text.clone();
+                    this.check_generation += 1;
+                    let generation = this.check_generation;
+                    if !text.trim().is_empty() {
+                        this.send(worker::Request::Check {
+                            generation,
+                            filter: text.clone(),
+                        });
+                    } else {
+                        this.state.filter_state = deepsea_core::FilterState::Idle;
+                    }
+                    cx.notify();
+                }
+                TextInputEvent::Submit(text) => this.apply_filter_text(text.clone(), cx),
+                TextInputEvent::Cancel => {
+                    this.modal = None;
+                    this.pending_focus = Some(FocusTarget::Root);
+                    cx.notify();
+                }
+                TextInputEvent::Navigate(_) => {}
+            }
+        }));
+        subscriptions.push(cx.subscribe(&open_input, |this, _input, event: &TextInputEvent, cx| {
+            match event {
+                TextInputEvent::Submit(path) => this.submit_open(path.clone(), cx),
+                TextInputEvent::Cancel => {
+                    this.close_modal(cx);
+                }
+                TextInputEvent::Changed(_) | TextInputEvent::Navigate(_) => {}
+            }
+        }));
+        subscriptions.push(cx.subscribe(&goto_input, |this, _input, event: &TextInputEvent, cx| {
+            match event {
+                TextInputEvent::Submit(text) => this.submit_goto(text.clone(), cx),
+                TextInputEvent::Cancel => this.close_modal(cx),
+                TextInputEvent::Changed(_) | TextInputEvent::Navigate(_) => {}
+            }
+        }));
+        subscriptions.push(cx.subscribe(&command_input, |this, _input, event: &TextInputEvent, cx| {
+            match event {
+                TextInputEvent::Changed(text) => this.command_changed(text.clone(), cx),
+                TextInputEvent::Submit(_) => this.run_palette_selection(cx),
+                TextInputEvent::Cancel => this.close_modal(cx),
+                TextInputEvent::Navigate(delta) => {
+                    this.palette_move(*delta as i64, cx);
+                }
+            }
+        }));
+
+        // Icon cache: every icon is rendered as a small inline SVG document.
+        let icon_kinds = [
+            "packets", "capture", "files", "analyze", "statistics", "conversations", "expert",
+            "telephony", "wireless", "tools", "preferences", "chevron_right", "chevron_down",
+            "close", "moon", "sun", "search", "follow", "arrow_left", "arrow_right", "dot",
+        ];
+        let mut icons = HashMap::new();
+        for kind in icon_kinds {
+            icons.insert(format!("{kind}:{:#08x}", theme::DARK.accent), icons::icon_svg(kind, theme::DARK.accent));
+            icons.insert(format!("{kind}:{:#08x}", theme::LIGHT.accent), icons::icon_svg(kind, theme::LIGHT.accent));
+            icons.insert(format!("{kind}:muted:{:#08x}", theme::DARK.text_muted), icons::icon_svg(kind, theme::DARK.text_muted));
+            icons.insert(format!("{kind}:muted:{:#08x}", theme::LIGHT.text_muted), icons::icon_svg(kind, theme::LIGHT.text_muted));
+            icons.insert(format!("{kind}:text:{:#08x}", theme::DARK.text), icons::icon_svg(kind, theme::DARK.text));
+            icons.insert(format!("{kind}:text:{:#08x}", theme::LIGHT.text), icons::icon_svg(kind, theme::LIGHT.text));
+        }
+        let logo = logo::ring_shark_data(theme::DARK.accent);
+
+        let (tx, event_rx) = worker::spawn_worker();
+        cx.spawn(async move |this, cx| {
+            while let Ok(event) = event_rx.recv().await {
+                let alive = this
+                    .update(cx, |app, cx| app.on_event(event, cx))
+                    .is_ok();
+                if !alive {
+                    break;
+                }
+            }
+        })
+        .detach();
+
+        let mut app = Self {
+            focus_handle,
+            state: WorkbenchState::default(),
+            palette: palette(Theme::Dark),
+            filter_input,
+            open_input,
+            goto_input,
+            command_input,
+            worker: Some(tx),
+            generation: 0,
+            check_generation: 0,
+            info_generation: 0,
+            analyse_generation: 0,
+            follow_generation: 0,
+            completion_generation: 0,
+            scroll_handle: UniformListScrollHandle::new(),
+            tree_scroll: UniformListScrollHandle::new(),
+            bytes_scroll: HashMap::new(),
+            icons,
+            logo,
+            modal: None,
+            info: None,
+            info_error: None,
+            info_loading: false,
+            follow_result: None,
+            follow_loading: false,
+            follow_target: None,
+            completion: Vec::new(),
+            palette_index: 0,
+            toast: None,
+            last_page_offset: 0,
+            last_selected_frame: None,
+            pending_focus: None,
+            menu: None,
+            _subscriptions: subscriptions,
+        };
+        app.state.page.limit = DEFAULT_PAGE_SIZE;
+
+        // Optional positional capture path on the command line.
+        if let Some(path) = std::env::args().skip(1).find(|arg| !arg.starts_with('-')) {
+            app.open_path(path, cx);
+        }
+        app
+    }
+
+    pub(crate) fn send(&mut self, request: worker::Request) {
+        if let Some(tx) = &self.worker {
+            let _ = tx.send(worker::Job { request });
+        }
+    }
+
+    pub(crate) fn next_generation(&mut self) -> u64 {
+        self.generation += 1;
+        self.generation
+    }
+
+    pub(crate) fn set_toast(&mut self, message: impl Into<String>, error: bool) {
+        self.toast = Some((message.into(), error));
+    }
+
+    pub(crate) fn open_path(&mut self, path: String, cx: &mut Context<Self>) {
+        let path = path.trim().trim_matches('"').to_string();
+        if path.is_empty() {
+            self.state.error = Some(deepsea_core::UiError::Load("No capture file path was provided".into()));
+            cx.notify();
+            return;
+        }
+        let generation = self.next_generation();
+        self.state.loading_file = true;
+        self.state.error = None;
+        self.state.status_message = format!("Opening {path}…");
+        self.toast = None;
+        self.send(worker::Request::Open { generation, path });
+        cx.notify();
+    }
+
+    pub(crate) fn apply_filter_text(&mut self, text: String, cx: &mut Context<Self>) {
+        let generation = self.next_generation();
+        self.check_generation += 1;
+        self.state.filter_text = text.clone();
+        self.state.status_message = if text.trim().is_empty() {
+            "Clearing display filter".into()
+        } else {
+            format!("Applying filter: {text}")
+        };
+        self.send(worker::Request::Filter { generation, filter: text });
+        cx.notify();
+    }
+
+    pub(crate) fn clear_filter(&mut self, cx: &mut Context<Self>) {
+        let generation = self.next_generation();
+        self.check_generation += 1;
+        self.state.filter_text.clear();
+        self.filter_input.update(cx, |input, cx| input.set_text("", cx));
+        self.send(worker::Request::ClearFilter { generation });
+        cx.notify();
+    }
+
+    /// Show a frame that may live on a different page than the current one.
+    pub(crate) fn show_frame(&mut self, frame: u32, cx: &mut Context<Self>) {
+        let total = self.state.total_frames();
+        if total == 0 {
+            return;
+        }
+        if frame == 0 || frame > total {
+            self.state.error = Some(deepsea_core::UiError::InvalidFrame(format!(
+                "Frame {frame} is out of range (capture has {total} frames)"
+            )));
+            cx.notify();
+            return;
+        }
+        let limit = self.state.page.limit.max(1);
+        let offset = self.state.page.offset;
+        let on_page = (frame as usize) > offset && (frame as usize) <= offset + limit;
+        let generation = self.next_generation();
+        if on_page {
+            self.send(worker::Request::Frame { generation, frame });
+        } else {
+            self.send(worker::Request::GoToFrame { generation, frame });
+        }
+        cx.notify();
+    }
+
+    pub(crate) fn step_frame(&mut self, delta: i64, cx: &mut Context<Self>) {
+        let total = self.state.total_frames();
+        if total == 0 {
+            return;
+        }
+        let current = self.state.selection.frame.unwrap_or(1) as i64;
+        let next = (current + delta).clamp(1, total as i64) as u32;
+        if Some(next) != self.state.selection.frame {
+            self.show_frame(next, cx);
+        }
+    }
+
+    /// Move one page forward (+1) or backward (-1) within the current (filtered) list.
+    pub(crate) fn request_page(&mut self, delta: i32, cx: &mut Context<Self>) {
+        let limit = self.state.page.limit.max(1);
+        let offset = if delta >= 0 {
+            if !self.state.page.has_more {
+                return;
+            }
+            self.state.page.offset + limit
+        } else {
+            if self.state.page.offset == 0 {
+                return;
+            }
+            self.state.page.offset.saturating_sub(limit)
+        };
+        let generation = self.next_generation();
+        self.send(worker::Request::Page { generation, offset });
+        cx.notify();
+    }
+
+    pub(crate) fn tree_select(&mut self, path: Vec<usize>, cx: &mut Context<Self>) {
+        let generation = self.next_generation();
+        self.send(worker::Request::SelectTreePath { generation, path });
+        cx.notify();
+    }
+
+    pub(crate) fn tree_toggle(&mut self, path: Vec<usize>, cx: &mut Context<Self>) {
+        let generation = self.next_generation();
+        self.send(worker::Request::ToggleExpanded { generation, path });
+        cx.notify();
+    }
+
+    pub(crate) fn expand_all(&mut self, cx: &mut Context<Self>) {
+        let generation = self.next_generation();
+        self.send(worker::Request::ExpandAll { generation });
+        cx.notify();
+    }
+
+    pub(crate) fn collapse_all(&mut self, cx: &mut Context<Self>) {
+        let generation = self.next_generation();
+        self.send(worker::Request::CollapseAll { generation });
+        cx.notify();
+    }
+
+    pub(crate) fn request_follow(&mut self, protocol: String, filter: String, cx: &mut Context<Self>) {
+        self.follow_generation += 1;
+        let generation = self.follow_generation;
+        self.follow_loading = true;
+        self.follow_result = None;
+        self.follow_target = Some((protocol.clone(), filter.clone()));
+        self.state.view = View::FollowStream;
+        self.send(worker::Request::Follow { generation, follow: protocol, filter });
+        cx.notify();
+    }
+
+    pub(crate) fn request_info(&mut self, cx: &mut Context<Self>) {
+        if self.info_loading {
+            return;
+        }
+        self.info_generation += 1;
+        let generation = self.info_generation;
+        self.info_loading = true;
+        self.send(worker::Request::Info { generation });
+        cx.notify();
+    }
+
+    pub(crate) fn request_analyse(&mut self, cx: &mut Context<Self>) {
+        self.analyse_generation += 1;
+        let generation = self.analyse_generation;
+        self.send(worker::Request::Analyse { generation });
+        cx.notify();
+    }
+
+    pub(crate) fn open_modal(&mut self, modal: Modal, cx: &mut Context<Self>) {
+        self.modal = Some(modal);
+        self.toast = None;
+        match modal {
+            Modal::OpenFile => {
+                self.open_input.update(cx, |input, cx| input.set_text("", cx));
+            }
+            Modal::GoToFrame => {
+                self.goto_input.update(cx, |input, cx| input.set_text("", cx));
+            }
+            Modal::CommandPalette => {
+                self.command_input.update(cx, |input, cx| input.set_text("", cx));
+                self.completion.clear();
+                self.palette_index = 0;
+            }
+            Modal::About => {}
+        }
+        self.pending_focus = Some(match modal {
+            Modal::OpenFile => FocusTarget::OpenInput,
+            Modal::GoToFrame => FocusTarget::GotoInput,
+            Modal::CommandPalette => FocusTarget::CommandInput,
+            Modal::About => FocusTarget::Root,
+        });
+        cx.notify();
+    }
+
+    pub(crate) fn close_modal(&mut self, cx: &mut Context<Self>) {
+        self.modal = None;
+        self.pending_focus = Some(FocusTarget::Root);
+        cx.notify();
+    }
+
+    pub(crate) fn submit_open(&mut self, path: String, cx: &mut Context<Self>) {
+        self.modal = None;
+        self.pending_focus = Some(FocusTarget::Root);
+        self.open_path(path, cx);
+    }
+
+    pub(crate) fn submit_goto(&mut self, text: String, cx: &mut Context<Self>) {
+        let trimmed = text.trim();
+        let Ok(frame) = trimmed.parse::<u32>() else {
+            self.set_toast(format!("'{trimmed}' is not a frame number"), true);
+            cx.notify();
+            return;
+        };
+        let total = self.state.total_frames();
+        if frame == 0 || (total > 0 && frame > total) {
+            self.set_toast(format!("Frame {frame} is out of range (1–{total})"), true);
+            cx.notify();
+            return;
+        }
+        self.modal = None;
+        self.pending_focus = Some(FocusTarget::Root);
+        self.show_frame(frame, cx);
+    }
+
+    pub(crate) fn command_changed(&mut self, text: String, cx: &mut Context<Self>) {
+        self.palette_index = 0;
+        self.completion_generation += 1;
+        let generation = self.completion_generation;
+        if !text.trim().is_empty() {
+            self.send(worker::Request::Complete {
+                generation,
+                query: text,
+            });
+        } else {
+            self.completion.clear();
+        }
+        cx.notify();
+    }
+
+    pub(crate) fn run_palette_selection(&mut self, cx: &mut Context<Self>) {
+        let items = ui::palette_items(&self.command_input, &self.completion, cx);
+        let Some(item) = items.get(self.palette_index) else {
+            self.close_modal(cx);
+            return;
+        };
+        self.run_palette_item(item.clone(), cx);
+    }
+
+    pub(crate) fn run_palette_item(&mut self, item: PaletteItem, cx: &mut Context<Self>) {
+        self.modal = None;
+        match item {
+            PaletteItem::Field(name) => {
+                self.filter_input.update(cx, |input, cx| input.set_text(name, cx));
+                self.state.filter_text = self.filter_input.read(cx).content().to_string();
+                self.apply_filter_text(self.state.filter_text.clone(), cx);
+            }
+            PaletteItem::Command { action, .. } => match action {
+                CommandId::OpenFile => {
+                    self.state.view = View::Packets;
+                    self.open_modal(Modal::OpenFile, cx);
+                }
+                CommandId::GoToFrame => {
+                    self.state.view = View::Packets;
+                    if self.state.total_frames() > 0 {
+                        self.open_modal(Modal::GoToFrame, cx);
+                    } else {
+                        self.set_toast("No capture file is loaded", true);
+                    }
+                }
+                CommandId::ToggleTheme => {
+                    self.toggle_theme(cx);
+                }
+                CommandId::ApplyFilter => {
+                    let text = self.filter_input.read(cx).content().to_string();
+                    self.apply_filter_text(text, cx);
+                }
+                CommandId::ClearFilter => self.clear_filter(cx),
+                CommandId::View(view) => {
+                    self.state.view = view;
+                    self.on_view_entered(view, cx);
+                }
+                CommandId::ExpandAll => self.expand_all(cx),
+                CommandId::CollapseAll => self.collapse_all(cx),
+                CommandId::FollowFirst => {
+                    if let Some(follower) = self
+                        .state
+                        .selection
+                        .detail
+                        .as_ref()
+                        .and_then(|d| d.followers.first())
+                        .cloned()
+                    {
+                        self.request_follow(follower.protocol, follower.filter, cx);
+                    } else {
+                        self.set_toast("Select a frame with a followable stream first", true);
+                    }
+                }
+                CommandId::NextFrame => self.step_frame(1, cx),
+                CommandId::PrevFrame => self.step_frame(-1, cx),
+                CommandId::FirstFrame => {
+                    if self.state.total_frames() > 0 {
+                        self.show_frame(1, cx);
+                    }
+                }
+                CommandId::LastFrame => {
+                    let total = self.state.total_frames();
+                    if total > 0 {
+                        self.show_frame(total, cx);
+                    }
+                }
+                CommandId::About => {
+                    self.modal = Some(Modal::About);
+                    self.pending_focus = Some(FocusTarget::Root);
+                }
+                CommandId::OpenCaptureOptions => {
+                    self.state.view = View::StartCapture;
+                    self.set_toast("Live capture options arrive with the capture backend; Ctrl+K is reserved for them", false);
+                }
+                CommandId::Quit => cx.quit(),
+            },
+        }
+        if self.modal.is_none() && self.pending_focus.is_none() {
+            self.pending_focus = Some(FocusTarget::Root);
+        }
+        cx.notify();
+    }
+
+    pub(crate) fn palette_move(&mut self, delta: i64, cx: &mut Context<Self>) {
+        let count = ui::palette_items(&self.command_input, &self.completion, cx).len();
+        if count == 0 {
+            return;
+        }
+        let current = self.palette_index as i64;
+        let next = (current + delta).rem_euclid(count as i64) as usize;
+        self.palette_index = next;
+        cx.notify();
+    }
+
+    pub(crate) fn toggle_theme(&mut self, cx: &mut Context<Self>) {
+        self.state.theme = self.state.theme.toggled();
+        self.palette = palette(self.state.theme);
+        self.logo = logo::ring_shark_data(self.palette.accent);
+        cx.notify();
+    }
+
+    pub(crate) fn on_view_entered(&mut self, view: View, cx: &mut Context<Self>) {
+        match view {
+            View::Statistics | View::Analyze => {
+                if self.state.file_path.is_some() && self.state.analyse.is_none() {
+                    self.request_analyse(cx);
+                }
+            }
+            View::Files | View::FollowStream | View::Filters | View::Tools | View::Preferences => {
+                if self.info.is_none() && self.state.file_path.is_some() {
+                    self.request_info(cx);
+                }
+            }
+            _ => {}
+        }
+        cx.notify();
+    }
+
+    pub(crate) fn on_event(&mut self, event: worker::Event, cx: &mut Context<Self>) {
+        match event {
+            worker::Event::State {
+                generation,
+                origin,
+                mut state,
+            } => {
+                if generation != self.generation {
+                    return;
+                }
+                let file_changed = state.file_path != self.state.file_path;
+                let selection_changed = state.selection.frame != self.state.selection.frame
+                    || state.page.offset != self.state.page.offset;
+                // Local typing owns the filter text unless the worker applied/cleared it.
+                match origin {
+                    worker::Origin::Open | worker::Origin::Filter | worker::Origin::ClearFilter => {
+                        self.filter_input.update(cx, |input, cx| input.set_text(state.filter_text.clone(), cx));
+                    }
+                    _ => {
+                        state.filter_text = self.state.filter_text.clone();
+                    }
+                }
+                let opened_ok = origin == worker::Origin::Open && state.error.is_none() && state.file_path.is_some();
+                if let (worker::Origin::Open, Some(err)) = (origin, state.error.as_ref()) {
+                    self.set_toast(err.to_string(), true);
+                }
+                if origin == worker::Origin::Filter {
+                    if let Some(err) = state.error.as_ref() {
+                        self.set_toast(err.to_string(), true);
+                    }
+                }
+                self.state = state;
+                if opened_ok {
+                    self.info = None;
+                    self.info_error = None;
+                    self.info_loading = false;
+                    self.follow_result = None;
+                    self.follow_target = None;
+                    self.last_page_offset = 0;
+                    self.last_selected_frame = None;
+                    self.scroll_handle.scroll_to_item(0, gpui::ScrollStrategy::Top);
+                    self.request_info(cx);
+                    self.request_analyse(cx);
+                    if let Some(name) = &self.state.file_name {
+                        self.state.status_message = format!("Loaded {name}");
+                    }
+                }
+                if file_changed && self.state.file_path.is_none() {
+                    self.toast = None;
+                }
+                if origin == worker::Origin::Open && self.state.error.is_none() {
+                    self.toast = None;
+                }
+                // Keep the selected row visible when navigating with the keyboard.
+                if selection_changed {
+                    if let Some(frame) = self.state.selection.frame {
+                        if let Some(index) = self.state.page.rows.iter().position(|r| r.num == frame) {
+                            self.scroll_handle
+                                .scroll_to_item(index, gpui::ScrollStrategy::Center);
+                        }
+                    }
+                    self.last_page_offset = self.state.page.offset;
+                    self.last_selected_frame = self.state.selection.frame;
+                }
+                cx.notify();
+            }
+            worker::Event::Analyse { generation, result } => {
+                if generation != self.analyse_generation {
+                    return;
+                }
+                match result {
+                    Ok(a) => {
+                        self.state.analyse = Some(a);
+                    }
+                    Err(e) => {
+                        self.set_toast(e, true);
+                    }
+                }
+                cx.notify();
+            }
+            worker::Event::Info { generation, result } => {
+                if generation != self.info_generation {
+                    return;
+                }
+                self.info_loading = false;
+                match result {
+                    Ok(info) => {
+                        self.info = Some(info);
+                        self.info_error = None;
+                    }
+                    Err(e) => self.info_error = Some(e),
+                }
+                cx.notify();
+            }
+            worker::Event::Follow { generation, result } => {
+                if generation != self.follow_generation {
+                    return;
+                }
+                self.follow_loading = false;
+                if let Err(e) = &result {
+                    self.set_toast(e.clone(), true);
+                }
+                self.follow_result = Some(result);
+                cx.notify();
+            }
+            worker::Event::FilterCheck {
+                generation,
+                filter,
+                result,
+            } => {
+                if generation != self.check_generation || filter != self.state.filter_text {
+                    return;
+                }
+                match result {
+                    Ok(CheckResult::Ok { warning }) => {
+                        self.state.filter_state = match warning {
+                            Some(w) => deepsea_core::FilterState::Warning(w),
+                            None => deepsea_core::FilterState::Valid,
+                        };
+                    }
+                    Ok(CheckResult::Invalid(message)) => {
+                        self.state.filter_state = deepsea_core::FilterState::Invalid(message);
+                    }
+                    Err(_) => {}
+                }
+                cx.notify();
+            }
+            worker::Event::Completions {
+                generation,
+                query,
+                items,
+            } => {
+                if generation != self.completion_generation
+                    || query != self.command_input.read(cx).content()
+                {
+                    return;
+                }
+                self.completion = items;
+                self.palette_index = self.palette_index.min(self.completion.len().saturating_sub(1));
+                cx.notify();
+            }
+            worker::Event::Fatal(message) => {
+                self.state.error = Some(deepsea_core::UiError::Engine(message.clone()));
+                self.set_toast(message, true);
+                cx.notify();
+            }
+        }
+    }
+
+    // ---- action handlers ----
+
+    fn on_open_file(&mut self, _: &OpenFile, _window: &mut Window, cx: &mut Context<Self>) {
+        self.open_modal(Modal::OpenFile, cx);
+    }
+
+    fn on_go_to_frame(&mut self, _: &GoToFrame, window: &mut Window, cx: &mut Context<Self>) {
+        if self.state.total_frames() == 0 {
+            self.set_toast("No capture file is loaded", true);
+            cx.notify();
+            return;
+        }
+        self.open_modal(Modal::GoToFrame, cx);
+    }
+
+    fn on_command_palette(&mut self, _: &CommandPalette, window: &mut Window, cx: &mut Context<Self>) {
+        self.open_modal(Modal::CommandPalette, cx);
+    }
+
+    fn on_focus_filter(&mut self, _: &FocusFilter, _window: &mut Window, cx: &mut Context<Self>) {
+        self.modal = None;
+        self.pending_focus = Some(FocusTarget::FilterInput);
+        cx.notify();
+    }
+
+    fn on_apply_filter(&mut self, _: &ApplyFilter, _window: &mut Window, cx: &mut Context<Self>) {
+        let text = self.filter_input.read(cx).content().to_string();
+        self.apply_filter_text(text, cx);
+    }
+
+    fn on_clear_filter(&mut self, _: &ClearFilter, _window: &mut Window, cx: &mut Context<Self>) {
+        self.clear_filter(cx);
+    }
+
+    fn on_toggle_theme(&mut self, _: &ToggleTheme, _window: &mut Window, cx: &mut Context<Self>) {
+        self.toggle_theme(cx);
+    }
+
+    fn on_next_frame(&mut self, _: &NextFrame, _window: &mut Window, cx: &mut Context<Self>) {
+        if self.modal == Some(Modal::CommandPalette) {
+            self.palette_move(1, cx);
+        } else if self.modal.is_none() {
+            self.step_frame(1, cx);
+        }
+    }
+
+    fn on_prev_frame(&mut self, _: &PrevFrame, _window: &mut Window, cx: &mut Context<Self>) {
+        if self.modal == Some(Modal::CommandPalette) {
+            self.palette_move(-1, cx);
+        } else if self.modal.is_none() {
+            self.step_frame(-1, cx);
+        }
+    }
+
+    fn on_next_page(&mut self, _: &NextPage, _window: &mut Window, cx: &mut Context<Self>) {
+        if self.state.page.has_more && self.modal.is_none() {
+            let offset = self.state.page.offset + self.state.page.limit.max(1);
+            let generation = self.next_generation();
+            self.send(worker::Request::Page { generation, offset });
+            cx.notify();
+        }
+    }
+
+    fn on_prev_page(&mut self, _: &PrevPage, _window: &mut Window, cx: &mut Context<Self>) {
+        if self.state.page.offset > 0 && self.modal.is_none() {
+            let offset = self.state.page.offset.saturating_sub(self.state.page.limit.max(1));
+            let generation = self.next_generation();
+            self.send(worker::Request::Page { generation, offset });
+            cx.notify();
+        }
+    }
+
+    fn on_expand_all(&mut self, _: &ExpandAll, _window: &mut Window, cx: &mut Context<Self>) {
+        self.expand_all(cx);
+    }
+
+    fn on_collapse_all(&mut self, _: &CollapseAll, _window: &mut Window, cx: &mut Context<Self>) {
+        self.collapse_all(cx);
+    }
+
+    fn on_open_capture_options(&mut self, _: &OpenCaptureOptions, _window: &mut Window, cx: &mut Context<Self>) {
+        self.state.view = View::StartCapture;
+        self.set_toast("Live capture options arrive with the capture backend; Ctrl+K is reserved for them", false);
+        cx.notify();
+    }
+
+    fn on_quit(&mut self, _: &Quit, _window: &mut Window, cx: &mut Context<Self>) {
+        cx.quit();
+    }
+}
+
+fn main() {
+    application().run(|cx: &mut App| {
+        let bounds = Bounds::centered(None, size(px(1320.), px(820.)), cx);
+        cx.bind_keys(app_bindings());
+        cx.bind_keys(text_input::bindings());
+
+        cx.open_window(
+            WindowOptions {
+                window_bounds: Some(WindowBounds::Windowed(bounds)),
+                ..Default::default()
+            },
+            |window, cx| {
+                let view = cx.new(DeepSeaApp::new);
+                let focus_handle = view.read(cx).focus_handle.clone();
+                window.focus(&focus_handle, cx);
+                view
+            },
+        )
+        .detach_and_log_err(cx);
+
+        cx.activate(true);
+    });
+}
+
+fn app_bindings() -> Vec<KeyBinding> {
+    let mut bindings = vec![
+        KeyBinding::new("down", NextFrame, Some("Main")),
+        KeyBinding::new("up", PrevFrame, Some("Main")),
+        KeyBinding::new("pagedown", NextPage, Some("Main")),
+        KeyBinding::new("pageup", PrevPage, Some("Main")),
+    ];
+    #[cfg(target_os = "macos")]
+    {
+        bindings.extend([
+            KeyBinding::new("cmd-o", OpenFile, None),
+            KeyBinding::new("cmd-shift-k", CommandPalette, None),
+            KeyBinding::new("cmd-k", OpenCaptureOptions, None),
+            KeyBinding::new("cmd-f", FocusFilter, None),
+            KeyBinding::new("cmd-t", ToggleTheme, None),
+            KeyBinding::new("cmd-q", Quit, None),
+            KeyBinding::new("cmd-g", GoToFrame, None),
+            KeyBinding::new("cmd-shift-f", ClearFilter, None),
+            KeyBinding::new("cmd-enter", ApplyFilter, Some("TextInput")),
+        ]);
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        bindings.extend([
+            KeyBinding::new("ctrl-o", OpenFile, None),
+            KeyBinding::new("ctrl-shift-k", CommandPalette, None),
+            KeyBinding::new("ctrl-k", OpenCaptureOptions, None),
+            KeyBinding::new("ctrl-f", FocusFilter, None),
+            KeyBinding::new("ctrl-t", ToggleTheme, None),
+            KeyBinding::new("ctrl-q", Quit, None),
+            KeyBinding::new("ctrl-g", GoToFrame, None),
+            KeyBinding::new("ctrl-shift-f", ClearFilter, None),
+            KeyBinding::new("ctrl-enter", ApplyFilter, Some("TextInput")),
+        ]);
+    }
+    bindings
+}
+
+impl Render for DeepSeaApp {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.render_root(window, cx)
+    }
+}

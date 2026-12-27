@@ -1,0 +1,1214 @@
+//! Main content panes: packet list, protocol tree, hex bytes and the secondary
+//! views (files, analysis, statistics, follow stream, honest placeholders).
+
+use std::ops::Range;
+
+use gpui::{
+    App, Context, FontWeight, IntoElement, SharedString, UniformListScrollHandle, Window, div,
+    prelude::*, px, uniform_list,
+};
+use deepsea_core::{ColumnInfo, FilterState, FrameDetail, View, WorkbenchState};
+
+use crate::ui::{button, icon_el};
+use crate::{DeepSeaApp, Modal};
+use crate::theme;
+
+const ROW_H: f32 = 24.;
+const TREE_ROW_H: f32 = 22.;
+
+impl DeepSeaApp {
+    pub(crate) fn render_body(&mut self, cx: &mut Context<Self>) -> impl IntoElement {
+        let p = self.palette;
+        let sidebar = self.render_sidebar(cx);
+        let main = self.render_main(cx);
+        div()
+            .flex()
+            .flex_row()
+            .flex_1()
+            .min_h(px(0.))
+            .w_full()
+            .bg(theme::c(p.bg))
+            .child(sidebar)
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .flex_1()
+                    .min_w(px(0.))
+                    .min_h(px(0.))
+                    .child(main),
+            )
+    }
+
+    fn render_main(&mut self, cx: &mut Context<Self>) -> impl IntoElement {
+        let p = self.palette;
+        match self.state.view {
+            View::Packets => self.render_packets(cx).into_any_element(),
+            View::FollowStream => self.render_follow(cx).into_any_element(),
+            View::Files => self.render_files(cx).into_any_element(),
+            View::Analyze => self.render_analyze(cx).into_any_element(),
+            View::Statistics => self.render_tap_list(cx, "Statistics", "stats").into_any_element(),
+            View::Conversations => {
+                self.render_tap_list(cx, "Conversations", "convs").into_any_element()
+            }
+            View::Preferences => self.render_preferences(cx).into_any_element(),
+            View::Filters => self.render_filters(cx).into_any_element(),
+            View::StartCapture => self
+                .placeholder_view(
+                    cx,
+                    "Start capture",
+                    "Live capture is not implemented in the GPUI frontend yet. The Wireshark engine adapter currently reads capture files only; opening a capture file or using Wireshark/tshark for live capture is available.",
+                    Some(Modal::OpenFile),
+                )
+                .into_any_element(),
+            View::ExpertInfo => self
+                .placeholder_view(
+                    cx,
+                    "Expert info",
+                    "The expert-info browser is not implemented yet. Expert severity markers from the engine already colour protocol-tree rows; the aggregated expert table will follow once a bounded engine tap adapter exists.",
+                    None,
+                )
+                .into_any_element(),
+            View::Telephony => self
+                .placeholder_view(
+                    cx,
+                    "Telephony",
+                    "Telephony analysis views are not implemented yet in the GPUI frontend.",
+                    None,
+                )
+                .into_any_element(),
+            View::Wireless => self
+                .placeholder_view(
+                    cx,
+                    "Wireless",
+                    "Wireless analysis views are not implemented yet in the GPUI frontend.",
+                    None,
+                )
+                .into_any_element(),
+            View::Tools => self
+                .placeholder_view(
+                    cx,
+                    "Tools",
+                    "Tooling panels are not implemented yet in the GPUI frontend.",
+                    None,
+                )
+                .into_any_element(),
+            View::IoGraph => self
+                .placeholder_view(
+                    cx,
+                    "I/O graphs",
+                    "I/O graph rendering is not implemented yet in the GPUI frontend.",
+                    None,
+                )
+                .into_any_element(),
+            _ => {
+                let _ = p;
+                self.placeholder_view(cx, "DeepSea", "This view is not implemented yet.", None)
+                    .into_any_element()
+            }
+        }
+    }
+
+    fn placeholder_view(
+        &self,
+        cx: &mut Context<Self>,
+        title: &'static str,
+        text: &'static str,
+        open: Option<Modal>,
+    ) -> impl IntoElement {
+        let p = self.palette;
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(10.))
+            .p(px(20.))
+            .max_w(px(620.))
+            .child(div().font_weight(FontWeight::SEMIBOLD).text_size(px(15.)).child(title))
+            .child(div().text_color(theme::c(p.text_muted)).line_height(px(18.)).child(text))
+            .when_some(open, |d, modal| {
+                d.child(button(&p, "placeholder-open", "Open capture file…", true, cx, move |this, cx| {
+                    this.open_modal(modal, cx);
+                }))
+            })
+    }
+
+    // ---- packet list ----
+
+    fn render_packets(&mut self, cx: &mut Context<Self>) -> impl IntoElement {
+        let p = self.palette;
+        let header = self.render_column_header(cx);
+        let list = self.render_frame_list(cx);
+        let pager = self.render_pager(cx);
+        let lower = self.render_lower_panes(cx);
+        div()
+            .flex()
+            .flex_col()
+            .flex_1()
+            .min_h(px(0.))
+            .w_full()
+            .child(header)
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .flex_1()
+                    .min_h(px(160.))
+                    .bg(theme::c(p.panel))
+                    .child(list),
+            )
+            .child(pager)
+            .child(lower)
+    }
+
+    fn render_column_header(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let p = self.palette;
+        let widths = column_widths(&self.state.columns);
+        let mut row = div()
+            .flex()
+            .flex_row()
+            .items_center()
+            .h(px(26.))
+            .flex_shrink_0()
+            .px(px(8.))
+            .bg(theme::c(p.panel_alt))
+            .border_b_1()
+            .border_color(theme::c(p.border))
+            .text_color(theme::c(p.text_muted))
+            .text_size(px(11.))
+            .font_weight(FontWeight::SEMIBOLD);
+        for (i, col) in self.state.columns.iter().enumerate() {
+            let title = if col.title.is_empty() {
+                format!("Column {}", i + 1)
+            } else {
+                col.title.clone()
+            };
+            let mut cell = div()
+                .overflow_hidden()
+                .whitespace_nowrap()
+                .text_ellipsis()
+                .px(px(4.))
+                .child(SharedString::from(title));
+            cell = match widths.get(i).copied().flatten() {
+                Some(w) => cell.w(px(w)).flex_shrink_0(),
+                None => cell.flex_1().min_w(px(60.)),
+            };
+            row = row.child(cell);
+        }
+        if self.state.columns.is_empty() {
+            row = row.child(
+                div()
+                    .px(px(4.))
+                    .child(if self.state.file_path.is_some() {
+                        "Columns from the engine are not loaded yet"
+                    } else {
+                        "No capture open"
+                    }),
+            );
+        }
+        let _ = cx;
+        row
+    }
+
+    fn render_frame_list(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let count = self.state.page.rows.len();
+        let handle: UniformListScrollHandle = self.scroll_handle.clone();
+        let list = uniform_list(
+            "frame-list",
+            count,
+            cx.processor(move |this: &mut DeepSeaApp, range: Range<usize>, _window, cx| {
+                let p = this.palette;
+                let theme_kind = this.state.theme;
+                let selected = this.state.selection.frame;
+                let widths = column_widths(&this.state.columns);
+                let rows = &this.state.page.rows;
+                let mut out: Vec<gpui::AnyElement> = Vec::with_capacity(range.len());
+                for idx in range {
+                    let Some(row) = rows.get(idx) else { continue };
+                    let (bg, fg) = theme::row_colors(theme_kind, &p, row.bg.as_deref(), row.fg.as_deref());
+                    let is_selected = selected == Some(row.num);
+                    let row_bg = if is_selected { theme::c(p.selection) } else { bg };
+                    let row_fg = if is_selected { theme::c(p.text) } else { fg };
+                    let num = row.num;
+                    let mut r = div()
+                        .id(("frame-row", idx))
+                        .flex()
+                        .flex_row()
+                        .items_center()
+                        .h(px(ROW_H))
+                        .px(px(8.))
+                        .cursor_pointer()
+                        .bg(row_bg)
+                        .text_color(row_fg)
+                        .when(is_selected, |d| d.border_l_2().border_color(theme::c(p.accent)))
+                        .hover(|s| s.bg(theme::c(p.button_hover)))
+                        .on_click(cx.listener(move |this, _: &gpui::ClickEvent, _window, cx| {
+                            this.show_frame(num, cx);
+                        }));
+                    let cell_count = if widths.is_empty() { row.c.len() } else { widths.len().max(row.c.len()) };
+                    for i in 0..cell_count {
+                        let text = row.c.get(i).cloned().unwrap_or_default();
+                        let mut cell = div()
+                            .overflow_hidden()
+                            .whitespace_nowrap()
+                            .text_ellipsis()
+                            .px(px(4.))
+                            .text_size(px(11.))
+                            .font_family(theme::mono_font())
+                            .child(SharedString::from(text));
+                        cell = match widths.get(i).copied().flatten() {
+                            Some(w) => cell.w(px(w)).flex_shrink_0(),
+                            None => cell.flex_1().min_w(px(60.)),
+                        };
+                        r = r.child(cell);
+                    }
+                    out.push(r.into_any_element());
+                }
+                out
+            }),
+        )
+        .track_scroll(&handle);
+        list
+    }
+
+    fn render_pager(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let p = self.palette;
+        let page = &self.state.page;
+        let total = self.state.total_frames();
+        let limit = page.limit.max(1);
+        let start = if page.rows.is_empty() { 0 } else { page.offset + 1 };
+        let end = (page.offset + page.rows.len()).min(total as usize);
+        let prev_enabled = page.offset > 0;
+        let next_enabled = page.has_more;
+        let prev = div()
+            .id("page-prev")
+            .px(px(8.))
+            .py(px(3.))
+            .rounded(px(4.))
+            .bg(theme::c(p.button_bg))
+            .border_1()
+            .border_color(theme::c(p.border))
+            .text_color(theme::c(if prev_enabled { p.text } else { p.text_faint }))
+            .when(prev_enabled, |d| {
+                d.cursor_pointer()
+                    .hover(|s| s.bg(theme::c(p.button_hover)))
+                    .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
+                        this.request_page(-1, cx);
+                    }))
+            })
+            .child("‹ Prev");
+        let next = div()
+            .id("page-next")
+            .px(px(8.))
+            .py(px(3.))
+            .rounded(px(4.))
+            .bg(theme::c(p.button_bg))
+            .border_1()
+            .border_color(theme::c(p.border))
+            .text_color(theme::c(if next_enabled { p.text } else { p.text_faint }))
+            .when(next_enabled, |d| {
+                d.cursor_pointer()
+                    .hover(|s| s.bg(theme::c(p.button_hover)))
+                    .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
+                        this.request_page(1, cx);
+                    }))
+            })
+            .child("Next ›");
+        let goto = div()
+            .id("page-goto")
+            .px(px(8.))
+            .py(px(3.))
+            .rounded(px(4.))
+            .bg(theme::c(p.button_bg))
+            .border_1()
+            .border_color(theme::c(p.border))
+            .when(total > 0, |d| {
+                d.cursor_pointer()
+                    .hover(|s| s.bg(theme::c(p.button_hover)))
+                    .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
+                        if this.state.total_frames() > 0 {
+                            this.open_modal(Modal::GoToFrame, cx);
+                        }
+                    }))
+            })
+            .text_color(theme::c(if total > 0 { p.text } else { p.text_faint }))
+            .child("Go to frame…");
+
+        div()
+            .flex()
+            .flex_row()
+            .items_center()
+            .h(px(30.))
+            .flex_shrink_0()
+            .px(px(10.))
+            .gap(px(8.))
+            .bg(theme::c(p.panel_alt))
+            .border_b_1()
+            .border_color(theme::c(p.border))
+            .text_size(px(11.))
+            .text_color(theme::c(p.text_muted))
+            .child(prev)
+            .child(next)
+            .child(div().flex_1())
+            .child(SharedString::from(format!(
+                "Frames {start}–{end} of {total} · {} per page",
+                limit
+            )))
+            .child(goto)
+    }
+
+    // ---- lower panes: protocol tree + bytes ----
+
+    fn render_lower_panes(&mut self, cx: &mut Context<Self>) -> impl IntoElement {
+        let p = self.palette;
+        div()
+            .flex()
+            .flex_row()
+            .h(px(300.))
+            .flex_shrink_0()
+            .w_full()
+            .border_t_1()
+            .border_color(theme::c(p.border))
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .flex_1()
+                    .min_w(px(0.))
+                    .h_full()
+                    .border_r_1()
+                    .border_color(theme::c(p.border))
+                    .child(self.render_tree_header(cx))
+                    .child(self.render_tree(cx)),
+            )
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .flex_1()
+                    .min_w(px(0.))
+                    .h_full()
+                    .child(self.render_bytes_header())
+                    .child(self.render_bytes(cx)),
+            )
+    }
+
+    fn render_tree_header(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let p = self.palette;
+        let detail = self.state.selection.detail.as_ref();
+        let title = match &self.state.selection.frame {
+            Some(f) => format!("Frame {f} — protocol details"),
+            None => "Protocol details".to_string(),
+        };
+        let mut bar = div()
+            .flex()
+            .flex_row()
+            .items_center()
+            .h(px(26.))
+            .flex_shrink_0()
+            .px(px(8.))
+            .gap(px(6.))
+            .bg(theme::c(p.panel_alt))
+            .border_b_1()
+            .border_color(theme::c(p.border))
+            .text_size(px(11.))
+            .text_color(theme::c(p.text_muted))
+            .child(SharedString::from(title));
+        if let Some(detail) = detail {
+            for follower in detail.followers.iter().take(2) {
+                let protocol = follower.protocol.clone();
+                let filter = follower.filter.clone();
+                bar = bar.child(
+                    div()
+                        .id(SharedString::from(format!("follow-{}", follower.stream)))
+                        .px(px(6.))
+                        .py(px(2.))
+                        .rounded(px(4.))
+                        .bg(theme::c(p.accent_bg))
+                        .text_color(theme::c(p.accent_text))
+                        .cursor_pointer()
+                        .hover(|s| s.bg(theme::c(p.button_hover)))
+                        .on_click(cx.listener(move |this, _: &gpui::ClickEvent, _window, cx| {
+                            this.request_follow(protocol.clone(), filter.clone(), cx);
+                        }))
+                        .child(SharedString::from(format!("Follow {}", follower.protocol))),
+                );
+            }
+        }
+        bar = bar
+            .child(div().flex_1())
+            .child(
+                div()
+                    .id("tree-expand")
+                    .px(px(5.))
+                    .rounded(px(4.))
+                    .cursor_pointer()
+                    .hover(|s| s.bg(theme::c(p.button_hover)))
+                    .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
+                        this.expand_all(cx);
+                    }))
+                    .child("Expand all"),
+            )
+            .child(
+                div()
+                    .id("tree-collapse")
+                    .px(px(5.))
+                    .rounded(px(4.))
+                    .cursor_pointer()
+                    .hover(|s| s.bg(theme::c(p.button_hover)))
+                    .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
+                        this.collapse_all(cx);
+                    }))
+                    .child("Collapse all"),
+            );
+        bar
+    }
+
+    fn render_tree(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let p = self.palette;
+        if self.state.selection.detail.is_none() {
+            let msg = if self.state.selection.loading {
+                "Loading frame details…"
+            } else if self.state.file_path.is_some() {
+                "Select a packet to see its protocol tree"
+            } else {
+                "Open a capture file to inspect packets"
+            };
+            return div()
+                .flex()
+                .flex_1()
+                .items_center()
+                .justify_center()
+                .text_color(theme::c(p.text_faint))
+                .child(msg)
+                .into_any_element();
+        }
+        let rows = self.state.visible_tree();
+        let count = rows.len();
+        let handle: UniformListScrollHandle = self.tree_scroll.clone();
+        let list = uniform_list(
+            "tree-list",
+            count,
+            cx.processor(move |this: &mut DeepSeaApp, range: Range<usize>, _window, cx| {
+                let p = this.palette;
+                let theme_kind = this.state.theme;
+                let rows = this.state.visible_tree();
+                let selected_path = this
+                    .state
+                    .selection
+                    .selected_field
+                    .as_ref()
+                    .map(|f| f.path.clone());
+                let mut out: Vec<gpui::AnyElement> = Vec::with_capacity(range.len());
+                for idx in range {
+                    let Some(row) = rows.get(idx) else { continue };
+                    let is_selected = selected_path.as_deref() == Some(row.path.as_slice());
+                    let bg = if is_selected { theme::c(p.selection) } else { theme::c(p.panel) };
+                    let mut fg = theme::c(p.text);
+                    if row.is_generated {
+                        fg = theme::c(p.text_faint);
+                    }
+                    if let Some(sev) = &row.severity {
+                        let s = sev.to_lowercase();
+                        if s.contains("error") {
+                            fg = theme::c(p.red);
+                        } else if s.contains("warn") {
+                            fg = theme::c(p.amber);
+                        } else if s.contains("note") || s.contains("chat") {
+                            fg = theme::c(p.accent);
+                        }
+                    }
+                    let _ = theme_kind;
+                    let path = row.path.clone();
+                    let path_toggle = row.path.clone();
+                    let has_children = row.has_children;
+                    let expanded = row.expanded;
+                    let chevron = if has_children {
+                        if expanded { "chevron_down" } else { "chevron_right" }
+                    } else {
+                        "dot"
+                    };
+                    let icon_color = if has_children { p.text_muted } else { p.border };
+                    let indent = 6. + row.depth as f32 * 14.;
+                    let toggle = div()
+                        .id(SharedString::from(format!("tree-toggle-{}", idx)))
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .w(px(16.))
+                        .h(px(TREE_ROW_H))
+                        .flex_shrink_0()
+                        .when(has_children, |d| {
+                            d.cursor_pointer()
+                                .hover(|s| s.bg(theme::c(p.button_hover)))
+                        })
+                        .on_click(cx.listener(move |this, _: &gpui::ClickEvent, _window, cx| {
+                            if has_children {
+                                cx.stop_propagation();
+                                this.tree_toggle(path_toggle.clone(), cx);
+                            }
+                        }))
+                        .child(icon_el(chevron, icon_color, 12.));
+                    let label = div()
+                        .flex_1()
+                        .min_w(px(0.))
+                        .overflow_hidden()
+                        .whitespace_nowrap()
+                        .text_ellipsis()
+                        .text_size(px(11.))
+                        .when(row.is_proto, |d| d.font_weight(FontWeight::SEMIBOLD))
+                        .child(SharedString::from(row.label.clone()));
+                    let element = div()
+                        .id(("tree-row", idx))
+                        .flex()
+                        .flex_row()
+                        .items_center()
+                        .h(px(TREE_ROW_H))
+                        .pl(px(indent))
+                        .pr(px(8.))
+                        .bg(bg)
+                        .text_color(fg)
+                        .cursor_pointer()
+                        .hover(|s| s.bg(theme::c(p.button_hover)))
+                        .on_click(cx.listener(move |this, _: &gpui::ClickEvent, _window, cx| {
+                            this.tree_select(path.clone(), cx);
+                        }))
+                        .child(toggle)
+                        .child(label);
+                    out.push(element.into_any_element());
+                }
+                out
+            }),
+        )
+        .track_scroll(&handle);
+        div().flex().flex_col().flex_1().min_h(px(0.)).child(list).into_any_element()
+    }
+
+    fn render_bytes_header(&self) -> impl IntoElement {
+        let p = self.palette;
+        let len = self
+            .state
+            .selection
+            .detail
+            .as_ref()
+            .map(|d| d.bytes.len())
+            .unwrap_or(0);
+        let label = if len > 0 {
+            format!("Packet bytes — {len} bytes")
+        } else {
+            "Packet bytes".to_string()
+        };
+        div()
+            .flex()
+            .flex_row()
+            .items_center()
+            .h(px(26.))
+            .flex_shrink_0()
+            .px(px(8.))
+            .bg(theme::c(p.panel_alt))
+            .border_b_1()
+            .border_color(theme::c(p.border))
+            .text_size(px(11.))
+            .text_color(theme::c(p.text_muted))
+            .child(SharedString::from(label))
+    }
+
+    fn render_bytes(&mut self, cx: &mut Context<Self>) -> impl IntoElement {
+        let p = self.palette;
+        let detail = self.state.selection.detail.as_ref();
+        let bytes_len = detail.map(|d| d.bytes.len()).unwrap_or(0);
+        if bytes_len == 0 {
+            return div()
+                .flex()
+                .flex_1()
+                .items_center()
+                .justify_center()
+                .text_color(theme::c(p.text_faint))
+                .child(if self.state.selection.detail.is_some() {
+                    "This frame has no captured bytes"
+                } else {
+                    "No packet selected"
+                })
+                .into_any_element();
+        }
+        let row_count = (bytes_len + 15) / 16;
+        let handle = self
+            .bytes_scroll
+            .entry(self.state.selection.frame.unwrap_or(0).to_string())
+            .or_insert_with(UniformListScrollHandle::new)
+            .clone();
+        let list = uniform_list(
+            "bytes-list",
+            row_count,
+            cx.processor(move |this: &mut DeepSeaApp, range: Range<usize>, _window, _cx| {
+                let p = this.palette;
+                let highlights = this.state.byte_highlights();
+                let detail: Option<&FrameDetail> = this.state.selection.detail.as_ref();
+                let bytes = detail.map(|d| d.bytes.as_slice()).unwrap_or(&[]);
+                let mut out: Vec<gpui::AnyElement> = Vec::with_capacity(range.len());
+                for row_idx in range {
+                    let start = row_idx * 16;
+                    if start >= bytes.len() {
+                        continue;
+                    }
+                    let end = (start + 16).min(bytes.len());
+                    let mut hex = div()
+                        .flex()
+                        .flex_row()
+                        .flex_shrink_0()
+                        .gap(px(1.));
+                    let mut ascii = div()
+                        .flex()
+                        .flex_row()
+                        .flex_shrink_0()
+                        .gap(px(1.));
+                    for offset in start..end {
+                        let b = bytes[offset];
+                        let highlighted = highlights
+                            .iter()
+                            .any(|(s, l)| (offset as u32) >= *s && (offset as u32) < s.saturating_add(*l));
+                        let cell_bg = if highlighted { theme::c(p.accent_bg) } else { theme::c(p.panel) };
+                        let cell_fg = if highlighted { theme::c(p.accent_text) } else { theme::c(p.text) };
+                        hex = hex.child(
+                            div()
+                                .px(px(2.))
+                                .rounded(px(2.))
+                                .bg(cell_bg)
+                                .text_color(cell_fg)
+                                .text_size(px(11.))
+                                .font_family(theme::mono_font())
+                                .child(SharedString::from(format!("{b:02x}"))),
+                        );
+                        let ch = if (0x20..=0x7e).contains(&b) { b as char } else { '.' };
+                        ascii = ascii.child(
+                            div()
+                                .px(px(2.))
+                                .rounded(px(2.))
+                                .bg(cell_bg)
+                                .text_color(cell_fg)
+                                .text_size(px(11.))
+                                .font_family(theme::mono_font())
+                                .child(SharedString::from(ch.to_string())),
+                        );
+                    }
+                    let row = div()
+                        .flex()
+                        .flex_row()
+                        .items_center()
+                        .h(px(20.))
+                        .px(px(8.))
+                        .gap(px(10.))
+                        .child(
+                            div()
+                                .w(px(52.))
+                                .flex_shrink_0()
+                                .text_color(theme::c(p.text_faint))
+                                .text_size(px(11.))
+                                .font_family(theme::mono_font())
+                                .child(SharedString::from(format!("{start:04x}"))),
+                        )
+                        .child(hex)
+                        .child(div().w(px(8.)).flex_shrink_0())
+                        .child(ascii);
+                    out.push(row.into_any_element());
+                }
+                out
+            }),
+        )
+        .track_scroll(&handle);
+        div().flex().flex_col().flex_1().min_h(px(0.)).child(list).into_any_element()
+    }
+
+    // ---- secondary views ----
+
+    fn render_follow(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let p = self.palette;
+        let mut col = div()
+            .flex()
+            .flex_col()
+            .flex_1()
+            .min_h(px(0.))
+            .p(px(16.))
+            .gap(px(10.));
+        col = col.child(
+            div()
+                .flex()
+                .flex_row()
+                .items_center()
+                .justify_between()
+                .child(
+                    div()
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .text_size(px(14.))
+                        .child("Follow stream"),
+                )
+                .child(button(&p, "follow-back", "Back to packets", false, cx, |this, cx| {
+                    this.state.view = View::Packets;
+                    cx.notify();
+                })),
+        );
+        if let Some((protocol, filter)) = &self.follow_target {
+            col = col.child(
+                div()
+                    .text_color(theme::c(p.text_muted))
+                    .text_size(px(11.))
+                    .child(SharedString::from(format!("Protocol {protocol} · filter {filter}"))),
+            );
+        }
+        if self.follow_loading {
+            col = col.child(
+                div()
+                    .text_color(theme::c(p.text_muted))
+                    .child("Reading stream from the engine…"),
+            );
+            return col;
+        }
+        match &self.follow_result {
+            None => {
+                col = col.child(
+                    div()
+                        .text_color(theme::c(p.text_faint))
+                        .child("Select a frame with a followable stream and click Follow, or choose this view after following."),
+                );
+            }
+            Some(Err(e)) => {
+                col = col.child(div().text_color(theme::c(p.red)).child(SharedString::from(e.clone())));
+            }
+            Some(Ok(result)) => {
+                col = col.child(
+                    div()
+                        .flex()
+                        .flex_row()
+                        .gap(px(16.))
+                        .text_size(px(11.))
+                        .text_color(theme::c(p.text_muted))
+                        .child(SharedString::from(format!(
+                            "Client {}:{} · {} bytes",
+                            result.chost, result.cport, result.cbytes
+                        )))
+                        .child(SharedString::from(format!(
+                            "Server {}:{} · {} bytes",
+                            result.shost, result.sport, result.sbytes
+                        ))),
+                );
+                if result.payloads.is_empty() {
+                    col = col.child(
+                        div()
+                            .text_color(theme::c(p.text_muted))
+                            .child("The engine returned no payload records for this stream. (sharkd's UDP follow currently tracks only stream 0.)"),
+                    );
+                }
+                let mut stream = div()
+                    .id("follow-stream")
+                    .flex()
+                    .flex_col()
+                    .flex_1()
+                    .min_h(px(0.))
+                    .overflow_y_scroll()
+                    .gap(px(2.))
+                    .p(px(8.))
+                    .rounded(px(6.))
+                    .bg(theme::c(p.panel))
+                    .border_1()
+                    .border_color(theme::c(p.border));
+                for payload in &result.payloads {
+                    let (color, tag) = if payload.server {
+                        (p.accent_text, "S→C")
+                    } else {
+                        (p.green, "C→S")
+                    };
+                    let text = String::from_utf8_lossy(&payload.data);
+                    let printable: String = text
+                        .chars()
+                        .map(|c| if c.is_control() && c != '\n' && c != '\r' && c != '\t' { '.' } else { c })
+                        .collect();
+                    stream = stream.child(
+                        div()
+                            .flex()
+                            .flex_row()
+                            .gap(px(8.))
+                            .child(
+                                div()
+                                    .w(px(36.))
+                                    .flex_shrink_0()
+                                    .text_size(px(10.))
+                                    .text_color(theme::c(p.text_faint))
+                                    .child(SharedString::from(tag)),
+                            )
+                            .child(
+                                div()
+                                    .flex_1()
+                                    .min_w(px(0.))
+                                    .text_size(px(11.))
+                                    .font_family(theme::mono_font())
+                                    .text_color(theme::c(color))
+                                    .whitespace_normal()
+                                    .child(SharedString::from(printable)),
+                            ),
+                    );
+                }
+                col = col.child(stream);
+            }
+        }
+        col
+    }
+
+    fn render_files(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let p = self.palette;
+        let mut col = div()
+            .flex()
+            .flex_col()
+            .flex_1()
+            .min_h(px(0.))
+            .p(px(16.))
+            .gap(px(10.));
+        col = col.child(
+            div()
+                .flex()
+                .flex_row()
+                .items_center()
+                .justify_between()
+                .child(div().font_weight(FontWeight::SEMIBOLD).text_size(px(14.)).child("Capture files"))
+                .child(button(&p, "files-open", "Open capture…", true, cx, |this, cx| {
+                    this.open_modal(Modal::OpenFile, cx);
+                })),
+        );
+        if let (Some(path), Some(status)) = (&self.state.file_path, &self.state.status) {
+            col = col.child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap(px(3.))
+                    .p(px(10.))
+                    .rounded(px(6.))
+                    .bg(theme::c(p.panel))
+                    .border_1()
+                    .border_color(theme::c(p.border))
+                    .text_size(px(11.))
+                    .child(SharedString::from(format!("Open: {path}")))
+                    .child(SharedString::from(format!(
+                        "{} frames · duration {:.3}s{}",
+                        status.frames,
+                        status.duration,
+                        status
+                            .filesize
+                            .map(|s| format!(" · {s} bytes"))
+                            .unwrap_or_default()
+                    ))),
+            );
+        }
+        col = col.child(
+            div()
+                .text_color(theme::c(p.text_muted))
+                .text_size(px(11.))
+                .child("Recent files"),
+        );
+        if self.state.recent_files.is_empty() {
+            col = col.child(
+                div()
+                    .text_color(theme::c(p.text_faint))
+                    .child("No recent captures yet."),
+            );
+        }
+        for (i, path) in self.state.recent_files.iter().enumerate() {
+            let path_owned = path.clone();
+            col = col.child(
+                div()
+                    .id(SharedString::from(format!("files-recent-{i}")))
+                    .px(px(8.))
+                    .py(px(5.))
+                    .rounded(px(4.))
+                    .cursor_pointer()
+                    .hover(|s| s.bg(theme::c(p.button_hover)))
+                    .text_color(theme::c(p.accent_text))
+                    .whitespace_nowrap()
+                    .text_ellipsis()
+                    .on_click(cx.listener(move |this, _: &gpui::ClickEvent, _window, cx| {
+                        this.open_path(path_owned.clone(), cx);
+                    }))
+                    .child(SharedString::from(path.clone())),
+            );
+        }
+        col
+    }
+
+    fn render_analyze(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let p = self.palette;
+        let mut col = div()
+            .flex()
+            .flex_col()
+            .flex_1()
+            .min_h(px(0.))
+            .p(px(16.))
+            .gap(px(10.));
+        col = col.child(
+            div()
+                .flex()
+                .flex_row()
+                .items_center()
+                .justify_between()
+                .child(div().font_weight(FontWeight::SEMIBOLD).text_size(px(14.)).child("Analyze"))
+                .child(button(&p, "analyze-refresh", "Refresh", false, cx, |this, cx| {
+                    this.request_analyse(cx);
+                })),
+        );
+        if self.state.file_path.is_none() {
+            col = col.child(
+                div()
+                    .text_color(theme::c(p.text_faint))
+                    .child("Open a capture file to analyze its protocols."),
+            );
+            return col;
+        }
+        match &self.state.analyse {
+            None => {
+                col = col.child(
+                    div()
+                        .text_color(theme::c(p.text_muted))
+                        .child("Analysis has not been loaded yet."),
+                );
+            }
+            Some(a) => {
+                col = col.child(
+                    div()
+                        .flex()
+                        .flex_row()
+                        .gap(px(16.))
+                        .text_size(px(11.))
+                        .text_color(theme::c(p.text_muted))
+                        .child(SharedString::from(format!("{} frames", a.frames)))
+                        .child(SharedString::from(format!("{} protocols in tree", a.protocols.len())))
+                        .child(SharedString::from(format!("first {:.3}s · last {:.3}s", a.first, a.last))),
+                );
+                let mut list = div()
+                    .id("analyze-protocols")
+                    .flex()
+                    .flex_col()
+                    .flex_1()
+                    .min_h(px(0.))
+                    .overflow_y_scroll()
+                    .gap(px(2.));
+                for (i, proto) in a.protocols.iter().enumerate() {
+                    list = list.child(
+                        div()
+                            .id(("analyze-proto", i))
+                            .px(px(8.))
+                            .py(px(3.))
+                            .rounded(px(4.))
+                            .text_size(px(11.))
+                            .child(SharedString::from(proto.clone())),
+                    );
+                }
+                col = col.child(list);
+            }
+        }
+        col
+    }
+
+    fn render_tap_list(&self, cx: &mut Context<Self>, title: &'static str, kind: &'static str) -> impl IntoElement {
+        let p = self.palette;
+        let mut col = div()
+            .flex()
+            .flex_col()
+            .flex_1()
+            .min_h(px(0.))
+            .p(px(16.))
+            .gap(px(10.));
+        col = col.child(div().font_weight(FontWeight::SEMIBOLD).text_size(px(14.)).child(title));
+        col = col.child(
+            div()
+                .text_color(theme::c(p.text_muted))
+                .text_size(px(11.))
+                .child("Tap output tables are not implemented yet; the list below shows the taps the engine advertises."),
+        );
+        if self.info_loading && self.info.is_none() {
+            col = col.child(div().text_color(theme::c(p.text_muted)).child("Querying engine…"));
+        }
+        if let Some(err) = &self.info_error {
+            col = col.child(div().text_color(theme::c(p.red)).child(SharedString::from(err.clone())));
+        }
+        if let Some(info) = &self.info {
+            let taps = if kind == "convs" { &info.convs } else { &info.stats };
+            if taps.is_empty() {
+                col = col.child(
+                    div()
+                        .text_color(theme::c(p.text_faint))
+                        .child("The engine advertised no entries for this category."),
+                );
+            }
+            let mut list = div()
+                .id(SharedString::from(format!("tap-list-{kind}")))
+                .flex()
+                .flex_col()
+                .flex_1()
+                .min_h(px(0.))
+                .overflow_y_scroll()
+                .gap(px(2.));
+            for (i, tap) in taps.iter().enumerate() {
+                let label = if tap.name.is_empty() { tap.tap.clone() } else { tap.name.clone() };
+                list = list.child(
+                    div()
+                        .id(SharedString::from(format!("tap-{kind}-{i}")))
+                        .px(px(8.))
+                        .py(px(3.))
+                        .rounded(px(4.))
+                        .text_size(px(11.))
+                        .text_color(theme::c(p.text_muted))
+                        .child(SharedString::from(label)),
+                );
+            }
+            col = col.child(list);
+        }
+        col
+    }
+
+    fn render_preferences(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let p = self.palette;
+        let engine_version = self
+            .info
+            .as_ref()
+            .map(|i| i.version.clone())
+            .filter(|v| !v.is_empty())
+            .unwrap_or_else(|| "not connected".into());
+        let mut col = div()
+            .flex()
+            .flex_col()
+            .flex_1()
+            .min_h(px(0.))
+            .p(px(16.))
+            .gap(px(10.));
+        col = col.child(div().font_weight(FontWeight::SEMIBOLD).text_size(px(14.)).child("Preferences"));
+        col = col.child(
+            div()
+                .flex()
+                .flex_row()
+                .items_center()
+                .gap(px(10.))
+                .child("Appearance")
+                .child(button(&p, "prefs-theme", "Toggle light/dark", false, cx, |this, cx| {
+                    this.toggle_theme(cx);
+                }))
+                .child(
+                    div()
+                        .text_color(theme::c(p.text_muted))
+                        .child(SharedString::from(format!("current: {}", self.state.theme.as_str()))),
+                ),
+        );
+        col = col.child(
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(3.))
+                .text_size(px(11.))
+                .text_color(theme::c(p.text_muted))
+                .child(SharedString::from(format!("Engine: {}", crate::worker::resolve_engine_program().display())))
+                .child(SharedString::from(format!("Engine version: {engine_version}")))
+                .child("Transport: sharkd over stdio (no network listener)")
+                .child("Frontend: Rust + GPUI 0.3.0"),
+        );
+        if !self.state.columns.is_empty() {
+            col = col.child(
+                div()
+                    .text_color(theme::c(p.text_muted))
+                    .text_size(px(11.))
+                    .child(SharedString::from(format!(
+                        "Columns: {}",
+                        self.state
+                            .columns
+                            .iter()
+                            .map(|c| c.title.clone())
+                            .collect::<Vec<_>>()
+                            .join(", ")
+                    ))),
+            );
+        }
+        col
+    }
+
+    fn render_filters(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let p = self.palette;
+        let state = match &self.state.filter_state {
+            FilterState::Idle => "Idle".to_string(),
+            FilterState::Valid => "Valid".to_string(),
+            FilterState::Warning(w) => format!("Warning: {w}"),
+            FilterState::Invalid(m) => format!("Invalid: {m}"),
+        };
+        let _ = cx;
+        div()
+            .flex()
+            .flex_col()
+            .flex_1()
+            .min_h(px(0.))
+            .p(px(16.))
+            .gap(px(10.))
+            .child(div().font_weight(FontWeight::SEMIBOLD).text_size(px(14.)).child("Filters & coloring"))
+            .child(
+                div()
+                    .text_size(px(11.))
+                    .text_color(theme::c(p.text_muted))
+                    .child(SharedString::from(format!(
+                        "Applied filter: {}",
+                        if self.state.applied_filter.is_empty() {
+                            "(none)".to_string()
+                        } else {
+                            self.state.applied_filter.clone()
+                        }
+                    ))),
+            )
+            .child(
+                div()
+                    .text_size(px(11.))
+                    .text_color(theme::c(p.text_muted))
+                    .child(SharedString::from(format!("Filter state: {state}"))),
+            )
+            .child(
+                div()
+                    .text_size(px(11.))
+                    .text_color(theme::c(p.text_faint))
+                    .child(SharedString::from(format!(
+                        "Known display-filter fields from engine: {}",
+                        self.info.as_ref().map(|i| i.ftypes.len()).unwrap_or(0)
+                    ))),
+            )
+            .child(
+                div()
+                    .text_size(px(11.))
+                    .text_color(theme::c(p.text_faint))
+                    .child("Custom coloring rules are not implemented yet; engine row colours (fg/bg) are applied verbatim in the packet list."),
+            )
+    }
+}
+
+/// Fixed widths for the well-known default columns; `None` means flexible.
+fn column_widths(columns: &[ColumnInfo]) -> Vec<Option<f32>> {
+    if columns.is_empty() {
+        return Vec::new();
+    }
+    let mut widths: Vec<Option<f32>> = columns
+        .iter()
+        .map(|col| {
+            let t = col.title.to_lowercase();
+            if t == "no." || t == "no" || t == "#" {
+                Some(54.)
+            } else if t.contains("time") {
+                Some(96.)
+            } else if t.contains("source") || t.contains("destination") {
+                Some(150.)
+            } else if t.contains("protocol") {
+                Some(78.)
+            } else if t.contains("length") || t.contains("len") {
+                Some(64.)
+            } else {
+                None
+            }
+        })
+        .collect();
+    if !widths.iter().any(|w| w.is_none()) {
+        if let Some(last) = widths.last_mut() {
+            *last = None;
+        }
+    }
+    widths
+}
+
+#[allow(dead_code)]
+fn _assert_state(_: &WorkbenchState) {}
