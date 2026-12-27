@@ -1,12 +1,12 @@
 # DeepSea GPUI 实施任务拆分
 
-本清单是 Q1–Q41 [总规范](../doc/deepsea/gpui/spec/UI-SPEC.md) 的 GitHub Issue 映射。各任务使用真实引擎、固定依赖和原版功能矩阵验证。先交付独立可运行的增量，剩余工作继续逐项核对。
+本清单是 Q1–Q41 [总规范](https://github.com/unraveltao/DeepSea/blob/1736816296bffba41915995552681d5a72fe08cf/doc/deepsea/gpui/spec/UI-SPEC.md) 的 GitHub Issue 映射。各任务使用真实引擎、固定依赖和原版功能矩阵验证。先交付独立可运行的增量，剩余工作继续逐项核对。
 
 | ID | 模块 | GP 任务 | Q 决策 | 依赖 |
 |---|---|---|---|---|
 | UI-01 | 引擎、会话与统一命令层 | GP-001, GP-002, GP-015 | Q1, Q9, Q31–Q35, Q37 | 无 |
 | UI-02 | 一体式标题栏、窗口、主题与品牌 | GP-003, GP-017 | Q1, Q3, Q4, Q36, Q38–Q40 | UI-01 |
-| UI-03 | 布局、简洁/专业/专注与持久化个性化 | GP-003, GP-006, GP-014, GP-017 | Q2, Q3, Q8, Q38–Q41 | UI-01, UI-02 |
+| UI-03 | 布局、简洁与专注、扩展工具栏及个性化 | GP-003, GP-006, GP-014, GP-017 | Q2, Q3, Q8, Q38–Q41 | UI-01, UI-02 |
 | UI-04 | 抓包列表、虚拟滚动、过滤器及命令搜索 | GP-006, GP-007, GP-015, GP-016 | Q4, Q5, Q9–Q12, Q32–Q34, Q38 | UI-01, UI-02 |
 | UI-05 | 协议树、Hex/ASCII、字段上下文和图示 | GP-008, GP-015 | Q6, Q7, Q13, Q33, Q35 | UI-01, UI-04 |
 | UI-06 | 捕获首页、接口、实时捕获与配置 | GP-004, GP-005, GP-007 | Q11, Q23, Q29, Q32, Q34 | UI-01, UI-04 |
@@ -29,7 +29,7 @@ GPUI 原生窗口一体化顶栏、菜单按钮与 Alt 唤出、窗口控制、�
 
 **验收** Windows 原生拖动、双击、Snap、系统菜单、缩放、焦点/无障碍及不同 DPI；Linux fallback；16–256px 图标检查、双主题实机对照。
 
-## UI-03 · 布局、简洁/专业/专注与持久化个性化
+## UI-03 · 布局、简洁与专注、扩展工具栏及个性化
 
 A/B/C/D 和其他原版布局、splitters、菜单/工具栏/侧栏模式、密度、预设与独立自定义、保存恢复。
 
@@ -91,7 +91,7 @@ VoIP/SIP/信令、RTP 丢包抖动/波形/播放器/导出、WLAN、Bluetooth De
 
 本地或模拟截图仅供设计对照。每项实际验收须更新 [功能保全矩阵](../doc/deepsea/gpui/FEATURE-PARITY.md)、报告和对应提交。
 
-UI-02、UI-03、UI-12 以 [三模式 × 双主题定稿](../doc/deepsea/gpui/spec/design/integrated-titlebar-modes.png) 为新增视觉基准，逐项验证窗口系统行为和切换时捕获/选择/过滤状态不变，交付六套原生 Windows 实机截图。
+UI-02、UI-03、UI-12 保留[早期三模式概念图](https://github.com/unraveltao/DeepSea/blob/1736816296bffba41915995552681d5a72fe08cf/doc/deepsea/gpui/spec/design/integrated-titlebar-modes.png)供追溯。按后续确认，简洁默认单行，双行由独立的 Extended Toolbar 开关控制，侧栏宽度单独设置。Professional 仅用于读取旧配置。验收覆盖简洁、简洁加扩展工具栏和专注各自的深浅主题，逐项核对窗口行为、捕获、选择与过滤状态。
 
 ## GitHub Issue 正式编号
 
@@ -116,7 +116,7 @@ UI-02、UI-03、UI-12 以 [三模式 × 双主题定稿](../doc/deepsea/gpui/spe
 
 ## 性能与页面对照补充
 
-以 [专项验收规范](../doc/deepsea/gpui/spec/PERFORMANCE-ACCEPTANCE.md) 为验收条件。#2/#5/#6/#7/#9 分别提交引擎与任务、列表过滤、树/字节、捕获、图表的性能及正确性证据；#13 整合原版与 GPUI 同机同状态对照、10 万/100 万公开样本原始测量记录、28 屏和六套模式截图。#3/#4 优先交付一体标题栏、模式与主题切换和实际 Windows 验收截图。
+工作台界面经用户验收后，再以 [专项验收规范](https://github.com/unraveltao/DeepSea/blob/1736816296bffba41915995552681d5a72fe08cf/doc/deepsea/gpui/spec/PERFORMANCE-ACCEPTANCE.md) 为验收条件。#2/#5/#6/#7/#9 分别提交引擎与任务、列表过滤、树/字节、捕获、图表的性能及正确性证据；#13 整合原版与 GPUI 同机同状态对照、10 万/100 万公开样本原始测量记录、28 屏和六套模式截图。#3/#4 优先交付一体标题栏、模式与主题切换和实际 Windows 验收截图。
 
 ## 实施进度（2026-12-27，审阅代码冻结于 `32fcc69`）
 

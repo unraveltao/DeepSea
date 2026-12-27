@@ -6,10 +6,10 @@
 
 DeepSea is a native Windows/Linux network analysis workbench that reuses the
 Wireshark v5.0.1 engine (`sharkd`, epan, wiretap, dumpcap) through a Rust + GPUI
-frontend. This branch carries the GPUI preview on Wireshark 5.0.1. It keeps the
-upstream dissectors, file formats, profiles, plugins, menus and shortcuts
-compatible. The Qt build in this tree remains the upstream reference; the GPUI
-frontend is developed incrementally on `deepsea/gpui-development`.
+frontend. The GPUI preview opens capture files and uses the upstream engine
+for dissection and filtering. Full file format, profile, plugin, menu and
+shortcut compatibility is a migration goal. See the [feature register](doc/deepsea/gpui/FEATURE-PARITY.md)
+for individual checks. The Qt build remains the upstream reference.
 
 ![DeepSea GPUI Simple view on Windows, Porcelain theme](doc/deepsea/gpui/acceptance/32fcc69/simple-light.png)
 
@@ -27,8 +27,9 @@ and the task book in [tasks/gpui-todo.md](tasks/gpui-todo.md).
 ### Build and run the GPUI frontend
 
 The frontend lives in `gpui/` and is pinned to Rust 1.101.0 and GPUI 0.3.0
-(`gpui/rust-toolchain.toml`, `gpui/Cargo.lock`). Use a separate target
-directory and one compiler job on small machines:
+(`gpui/rust-toolchain.toml`, `gpui/Cargo.lock`). Start each example at the
+repository root. The offline commands require cached dependencies. Set the
+target and engine paths for your machine. These examples use one compiler job.
 
 ```sh
 cd gpui
@@ -51,10 +52,9 @@ DEEPSEA_SHARKD=/path/to/wireshark/run/sharkd CARGO_TARGET_DIR=/path/to/deepsea-t
   cargo test --offline --locked --workspace -j 1 -- --test-threads=1
 ```
 
-On Windows, run the same two commands in an x64 MSVC shell with
-`DEEPSEA_SHARKD` pointing to the matching Wireshark 5.0.1 `sharkd.exe`; add
-`--release` to build the release executable used for the 32fcc69 acceptance
-record. Reject any skipped real-engine test.
+On Windows, set `DEEPSEA_SHARKD` to the matching Wireshark 5.0.1 `sharkd.exe`
+and follow the [x64 MSVC release build and test commands](doc/deepsea/gpui/acceptance/32fcc69/README.md#build-and-artifact-identity).
+Check that all real-engine tests ran.
 
 ### Quick start with the sample capture
 
@@ -134,9 +134,11 @@ is scoped: it passes the tested toolbar and packet-grid cases at 150% DPI
 observations), but design parity and Wireshark parity remain open. Top-right
 layout/sidebar/mode controls, menu presentation, sidebar dimensions,
 detail-tree columns and the status bar still differ; the requested 22/26/30
-density set does not match the current 26/30/34; narrow-window clipping, other
-DPI values, physical touchpad, Snap layouts, accessibility, Npcap capture,
-performance and full per-action parity are unverified. See
+density set does not match the current 26/30/34. At 960 × 680 the right edge
+of the ASCII pane clips. Focus can show a partial first protocol-tree row.
+This build still uses the earlier logo. Other DPI values, physical touchpad,
+Snap layouts, accessibility, Npcap capture, performance and full per-action
+parity remain unverified. See
 [doc/deepsea/gpui/STATUS.md](doc/deepsea/gpui/STATUS.md).
 
 ### Data, profiles and attribution
