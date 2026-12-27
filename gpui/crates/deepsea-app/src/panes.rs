@@ -16,6 +16,14 @@ use crate::theme;
 const ROW_H: f32 = 24.;
 const TREE_ROW_H: f32 = 22.;
 
+fn truncate_label(label: &str, max: usize) -> String {
+    if label.len() <= max {
+        label.to_string()
+    } else {
+        format!("{}…", &label[..max.saturating_sub(1)])
+    }
+}
+
 impl DeepSeaApp {
     pub(crate) fn render_body(&mut self, cx: &mut Context<Self>) -> impl IntoElement {
         let p = self.palette;
@@ -153,6 +161,7 @@ impl DeepSeaApp {
                     .flex_col()
                     .flex_1()
                     .min_h(px(160.))
+                    .min_w(px(0.))
                     .bg(theme::c(p.panel))
                     .child(list),
             )
@@ -266,10 +275,16 @@ impl DeepSeaApp {
                 out
             }),
         )
-        .track_scroll(&handle);
-        list
+        .track_scroll(&handle)
+        .size_full();
+        div()
+            .flex()
+            .flex_col()
+            .flex_1()
+            .min_h(px(0.))
+            .child(list)
+            .into_any_element()
     }
-
     fn render_pager(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let p = self.palette;
         let page = &self.state.page;
@@ -579,7 +594,8 @@ impl DeepSeaApp {
                 out
             }),
         )
-        .track_scroll(&handle);
+        .track_scroll(&handle)
+        .size_full();
         div().flex().flex_col().flex_1().min_h(px(0.)).child(list).into_any_element()
     }
 
@@ -593,7 +609,16 @@ impl DeepSeaApp {
             .map(|d| d.bytes.len())
             .unwrap_or(0);
         let label = if len > 0 {
-            format!("Packet bytes — {len} bytes")
+            match &self.state.selection.selected_field {
+                Some(field) => match field.range {
+                    Some((start, length)) => format!(
+                        "Packet bytes — {len} bytes · {} (offset 0x{start:04x}, {length} bytes)",
+                        truncate_label(&field.label, 42)
+                    ),
+                    None => format!("Packet bytes — {len} bytes · {} (no byte range)", truncate_label(&field.label, 42)),
+                },
+                None => format!("Packet bytes — {len} bytes"),
+            }
         } else {
             "Packet bytes".to_string()
         };
@@ -639,7 +664,7 @@ impl DeepSeaApp {
         let list = uniform_list(
             "bytes-list",
             row_count,
-            cx.processor(move |this: &mut DeepSeaApp, range: Range<usize>, _window, _cx| {
+            cx.processor(move |this: &mut DeepSeaApp, range: Range<usize>, _window, cx| {
                 let p = this.palette;
                 let highlights = this.state.byte_highlights();
                 let detail: Option<&FrameDetail> = this.state.selection.detail.as_ref();
@@ -670,23 +695,33 @@ impl DeepSeaApp {
                         let cell_fg = if highlighted { theme::c(p.accent_text) } else { theme::c(p.text) };
                         hex = hex.child(
                             div()
+                                .id(SharedString::from(format!("hex-{offset}")))
                                 .px(px(2.))
                                 .rounded(px(2.))
                                 .bg(cell_bg)
                                 .text_color(cell_fg)
                                 .text_size(px(11.))
                                 .font_family(theme::mono_font())
+                                .cursor_pointer()
+                                .on_click(cx.listener(move |this, _: &gpui::ClickEvent, _window, cx| {
+                                    this.select_byte(offset as u32, cx);
+                                }))
                                 .child(SharedString::from(format!("{b:02x}"))),
                         );
                         let ch = if (0x20..=0x7e).contains(&b) { b as char } else { '.' };
                         ascii = ascii.child(
                             div()
+                                .id(SharedString::from(format!("ascii-{offset}")))
                                 .px(px(2.))
                                 .rounded(px(2.))
                                 .bg(cell_bg)
                                 .text_color(cell_fg)
                                 .text_size(px(11.))
                                 .font_family(theme::mono_font())
+                                .cursor_pointer()
+                                .on_click(cx.listener(move |this, _: &gpui::ClickEvent, _window, cx| {
+                                    this.select_byte(offset as u32, cx);
+                                }))
                                 .child(SharedString::from(ch.to_string())),
                         );
                     }
@@ -714,7 +749,8 @@ impl DeepSeaApp {
                 out
             }),
         )
-        .track_scroll(&handle);
+        .track_scroll(&handle)
+        .size_full();
         div().flex().flex_col().flex_1().min_h(px(0.)).child(list).into_any_element()
     }
 

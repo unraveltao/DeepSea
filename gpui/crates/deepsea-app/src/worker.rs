@@ -43,6 +43,10 @@ pub enum Request {
         generation: u64,
         path: Vec<usize>,
     },
+    SelectByte {
+        generation: u64,
+        offset: u32,
+    },
     ToggleExpanded {
         generation: u64,
         path: Vec<usize>,
@@ -84,6 +88,7 @@ pub enum Origin {
     GoToFrame,
     Frame,
     Tree,
+    Byte,
 }
 
 #[derive(Debug)]
@@ -238,6 +243,10 @@ fn handle(session: &mut Session, request: Request) -> Event {
         Request::SelectTreePath { generation, path } => {
             session.select_tree_path(&path);
             state_event(generation, Origin::Tree, session)
+        }
+        Request::SelectByte { generation, offset } => {
+            session.select_byte(offset);
+            state_event(generation, Origin::Byte, session)
         }
         Request::ToggleExpanded { generation, path } => {
             session.toggle_expanded(&path);

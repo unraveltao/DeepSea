@@ -377,6 +377,7 @@ impl Session {
         };
         self.state.status = Some(status);
         self.state.analyse = None;
+        self.state.view = View::Packets;
         self.state.filter_text.clear();
         self.state.applied_filter.clear();
         self.state.filter_state = FilterState::Idle;
@@ -394,7 +395,38 @@ impl Session {
         self.state.recent_files.truncate(10);
         self.state.status_message = "Ready".into();
         self.fetch_page()?;
+        self.select_first_row()?;
         Ok(())
+    }
+
+    /// Select the first row of the current page when nothing is selected or the
+    /// selected frame is no longer part of the current (paged/filtered) rows.
+    pub fn select_first_row(&mut self) -> Result<(), UiError> {
+        if self.state.page.rows.is_empty() {
+            self.state.selection.frame = None;
+            self.state.selection.detail = None;
+            self.state.selection.selected_field = None;
+            self.state.selection.expanded.clear();
+            return Ok(());
+        }
+        let selected = self.state.selection.frame;
+        let in_page = selected
+            .map(|frame| self.state.page.rows.iter().any(|row| row.num == frame))
+            .unwrap_or(false);
+        if !in_page {
+            let first = self.state.page.rows[0].num;
+            return self.select_frame(first);
+        }
+        Ok(())
+    }
+
+    /// Select the first actual row of the page unconditionally (used on open and clear).
+    fn reset_selection_to_first_row(&mut self) -> Result<(), UiError> {
+        if let Some(first) = self.state.page.rows.first().map(|row| row.num) {
+            self.select_frame(first)
+        } else {
+            self.select_first_row()
+        }
     }
 
     /// Set the filter input text without applying it.
@@ -413,7 +445,9 @@ impl Session {
             self.state.error = None;
             self.state.page.offset = 0;
             self.state.page.rows.clear();
+            self.state.page.has_more = false;
             self.fetch_page()?;
+            self.reset_selection_to_first_row()?;
             return Ok(FilterOutcome::Applied { warning: None });
         }
         let check = self.engine.check_filter(text).map_err(|e| {
@@ -441,6 +475,7 @@ impl Session {
                 self.state.page.rows.clear();
                 self.state.page.has_more = false;
                 self.fetch_page()?;
+                self.select_first_row()?;
                 Ok(FilterOutcome::Applied { warning })
             }
         }
@@ -595,6 +630,25 @@ impl Session {
         true
     }
 
+    /// Click a byte offset in the hex/ASCII view: select the smallest protocol-tree
+    /// field whose byte range covers that offset and reveal its ancestors.
+    pub fn select_byte(&mut self, offset: u32) -> bool {
+        let Some(detail) = &self.state.selection.detail else {
+            return false;
+        };
+        let mut best: Option<(Vec<usize>, &TreeNode, u32)> = None;
+        collect_byte_candidates(&detail.tree, &mut Vec::new(), offset, &mut best);
+        let Some((path, node, _len)) = best else {
+            return false;
+        };
+        let selection = field_selection_from_node(path.clone(), node);
+        for depth in 0..path.len().saturating_sub(1) {
+            self.state.selection.expanded.insert(path[..=depth].to_vec());
+        }
+        self.state.selection.selected_field = Some(selection);
+        true
+    }
+
     pub fn toggle_expanded(&mut self, path: &[usize]) {
         if !self.state.selection.expanded.remove(path) {
             self.state.selection.expanded.insert(path.to_vec());
@@ -651,6 +705,32 @@ impl Session {
 
     pub fn clear_error(&mut self) {
         self.state.error = None;
+    }
+}
+
+fn collect_byte_candidates<'a>(
+    nodes: &'a [TreeNode],
+    prefix: &mut Vec<usize>,
+    offset: u32,
+    best: &mut Option<(Vec<usize>, &'a TreeNode, u32)>,
+) {
+    for (i, node) in nodes.iter().enumerate() {
+        prefix.push(i);
+        if let Some([start, len]) = node.hit {
+            if len > 0 && offset >= start && offset < start.saturating_add(len) {
+                let better = match best {
+                    None => true,
+                    Some((_, _, best_len)) => len <= *best_len,
+                };
+                if better {
+                    *best = Some((prefix.clone(), node, len));
+                }
+            }
+        }
+        if let Some(children) = node.children.as_deref() {
+            collect_byte_candidates(children, prefix, offset, best);
+        }
+        prefix.pop();
     }
 }
 

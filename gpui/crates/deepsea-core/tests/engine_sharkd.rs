@@ -163,6 +163,79 @@ fn load_missing_file_is_a_typed_error() {
 }
 
 #[test]
+fn session_workbench_open_filter_clear_with_real_engine() {
+    let client = engine!();
+    let path = fixture("dns-mdns.pcap");
+    let mut session = deepsea_core::Session::new(Box::new(client));
+    let path_str = path.to_string_lossy().to_string();
+
+    session.open_file(&path_str).expect("open dns-mdns.pcap");
+    assert_eq!(session.state.view, deepsea_core::View::Packets);
+    assert_eq!(session.state.total_frames(), 587);
+    assert_eq!(session.state.page.rows.len(), 100);
+    assert_eq!(session.state.page.rows[0].num, 1);
+    assert!(session.state.page.rows[0].c.iter().any(|c| c.contains("TCP")), "{:?}", session.state.page.rows[0].c);
+    assert_eq!(session.state.selection.frame, Some(1));
+    let detail = session.state.selection.detail.as_ref().expect("first frame detail");
+    assert!(!detail.tree.is_empty());
+    assert!(!detail.bytes.is_empty());
+
+    // Field selection and byte-range highlights link the protocol tree to the hex view.
+    let rows = session.state.visible_tree();
+    let (path_parts, start, len) = rows
+        .iter()
+        .find_map(|row| {
+            let (start, len) = row.range?;
+            if len > 0 && (start + len) as usize <= detail.bytes.len() {
+                Some((row.path.clone(), start, len))
+            } else {
+                None
+            }
+        })
+        .expect("a visible tree field with a byte range");
+    assert!(session.select_tree_path(&path_parts));
+    assert_eq!(session.state.byte_highlights(), vec![(start, len)]);
+    assert!(session.select_byte(start + len - 1));
+    let linked = session.state.selection.selected_field.as_ref().expect("byte-linked field");
+    let (ls, ll) = linked.range.expect("byte-linked field has a range");
+    assert!(start + len - 1 >= ls && start + len - 1 < ls + ll);
+
+    // Valid filter uses the engine's actual filtered rows and selects the first match.
+    match session.apply_filter("dns").expect("apply dns filter") {
+        deepsea_core::FilterOutcome::Applied { .. } => {}
+        other => panic!("expected applied filter, got {other:?}"),
+    }
+    assert_eq!(session.state.applied_filter, "dns");
+    assert!(matches!(session.state.filter_state, deepsea_core::FilterState::Valid));
+    assert_eq!(session.state.page.rows.len(), 64);
+    assert_eq!(session.state.page.rows[0].num, 479);
+    assert!(!session.state.page.has_more);
+    assert_eq!(session.state.selection.frame, Some(479));
+
+    // Invalid filter is rejected with an actionable message and leaves rows intact.
+    let outcome = session.apply_filter("dns.qry.name ==").expect("invalid filter check");
+    match outcome {
+        deepsea_core::FilterOutcome::Invalid(message) => assert!(!message.is_empty()),
+        other => panic!("expected invalid filter, got {other:?}"),
+    }
+    assert!(session.state.filter_state.is_invalid());
+    assert!(matches!(session.state.error, Some(deepsea_core::UiError::InvalidFilter(_))));
+    assert_eq!(session.state.applied_filter, "dns");
+    assert_eq!(session.state.page.rows.len(), 64);
+    assert_eq!(session.state.selection.frame, Some(479));
+
+    // Clear resets the filter, returns to page 1 and selects the first actual row.
+    session.clear_filter().expect("clear filter");
+    assert_eq!(session.state.applied_filter, "");
+    assert_eq!(session.state.page.offset, 0);
+    assert_eq!(session.state.page.rows.len(), 100);
+    assert_eq!(session.state.page.rows[0].num, 1);
+    assert!(session.state.page.has_more);
+    assert_eq!(session.state.selection.frame, Some(1));
+    assert!(session.state.error.is_none());
+}
+
+#[test]
 fn bye_reaps_child() {
     let mut engine = engine!();
     engine.load_file(&fixture("dns-mdns.pcap")).expect("load");

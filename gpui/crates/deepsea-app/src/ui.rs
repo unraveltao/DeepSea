@@ -138,7 +138,11 @@ const MENUS: [&str; 11] = [
 
 pub(crate) fn icon_el(kind: &str, color: u32, size: f32) -> impl IntoElement {
     let data = crate::icons::icon_svg(kind, color);
-    svg().data(&data).w(px(size)).h(px(size))
+    svg()
+        .data(&data)
+        .text_color(theme::c(color))
+        .w(px(size))
+        .h(px(size))
 }
 
 impl DeepSeaApp {
@@ -340,6 +344,7 @@ impl DeepSeaApp {
         let logo_data = self.logo.clone();
         let logo = svg()
             .data(&logo_data)
+            .text_color(theme::c(p.accent))
             .w(px(28.))
             .h(px(28.))
             .flex_shrink_0();

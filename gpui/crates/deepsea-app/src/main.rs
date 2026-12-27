@@ -242,8 +242,15 @@ impl DeepSeaApp {
         };
         app.state.page.limit = DEFAULT_PAGE_SIZE;
 
-        // Optional positional capture path on the command line.
-        if let Some(path) = std::env::args().skip(1).find(|arg| !arg.starts_with('-')) {
+        // Optional startup theme (--theme=light / --theme=dark, also --theme light)
+        // and positional capture path. Flags never consume the capture path.
+        let startup = parse_startup_args(std::env::args().skip(1));
+        if let Some(theme) = startup.theme {
+            app.state.theme = theme;
+            app.palette = palette(theme);
+            app.logo = logo::ring_shark_data(app.palette.accent);
+        }
+        if let Some(path) = startup.capture_path {
             app.open_path(path, cx);
         }
         app
@@ -367,6 +374,12 @@ impl DeepSeaApp {
     pub(crate) fn tree_toggle(&mut self, path: Vec<usize>, cx: &mut Context<Self>) {
         let generation = self.next_generation();
         self.send(worker::Request::ToggleExpanded { generation, path });
+        cx.notify();
+    }
+
+    pub(crate) fn select_byte(&mut self, offset: u32, cx: &mut Context<Self>) {
+        let generation = self.next_generation();
+        self.send(worker::Request::SelectByte { generation, offset });
         cx.notify();
     }
 
@@ -845,6 +858,42 @@ impl DeepSeaApp {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct StartupArgs {
+    theme: Option<Theme>,
+    capture_path: Option<String>,
+}
+
+fn parse_theme_arg(value: &str) -> Option<Theme> {
+    match value.trim().to_ascii_lowercase().as_str() {
+        "dark" => Some(Theme::Dark),
+        "light" => Some(Theme::Light),
+        _ => None,
+    }
+}
+
+fn parse_startup_args<I: IntoIterator<Item = String>>(args: I) -> StartupArgs {
+    let mut theme = None;
+    let mut capture_path = None;
+    let mut iter = args.into_iter();
+    while let Some(arg) = iter.next() {
+        if let Some(value) = arg.strip_prefix("--theme=") {
+            theme = parse_theme_arg(value);
+        } else if arg == "--theme" {
+            if let Some(value) = iter.next() {
+                if let Some(parsed) = parse_theme_arg(&value) {
+                    theme = Some(parsed);
+                } else if !value.starts_with('-') && capture_path.is_none() {
+                    capture_path = Some(value);
+                }
+            }
+        } else if !arg.starts_with('-') && capture_path.is_none() {
+            capture_path = Some(arg);
+        }
+    }
+    StartupArgs { theme, capture_path }
+}
+
 fn main() {
     application().run(|cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(1320.), px(820.)), cx);
@@ -910,5 +959,37 @@ fn app_bindings() -> Vec<KeyBinding> {
 impl Render for DeepSeaApp {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.render_root(window, cx)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn args(values: &[&str]) -> Vec<String> {
+        values.iter().map(|v| v.to_string()).collect()
+    }
+
+    #[test]
+    fn startup_args_theme_and_positional_path() {
+        let parsed = parse_startup_args(args(&["--theme=light", "test/captures/dns-mdns.pcap"]));
+        assert_eq!(parsed.theme, Some(Theme::Light));
+        assert_eq!(parsed.capture_path.as_deref(), Some("test/captures/dns-mdns.pcap"));
+
+        let parsed = parse_startup_args(args(&["test/captures/dns-mdns.pcap", "--theme=dark"]));
+        assert_eq!(parsed.theme, Some(Theme::Dark));
+        assert_eq!(parsed.capture_path.as_deref(), Some("test/captures/dns-mdns.pcap"));
+
+        let parsed = parse_startup_args(args(&["--theme", "light", "capture.pcap"]));
+        assert_eq!(parsed.theme, Some(Theme::Light));
+        assert_eq!(parsed.capture_path.as_deref(), Some("capture.pcap"));
+    }
+
+    #[test]
+    fn startup_args_without_theme_keeps_default_and_path() {
+        let parsed = parse_startup_args(args(&["capture.pcap"]));
+        assert_eq!(parsed.theme, None);
+        assert_eq!(parsed.capture_path.as_deref(), Some("capture.pcap"));
+        assert_eq!(parse_startup_args(args(&["--unknown", "capture.pcap"])).capture_path.as_deref(), Some("capture.pcap"));
     }
 }

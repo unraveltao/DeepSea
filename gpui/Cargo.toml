@@ -6,7 +6,7 @@ members = ["crates/deepsea-core", "crates/deepsea-app"]
 version = "0.1.0"
 edition = "2021"
 license = "GPL-2.0-or-later"
-repository = "https://github.com/deepsea/deepsea"
+repository = "https://github.com/unraveltao/DeepSea"
 
 [profile.dev]
 debug = 0

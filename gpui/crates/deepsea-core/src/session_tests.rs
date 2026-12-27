@@ -148,10 +148,68 @@ mod tests {
     fn test_session_open_file() {
         let engine = Box::new(MockEngine::default());
         let mut session = Session::new(engine);
+        session.state.view = View::Files;
         let result = session.open_file("/work/test.pcap");
         assert!(result.is_ok(), "open should succeed");
+        assert_eq!(session.state.view, View::Packets);
         assert_eq!(session.state.total_frames(), 10);
         assert!(session.state.page.rows.len() <= DEFAULT_PAGE_SIZE);
+        assert_eq!(session.state.page.rows[0].num, 1);
+        assert_eq!(session.state.selection.frame, Some(1));
+        assert!(session.state.selection.detail.is_some());
+    }
+
+    #[test]
+    fn test_session_clear_filter_resets_page_and_selection() {
+        let mock = MockEngine::default();
+        mock.set_filter_valid("tcp", true);
+        let engine = Box::new(mock);
+        let mut session = Session::new(engine);
+        session.open_file("/work/test.pcap").unwrap();
+        session.apply_filter("tcp").unwrap();
+        session.state.page.offset = 4;
+        session.state.selection.frame = Some(7);
+        session.clear_filter().unwrap();
+        assert_eq!(session.state.applied_filter, "");
+        assert_eq!(session.state.page.offset, 0);
+        assert_eq!(session.state.filter_state, FilterState::Valid);
+        assert_eq!(session.state.selection.frame, Some(1));
+        assert_eq!(session.state.page.rows[0].num, 1);
+    }
+
+    #[test]
+    fn test_select_byte_links_to_deepest_field() {
+        let mock = MockEngine::default();
+        mock.add_frame_detail(
+            1,
+            FrameDetail {
+                frame: 1,
+                tree: vec![TreeNode {
+                    l: "Frame".into(),
+                    hit: Some([0, 10]),
+                    children: Some(vec![TreeNode {
+                        l: "Field".into(),
+                        fn_: Some("test.field".into()),
+                        hit: Some([3, 4]),
+                        ..Default::default()
+                    }]),
+                    ..Default::default()
+                }],
+                bytes: (0..10).collect(),
+                ..Default::default()
+            },
+        );
+        let mut session = Session::new(Box::new(mock));
+        session.open_file("/work/test.pcap").unwrap();
+        assert_eq!(session.state.selection.frame, Some(1));
+        assert!(session.select_byte(4));
+        let field = session.state.selection.selected_field.as_ref().expect("selected field");
+        assert_eq!(field.path, vec![0, 0]);
+        assert_eq!(field.label, "Field");
+        assert_eq!(field.range, Some((3, 4)));
+        assert_eq!(session.state.byte_highlights(), vec![(3, 4)]);
+        assert!(session.state.selection.expanded.contains(&vec![0]));
+        assert!(session.state.visible_tree().iter().any(|r| r.path == vec![0, 0]));
     }
 
     #[test]
