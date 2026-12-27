@@ -13,9 +13,20 @@ use crate::theme;
 
 const MENU_H: f32 = 28.;
 const HEADER_H: f32 = 44.;
-const FILTER_H: f32 = 40.;
+const FILTER_H: f32 = 62.;
 const SIDEBAR_W: f32 = 202.;
 const STATUS_H: f32 = 24.;
+
+const QUICK_FILTERS: [(&str, &str); 8] = [
+    ("All", ""),
+    ("TCP", "tcp"),
+    ("TLS", "tls"),
+    ("DNS", "dns"),
+    ("HTTP", "http"),
+    ("UDP", "udp"),
+    ("ARP", "arp"),
+    ("Errors", "_ws.malformed"),
+];
 
 pub(crate) fn builtin_commands() -> Vec<PaletteItem> {
     let cmd = |label: &str, hint: &str, action: CommandId| PaletteItem::Command {
@@ -382,6 +393,16 @@ impl DeepSeaApp {
                             .child(SharedString::from(subtitle)),
                     ),
             )
+            .child(disabled_capture_button("capture-start", "Start", p, cx))
+            .child(disabled_capture_button("capture-stop", "Stop", p, cx))
+            .child(disabled_capture_button("capture-options", "Options", p, cx))
+            .child(
+                div()
+                    .text_color(theme::c(p.text_faint))
+                    .text_size(px(10.))
+                    .whitespace_nowrap()
+                    .child("capture unavailable"),
+            )
             .child(
                 div()
                     .id("open-button")
@@ -443,87 +464,157 @@ impl DeepSeaApp {
             format!("Filter: {}", self.state.applied_filter)
         };
 
-        div()
+        let mut chips = div()
             .flex()
             .flex_row()
             .items_center()
+            .gap(px(4.))
+            .h(px(24.))
+            .child(
+                div()
+                    .text_color(theme::c(p.text_faint))
+                    .text_size(px(10.))
+                    .mr(px(4.))
+                    .child("Saved filters"),
+            );
+        for (label, filter) in QUICK_FILTERS {
+            let active = self.state.applied_filter == filter;
+            chips = chips.child(
+                div()
+                    .id(SharedString::from(format!("quick-filter-{label}")))
+                    .px(px(7.))
+                    .py(px(2.))
+                    .rounded(px(4.))
+                    .text_size(px(11.))
+                    .cursor_pointer()
+                    .bg(theme::c(if active { p.accent_bg } else { p.button_bg }))
+                    .text_color(theme::c(if active { p.accent_text } else { p.text_muted }))
+                    .border_1()
+                    .border_color(theme::c(if active { p.accent } else { p.border_soft }))
+                    .hover(|s| s.bg(theme::c(p.button_hover)))
+                    .on_click(cx.listener(move |this, _: &gpui::ClickEvent, _window, cx| {
+                        if filter.is_empty() {
+                            this.clear_filter(cx);
+                        } else {
+                            this.apply_filter_text(filter.to_string(), cx);
+                        }
+                    }))
+                    .child(label),
+            );
+        }
+        chips = chips
+            .child(div().flex_1())
+            .child(
+                div()
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .gap(px(4.))
+                    .text_color(theme::c(p.green))
+                    .text_size(px(11.))
+                    .child("● Normal"),
+            )
+            .child(
+                div()
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .gap(px(4.))
+                    .text_color(theme::c(p.red))
+                    .text_size(px(11.))
+                    .child("● Anomaly"),
+            );
+
+        div()
+            .flex()
+            .flex_col()
             .h(px(FILTER_H))
             .flex_shrink_0()
             .px(px(12.))
-            .gap(px(8.))
+            .py(px(5.))
+            .gap(px(4.))
             .bg(theme::c(p.panel))
             .border_b_1()
             .border_color(theme::c(p.border))
-            .child(icon_el("search", p.text_muted, 14.))
             .child(
                 div()
                     .flex()
+                    .flex_row()
                     .items_center()
-                    .flex_1()
-                    .min_w(px(0.))
+                    .gap(px(8.))
                     .h(px(28.))
-                    .px(px(8.))
-                    .rounded(px(5.))
-                    .bg(theme::c(p.input_bg))
-                    .border_1()
-                    .border_color(theme::c(border_color))
-                    .child(self.filter_input.clone()),
-            )
-            .child(
-                div()
-                    .id("apply-filter")
-                    .px(px(10.))
-                    .py(px(4.))
-                    .rounded(px(5.))
-                    .bg(theme::c(p.accent_bg))
-                    .text_color(theme::c(p.accent_text))
-                    .cursor_pointer()
-                    .hover(|s| s.bg(theme::c(p.button_hover)))
-                    .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
-                        let text = this.filter_input.read(cx).content().to_string();
-                        this.apply_filter_text(text, cx);
-                    }))
-                    .child("Apply"),
-            )
-            .child(
-                div()
-                    .id("clear-filter")
-                    .px(px(10.))
-                    .py(px(4.))
-                    .rounded(px(5.))
-                    .bg(theme::c(p.button_bg))
-                    .border_1()
-                    .border_color(theme::c(p.border))
-                    .cursor_pointer()
-                    .hover(|s| s.bg(theme::c(p.button_hover)))
-                    .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
-                        this.clear_filter(cx);
-                    }))
-                    .child("Clear"),
-            )
-            .child(
-                div()
-                    .flex()
-                    .flex_col()
-                    .items_end()
-                    .max_w(px(300.))
+                    .child(icon_el("search", p.text_muted, 14.))
                     .child(
                         div()
-                            .text_color(theme::c(state_color))
-                            .text_size(px(11.))
-                            .whitespace_nowrap()
-                            .text_ellipsis()
-                            .child(SharedString::from(state_text)),
+                            .flex()
+                            .items_center()
+                            .flex_1()
+                            .min_w(px(0.))
+                            .h(px(28.))
+                            .px(px(8.))
+                            .rounded(px(5.))
+                            .bg(theme::c(p.input_bg))
+                            .border_1()
+                            .border_color(theme::c(border_color))
+                            .child(self.filter_input.clone()),
                     )
                     .child(
                         div()
-                            .text_color(theme::c(p.text_faint))
-                            .text_size(px(10.))
-                            .whitespace_nowrap()
-                            .text_ellipsis()
-                            .child(SharedString::from(applied)),
+                            .id("apply-filter")
+                            .px(px(10.))
+                            .py(px(4.))
+                            .rounded(px(5.))
+                            .bg(theme::c(p.accent_bg))
+                            .text_color(theme::c(p.accent_text))
+                            .cursor_pointer()
+                            .hover(|s| s.bg(theme::c(p.button_hover)))
+                            .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
+                                let text = this.filter_input.read(cx).content().to_string();
+                                this.apply_filter_text(text, cx);
+                            }))
+                            .child("Apply"),
+                    )
+                    .child(
+                        div()
+                            .id("clear-filter")
+                            .px(px(10.))
+                            .py(px(4.))
+                            .rounded(px(5.))
+                            .bg(theme::c(p.button_bg))
+                            .border_1()
+                            .border_color(theme::c(p.border))
+                            .cursor_pointer()
+                            .hover(|s| s.bg(theme::c(p.button_hover)))
+                            .on_click(cx.listener(|this, _: &gpui::ClickEvent, _window, cx| {
+                                this.clear_filter(cx);
+                            }))
+                            .child("Clear"),
+                    )
+                    .child(
+                        div()
+                            .flex()
+                            .flex_col()
+                            .items_end()
+                            .max_w(px(300.))
+                            .child(
+                                div()
+                                    .text_color(theme::c(state_color))
+                                    .text_size(px(11.))
+                                    .whitespace_nowrap()
+                                    .text_ellipsis()
+                                    .child(SharedString::from(state_text)),
+                            )
+                            .child(
+                                div()
+                                    .text_color(theme::c(p.text_faint))
+                                    .text_size(px(10.))
+                                    .whitespace_nowrap()
+                                    .text_ellipsis()
+                                    .child(SharedString::from(applied)),
+                            ),
                     ),
             )
+            .child(chips)
     }
 
     pub(crate) fn render_sidebar(&self, cx: &mut Context<Self>) -> impl IntoElement {
@@ -589,8 +680,21 @@ impl DeepSeaApp {
         let p = self.palette;
         let total = self.state.total_frames();
         let page = &self.state.page;
+        let filtered = !self.state.applied_filter.is_empty();
         let page_no = if page.limit == 0 { 1 } else { page.offset / page.limit + 1 };
         let pages = if page.limit == 0 { 1 } else { (total as usize + page.limit - 1) / page.limit.max(1) };
+        let range = format!(
+            "{}–{}",
+            if page.rows.is_empty() { 0 } else { page.offset + 1 },
+            page.offset + page.rows.len()
+        );
+        let page_label = if filtered && !page.has_more {
+            format!("Matches {range} of {} ({total} in capture)", page.offset + page.rows.len())
+        } else if filtered {
+            format!("Matches {range} ({total} in capture)")
+        } else {
+            format!("Page {page_no}/{pages} ({range})")
+        };
         let selected = self
             .state
             .selection
@@ -621,7 +725,7 @@ impl DeepSeaApp {
             .text_size(px(11.))
             .text_color(theme::c(p.text_muted))
             .child(SharedString::from(format!("{total} frames")))
-            .child(SharedString::from(format!("Page {page_no}/{pages} ({}–{})", if total == 0 { 0 } else { page.offset + 1 }, (page.offset + page.rows.len()).min(total as usize))))
+            .child(SharedString::from(page_label))
             .child(SharedString::from(selected))
             .child(
                 div()
@@ -717,6 +821,31 @@ pub(crate) fn input_box(
         .border_1()
         .border_color(theme::c(p.border))
         .child(input)
+}
+
+fn disabled_capture_button(
+    id: &'static str,
+    label: &'static str,
+    p: theme::Palette,
+    cx: &mut Context<DeepSeaApp>,
+) -> impl IntoElement {
+    div()
+        .id(id)
+        .px(px(10.))
+        .py(px(5.))
+        .rounded(px(5.))
+        .bg(theme::c(p.button_bg))
+        .text_color(theme::c(p.text_faint))
+        .border_1()
+        .border_color(theme::c(p.border_soft))
+        .cursor_pointer()
+        .on_click(cx.listener(move |this, _: &gpui::ClickEvent, _window, cx| {
+            let message = "Live capture is unavailable: the dumpcap capture backend is not implemented in this GPUI preview";
+            this.state.status_message = message.into();
+            this.set_toast(message, false);
+            cx.notify();
+        }))
+        .child(label)
 }
 
 pub(crate) fn button(

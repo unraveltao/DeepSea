@@ -296,6 +296,7 @@ impl DeepSeaApp {
         } else {
             format!("Applying filter: {text}")
         };
+        self.filter_input.update(cx, |input, cx| input.set_text(text.clone(), cx));
         self.send(worker::Request::Filter { generation, filter: text });
         cx.notify();
     }
@@ -545,10 +546,18 @@ impl DeepSeaApp {
                         .selection
                         .detail
                         .as_ref()
-                        .and_then(|d| d.followers.first())
-                        .cloned()
+                        .and_then(|d| {
+                            d.followers
+                                .iter()
+                                .find(|f| f.filter.as_deref().is_some_and(|s| !s.is_empty()))
+                                .cloned()
+                        })
                     {
-                        self.request_follow(follower.protocol, follower.filter, cx);
+                        self.request_follow(
+                            follower.protocol,
+                            follower.filter.unwrap_or_default(),
+                            cx,
+                        );
                     } else {
                         self.set_toast("Select a frame with a followable stream first", true);
                     }

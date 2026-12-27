@@ -84,8 +84,19 @@ fn frame_detail_has_tree_bytes_and_followers() {
         .iter()
         .find(|f| f.protocol == "UDP")
         .expect("UDP follower");
-    assert_eq!(udp.filter, "udp.stream eq 129");
+    assert_eq!(udp.filter.as_deref(), Some("udp.stream eq 129"));
     assert_eq!(udp.stream, 129);
+
+    let detail = engine.frame(485).expect("frame 485 (TLS with null follower filter)");
+    assert_eq!(detail.frame, 485);
+    assert!(!detail.tree.is_empty());
+    assert!(!detail.bytes.is_empty());
+    let tls = detail
+        .followers
+        .iter()
+        .find(|f| f.protocol == "TLS")
+        .expect("TLS follower");
+    assert_eq!(tls.filter, None);
 
     let out_of_range = engine.frame(999_999).expect_err("out of range frame");
     assert!(out_of_range.to_string().contains("-8003"), "{out_of_range}");
@@ -232,6 +243,19 @@ fn session_workbench_open_filter_clear_with_real_engine() {
     assert_eq!(session.state.page.rows[0].num, 1);
     assert!(session.state.page.has_more);
     assert_eq!(session.state.selection.frame, Some(1));
+    assert!(session.state.error.is_none());
+
+    // TLS frames carry followers with a null filter in sharkd's response; selection
+    // must still load the real protocol tree and bytes.
+    match session.apply_filter("tls").expect("apply tls filter") {
+        deepsea_core::FilterOutcome::Applied { .. } => {}
+        other => panic!("expected applied tls filter, got {other:?}"),
+    }
+    assert_eq!(session.state.page.rows.len(), 9);
+    assert_eq!(session.state.selection.frame, Some(485));
+    let detail = session.state.selection.detail.as_ref().expect("TLS detail");
+    assert!(!detail.tree.is_empty());
+    assert!(!detail.bytes.is_empty());
     assert!(session.state.error.is_none());
 }
 

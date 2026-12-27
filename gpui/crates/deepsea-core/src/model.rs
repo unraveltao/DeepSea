@@ -85,7 +85,9 @@ impl TreeNode {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Follower {
     pub protocol: String,
-    pub filter: String,
+    /// Follow filter; sharkd emits `null` for protocols without a stream filter (e.g. TLS).
+    #[serde(default)]
+    pub filter: Option<String>,
     pub stream: u32,
     #[serde(default)]
     pub sub_stream: Option<u32>,

@@ -291,7 +291,8 @@ impl DeepSeaApp {
         let total = self.state.total_frames();
         let limit = page.limit.max(1);
         let start = if page.rows.is_empty() { 0 } else { page.offset + 1 };
-        let end = (page.offset + page.rows.len()).min(total as usize);
+        let end = page.offset + page.rows.len();
+        let filtered = !self.state.applied_filter.is_empty();
         let prev_enabled = page.offset > 0;
         let next_enabled = page.has_more;
         let prev = div()
@@ -364,10 +365,13 @@ impl DeepSeaApp {
             .child(prev)
             .child(next)
             .child(div().flex_1())
-            .child(SharedString::from(format!(
-                "Frames {start}–{end} of {total} · {} per page",
-                limit
-            )))
+            .child(SharedString::from(if filtered && !page.has_more {
+                format!("Frames {start}–{end} of {end} matching ({total} in capture) · {limit} per page")
+            } else if filtered {
+                format!("Frames {start}–{end} matching ({total} in capture) · {limit} per page")
+            } else {
+                format!("Frames {start}–{end} of {total} · {limit} per page")
+            }))
             .child(goto)
     }
 
@@ -429,9 +433,14 @@ impl DeepSeaApp {
             .text_color(theme::c(p.text_muted))
             .child(SharedString::from(title));
         if let Some(detail) = detail {
-            for follower in detail.followers.iter().take(2) {
+            for follower in detail
+                .followers
+                .iter()
+                .filter(|f| f.filter.as_deref().is_some_and(|s| !s.is_empty()))
+                .take(2)
+            {
                 let protocol = follower.protocol.clone();
-                let filter = follower.filter.clone();
+                let filter = follower.filter.clone().unwrap_or_default();
                 bar = bar.child(
                     div()
                         .id(SharedString::from(format!("follow-{}", follower.stream)))
