@@ -1,4 +1,4 @@
-//! Approved Obsidian (dark) and Porcelain (light) design tokens.
+//! Approved Porcelain (light) and Obsidian (dark) design tokens.
 
 use gpui::{Rgba, rgb};
 use deepsea_core::Theme;
@@ -30,62 +30,88 @@ pub struct Palette {
     pub tab_bg: u32,
     pub badge_bg: u32,
     pub overlay: u32,
+    /// Integrated 40px titlebar / statusbar / sidebar surface.
+    pub titlebar: u32,
+    /// 1px divider between the sidebar icon and its chevron in the split button.
+    pub split_divider: u32,
+    pub start_bg: u32,
+    pub start_fg: u32,
+    pub disabled: u32,
+    pub logo: u32,
+    pub live_bg: u32,
+    pub stop: u32,
 }
 
 pub const DARK: Palette = Palette {
-    bg: 0x111113,
-    sidebar: 0x18181b,
-    panel: 0x18181b,
-    panel_alt: 0x202024,
-    border: 0x2d2d32,
-    border_soft: 0x27272d,
-    text: 0xf0f0f3,
-    text_muted: 0x9b9ba5,
-    text_faint: 0x686872,
-    accent: 0x8bb6e9,
-    accent_bg: 0x233148,
-    accent_text: 0xe5eef8,
+    bg: 0x14161a,
+    sidebar: 0x191c21,
+    panel: 0x14161a,
+    panel_alt: 0x191c21,
+    border: 0x343a43,
+    border_soft: 0x252a31,
+    text: 0xe7ebf1,
+    text_muted: 0xb1bccb,
+    text_faint: 0x8b94a2,
+    accent: 0xa3cdff,
+    accent_bg: 0x233d60,
+    accent_text: 0xe7ebf1,
     green: 0x79c9a4,
     green_bg: 0x20372d,
-    red: 0xf4a2a4,
-    red_bg: 0x3a2024,
+    red: 0xffa397,
+    red_bg: 0x482828,
     amber: 0xe0b36a,
-    selection: 0x233148,
-    input_bg: 0x202024,
-    button_bg: 0x242428,
-    button_hover: 0x2d2d32,
-    header_bg: 0x151518,
-    tab_bg: 0x18181b,
-    badge_bg: 0x202024,
-    overlay: 0x0b0b0d,
+    selection: 0x233d60,
+    input_bg: 0x14161a,
+    button_bg: 0x1f2329,
+    button_hover: 0x21252b,
+    header_bg: 0x21252c,
+    tab_bg: 0x191c21,
+    badge_bg: 0x30353d,
+    overlay: 0x14161a,
+    titlebar: 0x191c21,
+    split_divider: 0x456388,
+    start_bg: 0x98c7ff,
+    start_fg: 0x0e2238,
+    disabled: 0x818c99,
+    logo: 0xe5eef8,
+    live_bg: 0x482828,
+    stop: 0xffa397,
 };
 
 pub const LIGHT: Palette = Palette {
-    bg: 0xf7f7f8,
-    sidebar: 0xf0f0f2,
+    bg: 0xffffff,
+    sidebar: 0xf6f7f9,
     panel: 0xffffff,
-    panel_alt: 0xf7f7f8,
-    border: 0xe1e1e5,
-    border_soft: 0xdedee2,
-    text: 0x202024,
-    text_muted: 0x686872,
-    text_faint: 0x9b9ba5,
-    accent: 0x214e86,
-    accent_bg: 0xe5eef8,
-    accent_text: 0x16365e,
+    panel_alt: 0xf6f7f9,
+    border: 0xdadfe6,
+    border_soft: 0xebeef2,
+    text: 0x171c25,
+    text_muted: 0x536172,
+    text_faint: 0x6b7788,
+    accent: 0x144b86,
+    accent_bg: 0xe1edfc,
+    accent_text: 0x144b86,
     green: 0x216a50,
     green_bg: 0xe6f4eb,
     red: 0xa13c3c,
     red_bg: 0xfbebeb,
-    amber: 0x8a5a12,
-    selection: 0xe5eef8,
+    amber: 0xa16514,
+    selection: 0xe1edfc,
     input_bg: 0xffffff,
     button_bg: 0xffffff,
-    button_hover: 0xf0f0f2,
-    header_bg: 0xffffff,
-    tab_bg: 0xf0f0f2,
-    badge_bg: 0xf0f0f2,
+    button_hover: 0xf0f2f5,
+    header_bg: 0xeef0f4,
+    tab_bg: 0xf6f7f9,
+    badge_bg: 0xeaedf1,
     overlay: 0xffffff,
+    titlebar: 0xf6f7f9,
+    split_divider: 0xc2d7f0,
+    start_bg: 0x19538f,
+    start_fg: 0xffffff,
+    disabled: 0x8190a0,
+    logo: 0x16477e,
+    live_bg: 0xfce6e3,
+    stop: 0xad423a,
 };
 
 pub fn palette(theme: Theme) -> Palette {
@@ -97,6 +123,46 @@ pub fn palette(theme: Theme) -> Palette {
 
 pub fn c(hex: u32) -> Rgba {
     rgb(hex)
+}
+
+/// Approved protocol badge fill/ink from `colors.json` (`lightFill/lightInk`).
+pub fn protocol_badge(theme: Theme, protocol: &str) -> (u32, u32) {
+    let name = protocol.trim().to_ascii_uppercase();
+    let family = if name.starts_with("TCP") {
+        "TCP"
+    } else if name.starts_with("UDP") {
+        "UDP"
+    } else if name.starts_with("DNS") || name.contains("MDNS") || name.contains("LLMNR") {
+        "DNS"
+    } else if name.starts_with("TLS") || name.contains("DTLS") {
+        "TLS"
+    } else if name.starts_with("HTTP") {
+        "HTTP"
+    } else if name.starts_with("QUIC") || name.starts_with("GQUIC") {
+        "QUIC"
+    } else if name == "ARP" || name.starts_with("ICMP") {
+        "CONTROL"
+    } else {
+        "OTHER"
+    };
+    match (theme, family) {
+        (Theme::Light, "TCP") => (0xdfecfe, 0x194e91),
+        (Theme::Light, "UDP") => (0xddf3fa, 0x095c7b),
+        (Theme::Light, "DNS") => (0xfaefd5, 0x794f0b),
+        (Theme::Light, "TLS") => (0xd9f2ed, 0x095e57),
+        (Theme::Light, "HTTP") => (0xfce8d9, 0x8d4515),
+        (Theme::Light, "QUIC") => (0xe6eafb, 0x394e8b),
+        (Theme::Light, "CONTROL") => (0xe7efe0, 0x425d28),
+        (Theme::Light, _) => (0xeaedf1, 0x475567),
+        (Theme::Dark, "TCP") => (0x233c5c, 0xaed1ff),
+        (Theme::Dark, "UDP") => (0x173b49, 0x98e0f6),
+        (Theme::Dark, "DNS") => (0x463615, 0xffda8c),
+        (Theme::Dark, "TLS") => (0x143f3b, 0x8de4d6),
+        (Theme::Dark, "HTTP") => (0x4a3022, 0xffc69e),
+        (Theme::Dark, "QUIC") => (0x303955, 0xbccbff),
+        (Theme::Dark, "CONTROL") => (0x303e25, 0xc6e3a7),
+        (Theme::Dark, _) => (0x30353d, 0xcfd6df),
+    }
 }
 
 /// Platform-appropriate UI and monospace font families (no bundled third-party font).
@@ -112,7 +178,7 @@ pub fn ui_font() -> &'static str {
 
 pub fn mono_font() -> &'static str {
     if cfg!(target_os = "windows") {
-        "Consolas"
+        "Cascadia Mono"
     } else if cfg!(target_os = "macos") {
         "Menlo"
     } else {

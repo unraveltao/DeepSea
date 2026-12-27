@@ -1,39 +1,148 @@
-//! Small inline stroke icons authored for DeepSea (no third-party icon assets).
+//! Approved DeepSea workbench icons (embedded SVG assets from `assets/icons`).
+//!
+//! GPUI 0.3 renders SVGs as alpha masks tinted by `text_color`, so the approved
+//! `currentColor` paint is resolved to an explicit hex colour here.
+
+/// All approved icon ids embedded with the application.
+pub const ICON_IDS: [&str; 45] = [
+    "capture",
+    "capture-files",
+    "analyze",
+    "statistics",
+    "conversations",
+    "expert-info",
+    "telephony",
+    "wireless",
+    "tools",
+    "preferences",
+    "open",
+    "save",
+    "start",
+    "stop",
+    "restart",
+    "capture-options",
+    "find",
+    "back",
+    "next",
+    "zoom-in",
+    "display-filter",
+    "history",
+    "favorite",
+    "apply-filter",
+    "protocol-tree",
+    "packet-bytes",
+    "expand-all",
+    "copy",
+    "layout",
+    "more",
+    "menu",
+    "window-minimize",
+    "window-maximize",
+    "window-restore",
+    "window-close",
+    "tree-collapsed",
+    "tree-expanded",
+    "sort-ascending",
+    "clear-filter",
+    "valid",
+    "stop-active",
+    "sidebar-expand",
+    "sidebar-collapse",
+    "sidebar-hide",
+    "sidebar-show",
+];
+
+fn raw_svg(kind: &str) -> Option<&'static str> {
+    match kind {
+        "capture" => Some(include_str!("../assets/icons/capture.svg")),
+        "capture-files" => Some(include_str!("../assets/icons/capture-files.svg")),
+        "analyze" => Some(include_str!("../assets/icons/analyze.svg")),
+        "statistics" => Some(include_str!("../assets/icons/statistics.svg")),
+        "conversations" => Some(include_str!("../assets/icons/conversations.svg")),
+        "expert-info" => Some(include_str!("../assets/icons/expert-info.svg")),
+        "telephony" => Some(include_str!("../assets/icons/telephony.svg")),
+        "wireless" => Some(include_str!("../assets/icons/wireless.svg")),
+        "tools" => Some(include_str!("../assets/icons/tools.svg")),
+        "preferences" => Some(include_str!("../assets/icons/preferences.svg")),
+        "open" => Some(include_str!("../assets/icons/open.svg")),
+        "save" => Some(include_str!("../assets/icons/save.svg")),
+        "start" => Some(include_str!("../assets/icons/start.svg")),
+        "stop" => Some(include_str!("../assets/icons/stop.svg")),
+        "restart" => Some(include_str!("../assets/icons/restart.svg")),
+        "capture-options" => Some(include_str!("../assets/icons/capture-options.svg")),
+        "find" => Some(include_str!("../assets/icons/find.svg")),
+        "back" => Some(include_str!("../assets/icons/back.svg")),
+        "next" => Some(include_str!("../assets/icons/next.svg")),
+        "zoom-in" => Some(include_str!("../assets/icons/zoom-in.svg")),
+        "display-filter" => Some(include_str!("../assets/icons/display-filter.svg")),
+        "history" => Some(include_str!("../assets/icons/history.svg")),
+        "favorite" => Some(include_str!("../assets/icons/favorite.svg")),
+        "apply-filter" => Some(include_str!("../assets/icons/apply-filter.svg")),
+        "protocol-tree" => Some(include_str!("../assets/icons/protocol-tree.svg")),
+        "packet-bytes" => Some(include_str!("../assets/icons/packet-bytes.svg")),
+        "expand-all" => Some(include_str!("../assets/icons/expand-all.svg")),
+        "copy" => Some(include_str!("../assets/icons/copy.svg")),
+        "layout" => Some(include_str!("../assets/icons/layout.svg")),
+        "more" => Some(include_str!("../assets/icons/more.svg")),
+        "menu" => Some(include_str!("../assets/icons/menu.svg")),
+        "window-minimize" => Some(include_str!("../assets/icons/window-minimize.svg")),
+        "window-maximize" => Some(include_str!("../assets/icons/window-maximize.svg")),
+        "window-restore" => Some(include_str!("../assets/icons/window-restore.svg")),
+        "window-close" => Some(include_str!("../assets/icons/window-close.svg")),
+        "tree-collapsed" => Some(include_str!("../assets/icons/tree-collapsed.svg")),
+        "tree-expanded" => Some(include_str!("../assets/icons/tree-expanded.svg")),
+        "sort-ascending" => Some(include_str!("../assets/icons/sort-ascending.svg")),
+        "clear-filter" => Some(include_str!("../assets/icons/clear-filter.svg")),
+        "valid" => Some(include_str!("../assets/icons/valid.svg")),
+        "stop-active" => Some(include_str!("../assets/icons/stop-active.svg")),
+        "sidebar-expand" => Some(include_str!("../assets/icons/sidebar-expand.svg")),
+        "sidebar-collapse" => Some(include_str!("../assets/icons/sidebar-collapse.svg")),
+        "sidebar-hide" => Some(include_str!("../assets/icons/sidebar-hide.svg")),
+        "sidebar-show" => Some(include_str!("../assets/icons/sidebar-show.svg")),
+        _ => None,
+    }
+}
+
+fn resolve(kind: &str) -> &str {
+    match kind {
+        "files" => "open",
+        "search" => "display-filter",
+        "packets" => "protocol-tree",
+        "expert" => "expert-info",
+        "follow" => "next",
+        "arrow_left" => "back",
+        "arrow_right" => "next",
+        "chevron_right" => "tree-collapsed",
+        "chevron_down" => "tree-expanded",
+        "close" => "window-close",
+        "minimize" => "window-minimize",
+        "maximize" => "window-maximize",
+        "restore" => "window-restore",
+        "dot" => "more",
+        "sun" => "preferences",
+        "moon" => "preferences",
+        other => other,
+    }
+}
 
 /// Return an SVG document for the named icon in the given colour.
 pub fn icon_svg(kind: &str, color: u32) -> Vec<u8> {
-    let stroke = format!("#{color:06x}");
-    let paths = match kind {
-        "packets" => "M2 4h12M2 8h12M2 12h8",
-        "capture" => "M8 2a6 6 0 1 0 0 12a6 6 0 0 0 0-12zM8 5a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM8 7.5a.5.5 0 1 0 0 1a.5.5 0 0 0 0-1z",
-        "files" => "M2 3.5h4l1.5 2H14v7.5H2z",
-        "analyze" => "M7 2.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 0 0 0-9zM10.5 10.5l3 3",
-        "statistics" => "M2.5 13.5h11M4 13.5V8M8 13.5V4M12 13.5V6.5",
-        "conversations" => "M2.5 3.5h8v5.5H6.5l-2 1.5V9h-2zM10.5 6.5h3v5h-1.5l-1 1V11.5h-.5z",
-        "expert" => "M8 2l6 11H2zM7.2 6.5h1.6L8.5 10h-1zM7.6 11.2h.8v.6h-.8z",
-        "telephony" => "M4 2.5h2l1 2.5-1.5 1.5c.5 1.5 1.5 2.5 3 3l1.5-1.5 2.5 1v2c0 .5-.5 1-1 1C6 12 4 10 2.5 4.5c0-.5.5-1 1-1z",
-        "wireless" => "M2.5 6a8 8 0 0 1 11 0M4.7 8.4a5 5 0 0 1 6.6 0M6.8 10.8a2 2 0 0 1 2.4 0M7.6 12.6h.8v.6h-.8z",
-        "tools" => "M2.5 4h11M2.5 8h11M2.5 12h11M5 2.9a1.1 1.1 0 1 0 0 2.2a1.1 1.1 0 0 0 0-2.2zM10 6.9a1.1 1.1 0 1 0 0 2.2a1.1 1.1 0 0 0 0-2.2zM7 10.9a1.1 1.1 0 1 0 0 2.2a1.1 1.1 0 0 0 0-2.2z",
-        "preferences" => "M8 2.5v2M8 11.5v2M2.5 8h2M11.5 8h2M4.1 4.1l1.4 1.4M10.5 10.5l1.4 1.4M4.1 11.9l1.4-1.4M10.5 5.5l1.4-1.4M8 5.2a2.8 2.8 0 1 0 0 5.6a2.8 2.8 0 0 0 0-5.6z",
-        "chevron_right" => "M6 3.5l4 4.5-4 4.5",
-        "chevron_down" => "M3.5 6l4.5 4 4.5-4",
-        "close" => "M4 4l8 8M12 4l-8 8",
-        "moon" => "M11 2.5a5.5 5.5 0 1 0 2.5 8.5a4.5 4.5 0 0 1-2.5-8.5z",
-        "sun" => "M8 4.2a3.8 3.8 0 1 0 0 7.6a3.8 3.8 0 0 0 0-7.6zM8 1.2v1.4M8 13.4v1.4M1.2 8h1.4M13.4 8h1.4M3.2 3.2l1 1M11.8 11.8l1 1M3.2 12.8l1-1M11.8 4.2l1-1",
-        "search" => "M7 2.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 0 0 0-9zM10.5 10.5l3 3",
-        "follow" => "M3 8h9M9 4.5L12.5 8 9 11.5",
-        "arrow_left" => "M12.5 8h-9M6.5 4.5L3 8l3.5 3.5",
-        "arrow_right" => "M3.5 8h9M9.5 4.5L13 8l-3.5 3.5",
-        "menu" => "M2.5 4h11M2.5 8h11M2.5 12h11",
-        "more" => "M3.5 8h.8M7.6 8h.8M11.7 8h.8",
-        "minimize" => "M3.5 8h9",
-        "maximize" => "M3.5 3.5h9v9h-9z",
-        "restore" => "M3 5h8v8H3zM5 5V3h8v8h-2",
-        "dot" => "M8 6.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 0 0 0-3z",
-        _ => "M3 3h10v10H3z",
-    };
-    format!(
-        r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16"><path d="{paths}" fill="none" stroke="{stroke}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>"##
-    )
-    .into_bytes()
+    let resolved = resolve(kind);
+    let raw = raw_svg(resolved).or_else(|| raw_svg("more")).unwrap_or("");
+    raw.replace("currentColor", &format!("#{color:06x}")).into_bytes()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_approved_icon_resolves_without_current_color() {
+        for id in ICON_IDS {
+            assert!(raw_svg(id).is_some(), "missing embedded SVG for {id}");
+            let svg = String::from_utf8(icon_svg(id, 0x144b86)).unwrap();
+            assert!(svg.contains("#144b86"), "{id} is not tinted");
+            assert!(!svg.contains("currentColor"), "{id} kept currentColor");
+        }
+    }
 }
