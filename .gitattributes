@@ -1,6 +1,7 @@
 *                           text=auto
 *.sh                        eol=lf
 *.bat                       eol=crlf
+doc/deepsea/gpui/acceptance/** -text whitespace=cr-at-eol
 /test/run_and_catch_crashes eol=lf
 .bzrignore                  export-ignore
 .gitattributes              export-ignore

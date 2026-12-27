@@ -15,5 +15,7 @@ job on the resource-constrained server. Do not access host services, user traffi
 credentials or unrelated projects. No analysis network listeners, driver installation or privileged GUI.
 Use only public fixture or isolated controlled traffic. Root documentation must report completed,
 failed, blocked and unverified checks. Update the row-based feature matrix on behavioral changes.
+Reviewed UI acceptance evidence belongs under `doc/deepsea/gpui/acceptance/<short-sha>/` with a
+verified `SHA256SUMS.txt`; it is the evidence gate for the matching documentation.
 Review diffs and make small coherent local commits; transfer only public-safe code/evidence to
 the user's development branch after review. Do not merge or formally release without instruction.

@@ -8,6 +8,17 @@ DeepSea GPUI development branch (unreleased)
 - Three workbench modes: Compact (default icon rail), Professional (text
   sidebar, menus in the titlebar, saved filter chips) and Focus (filter and
   capture state only), in Obsidian and Porcelain themes.
+- Toolbar rework (UI-02 / UI-03 / UI-04): Simple is one 44 px toolbar row,
+  Extended Toolbar is an independent two-row 80 px option toggled from the
+  right toolbar "…" and View menus, and Focus is a 40 px single row; the
+  Professional preference is a legacy alias that opens Simple with Extended
+  Toolbar. Packet rows use a shared column plan and 26/30/34 logical px
+  densities, and wheel scrolling moves whole packet rows.
+- Scoped Windows x64 acceptance for revision 32fcc69: same 71 tests passing on
+  Windows and Linux, 31 captures and 373 row observations at 150% DPI, with the
+  report, measurements and public-fixture screenshots committed under
+  `doc/deepsea/gpui/acceptance/32fcc69/`. Design parity and Wireshark parity
+  remain open.
 - Layouts A/B/C/D, compact/standard/comfortable density, persisted theme,
   mode, density, layout and last view with independent CLI overrides
   (`--theme`, `--mode`, `--density`, `--layout`).

@@ -1,0 +1,123 @@
+DeepSea / GPUI / 32fcc6935f3e857832d94de35cc0a639e1c8e06d
+Compiled and tested on 2026-12-27 UTC
+Filtered log lines only. Workspace paths, machine identities, unrelated output and private logs excluded. See README for scope, commands and limitations.
+
+Windows x64 / Rust 1.101.0 / MSVC Release
+Full test log SHA256 C48794EDE6DAB73AB42AD78290A1B188BCB50704EC74A8EFE8FE1641FD51AD80
+Full build log SHA256 1015B4A594AC3166B403D180727C0CA19E53FF3536EF87B9E82E5D9ED7211DDC
+warning: unused field `repository` in `workspace.package`
+warning: workspace (manifest) generated 1 warning
+warning: field `config_profile` is never read
+warning: `deepsea-core` (lib) generated 1 warning
+warning: variants `SetExtendedToolbar`, `SetSidebar`, and `ResetSplits` are never constructed
+warning: fields `icons`, `title_menu_open`, `dragging_split`, and `drag_start` are never read
+warning: method `toggle_sidebar_width` is never used
+warning: function `app_icon_svg` is never used
+warning: multiple fields are never read
+warning: `deepsea-app` (bin "deepsea" test) generated 5 warnings
+warning: `deepsea-core` (lib test) generated 1 warning (1 duplicate)
+    Finished `release` profile [optimized] target(s) in 16.70s
+test result: ok. 49 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.20s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+warning: unused field `repository` in `workspace.package`
+warning: workspace (manifest) generated 1 warning
+warning: field `config_profile` is never read
+warning: `deepsea-core` (lib) generated 1 warning
+warning: variants `SetExtendedToolbar`, `SetSidebar`, and `ResetSplits` are never constructed
+warning: fields `icons`, `title_menu_open`, `dragging_split`, and `drag_start` are never read
+warning: method `toggle_sidebar_width` is never used
+warning: constant `ICON_IDS` is never used
+warning: function `app_icon_svg` is never used
+warning: method `display_name` is never used
+warning: method `as_str` is never used
+warning: method `clear_sidebar_override` is never used
+warning: multiple fields are never read
+warning: `deepsea-app` (bin "deepsea") generated 9 warnings
+    Finished `release` profile [optimized] target(s) in 18.25s
+
+Linux / offline workspace tests and dev + release builds
+Full test log SHA256 6232ce4eefcade1a6fa9fe7154228243c390b4a49842cb9b6da413f156879c05
+Full build log SHA256 fc05d353bace899b58075c45f7f64c8886967bd80061f28a946977e159eee55c
+Finished `test` profile [optimized] target(s) in 25.12s
+test result: ok. 49 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.40s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Finished `dev` profile [optimized] target(s) in 39.55s
+Finished `release` profile [optimized] target(s) in 51.79s
+
+Sorted common test records. The same 71 passes were seen in both test logs.
+
+test bye_reaps_child ... ok
+test filter_check_and_filtered_frames ... ok
+test filter_util::tests::accept_completion_replaces_only_the_trailing_token ... ok
+test filter_util::tests::completion_query_takes_trailing_field_token ... ok
+test filter_util::tests::history_step_walks_recent_entries_and_returns_to_draft ... ok
+test frame_detail_has_tree_bytes_and_followers ... ok
+test icons::tests::every_approved_icon_resolves_without_current_color ... ok
+test info_complete_and_follow ... ok
+test load_missing_file_is_a_typed_error ... ok
+test logo::tests::readme_logo_matches_in_app_mark ... ok
+test model::tests::frame_row_comment_text_ignores_blank_comments ... ok
+test model::tests::frame_row_deserializes_engine_flags_and_comments ... ok
+test packet_comments_are_appended_and_reported ... ok
+test panes::grid_tests::cell_padding_is_symmetric_8px_and_info_uses_ui_font ... ok
+test panes::grid_tests::custom_columns_are_kept_and_hidden_ones_need_extras ... ok
+test panes::grid_tests::delta_is_hidden_by_default_and_extras_do_not_shift_indices ... ok
+test panes::grid_tests::exact_boundary_and_split_clamp_keep_whole_rows_and_lower_minimum ... ok
+test panes::grid_tests::header_and_rows_share_geometry_constants ... ok
+test panes::grid_tests::narrow_viewport_has_whole_rows_and_no_sliver ... ok
+test panes::grid_tests::protocol_badges_use_all_eight_theme_families ... ok
+test panes::grid_tests::resize_and_row_height_keep_whole_rows_and_monotonic_bounds ... ok
+test panes::grid_tests::seven_default_roles_have_exact_widths_alignment_and_source_indices ... ok
+test panes::grid_tests::target_viewport_allocates_13_simple_12_extended_and_13_focus_compact_rows ... ok
+test panes::grid_tests::toolbar_variation_uses_actual_chrome_heights ... ok
+test panes::grid_tests::wheel_lines_scroll_one_packet_row_per_os_line ... ok
+test preferences::tests::density_roundtrip ... ok
+test preferences::tests::filter_favorites_toggle_and_persist ... ok
+test preferences::tests::filter_history_and_favorites_roundtrip_in_json ... ok
+test preferences::tests::filter_history_records_newest_first_without_duplicates ... ok
+test preferences::tests::layout_roundtrip ... ok
+test preferences::tests::legacy_professional_preference_maps_to_simple_with_extended_toolbar ... ok
+test preferences::tests::mode_roundtrip ... ok
+test preferences::tests::out_of_range_split_and_bytes_values_fall_back ... ok
+test preferences::tests::preferences_defaults ... ok
+test preferences::tests::preferences_json_roundtrip ... ok
+test preferences::tests::preferences_malformed_json_fallback ... ok
+test preferences::tests::preferences_partial_json_uses_defaults ... ok
+test preferences::tests::preferences_save_and_load_roundtrip ... ok
+test preferences::tests::sidebar_mode_roundtrip ... ok
+test preferences::tests::sidebar_override_is_independent_of_mode_toolbar_and_theme ... ok
+test session_workbench_open_filter_clear_with_real_engine ... ok
+test session::session_tests::tests::test_add_frame_comment_rejects_out_of_range ... ok
+test session::session_tests::tests::test_add_frame_comment_updates_rows_and_detail ... ok
+test session::session_tests::tests::test_flatten_tree ... ok
+test session::session_tests::tests::test_select_byte_links_to_deepest_field ... ok
+test session::session_tests::tests::test_session_apply_filter_invalid ... ok
+test session::session_tests::tests::test_session_apply_filter_valid ... ok
+test session::session_tests::tests::test_session_clear_filter_resets_page_and_selection ... ok
+test session::session_tests::tests::test_session_open_file ... ok
+test session::session_tests::tests::test_session_open_file_error ... ok
+test session::session_tests::tests::test_session_select_frame ... ok
+test session::session_tests::tests::test_session_select_frame_out_of_range ... ok
+test session::session_tests::tests::test_session_toggle_theme ... ok
+test status_and_paging_match_fixture ... ok
+test tests::byte_copy_formatting_is_plain_hex_and_printable_ascii ... ok
+test tests::engine_state_preserves_view_and_theme ... ok
+test tests::filtered_page_membership_uses_visible_rows ... ok
+test tests::mode_switch_preserves_session_fields ... ok
+test tests::packet_comment_validation_trims_and_rejects_blank ... ok
+test tests::packet_selection_scroll_uses_integral_nearest_strategy ... ok
+test tests::popover_menus_are_mutually_exclusive_toggle_and_dismiss ... ok
+test tests::startup_args_mode_density_layout_override ... ok
+test tests::startup_args_theme_and_positional_path ... ok
+test tests::startup_args_without_theme_keeps_default_and_path ... ok
+test ui::tests::extended_toolbar_menu_entry_toggles_and_shows_checked_state ... ok
+test ui::tests::focus_toolbar_single_row_uses_approved_icons ... ok
+test ui::tests::palette_extended_toolbar_command_toggles ... ok
+test ui::tests::shell_chrome_heights_cover_simple_extended_and_focus ... ok
+test ui::tests::toolbar_heights_are_44_and_80 ... ok
+test ui::tests::toolbar_popover_geometry_and_real_actions ... ok
+test worker::tests::field_suggestions_order_exact_then_shorter_and_dedupe ... ok

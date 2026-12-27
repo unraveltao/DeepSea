@@ -1,18 +1,24 @@
-DeepSea
-=======
+<p align="center">
+  <img src="doc/deepsea/gpui/logo-02.svg" width="100" height="100" alt="DeepSea ring-shark logo">
+</p>
 
-<img src="doc/deepsea/gpui/logo-02.svg" width="100" height="100" alt="DeepSea ring-shark logo">
+# DeepSea
 
 DeepSea is a native Windows/Linux network analysis workbench that reuses the
 Wireshark v5.0.1 engine (`sharkd`, epan, wiretap, dumpcap) through a Rust + GPUI
-frontend. It keeps the upstream dissectors, file formats, profiles, plugins,
-menus and shortcuts compatible. The Qt build in this tree remains the upstream
-reference; the GPUI frontend is developed incrementally on
-`deepsea/gpui-development`.
+frontend. This branch carries the GPUI preview on Wireshark 5.0.1. It keeps the
+upstream dissectors, file formats, profiles, plugins, menus and shortcuts
+compatible. The Qt build in this tree remains the upstream reference; the GPUI
+frontend is developed incrementally on `deepsea/gpui-development`.
 
-![DeepSea compact workbench, dark theme](doc/deepsea/gpui/screenshots/compact-dark.png)
+![DeepSea GPUI Simple view on Windows, Porcelain theme](doc/deepsea/gpui/acceptance/32fcc69/simple-light.png)
 
-Current status, verified checks and known gaps are in
+The [Windows x64 acceptance report for revision 32fcc69](doc/deepsea/gpui/acceptance/32fcc69/README.md)
+records a scoped pass for the tested toolbar and packet-grid cases. It is not
+full Wireshark parity: design parity and wider feature parity remain open. An
+unsigned portable Windows x64 ZIP of that revision is prepared for private
+owner review; it is not a public release and this repository publishes no
+download link. Current status, verified checks and known gaps are in
 [doc/deepsea/gpui/STATUS.md](doc/deepsea/gpui/STATUS.md). The architecture and
 dependency constraints are in [doc/deepsea/gpui/ADR-001.md](doc/deepsea/gpui/ADR-001.md),
 the feature register in [doc/deepsea/gpui/FEATURE-PARITY.md](doc/deepsea/gpui/FEATURE-PARITY.md),
@@ -21,38 +27,55 @@ and the task book in [tasks/gpui-todo.md](tasks/gpui-todo.md).
 ### Build and run the GPUI frontend
 
 The frontend lives in `gpui/` and is pinned to Rust 1.101.0 and GPUI 0.3.0
-(`gpui/Cargo.lock`). Use a separate target directory and one compiler job on
-small machines:
+(`gpui/rust-toolchain.toml`, `gpui/Cargo.lock`). Use a separate target
+directory and one compiler job on small machines:
 
 ```sh
 cd gpui
-export RUSTUP_TOOLCHAIN=1.101.0-x86_64-unknown-linux-gnu
-CARGO_TARGET_DIR=/path/to/deepsea-target CARGO_BUILD_JOBS=1 \
-  cargo build -p deepsea-app --offline
+CARGO_TARGET_DIR=/path/to/deepsea-target \
+  cargo build --offline --locked -p deepsea-app -j 1
 ```
 
-Run it against a real `sharkd` binary and a capture file:
+Run it against a real `sharkd` binary and the public sample capture:
 
 ```sh
 DEEPSEA_SHARKD=/path/to/wireshark/run/sharkd \
   /path/to/deepsea-target/debug/deepsea test/captures/dns-mdns.pcap
 ```
 
-Run the tests with the same engine:
+Run the workspace tests with the same engine:
 
 ```sh
 cd gpui
-DEEPSEA_SHARKD=/path/to/wireshark/run/sharkd CARGO_BUILD_JOBS=1 \
-  cargo test --workspace --offline
+DEEPSEA_SHARKD=/path/to/wireshark/run/sharkd CARGO_TARGET_DIR=/path/to/deepsea-target \
+  cargo test --offline --locked --workspace -j 1 -- --test-threads=1
 ```
+
+On Windows, run the same two commands in an x64 MSVC shell with
+`DEEPSEA_SHARKD` pointing to the matching Wireshark 5.0.1 `sharkd.exe`; add
+`--release` to build the release executable used for the 32fcc69 acceptance
+record. Reject any skipped real-engine test.
+
+### Quick start with the sample capture
+
+`test/captures/dns-mdns.pcap` is the public 587-frame fixture:
+
+1. Open it with `deepsea test/captures/dns-mdns.pcap`, or with the tested
+   appearance flags `--theme=light --mode=simple --layout=a --density=compact`.
+2. Type `dns` in the display filter and press Enter; 64 of 587 frames match.
+3. Select a frame to inspect its protocol tree and bytes; clicking a field or
+   a byte links the two panes.
 
 ### Command line
 
 ```
 deepsea [options] [capture-file]
   --theme=dark|light        Obsidian or Porcelain theme for this session
-  --mode=compact|professional|focus
-  --density=compact|standard|comfortable
+  --mode=compact|focus      Simple (default; `simple` also accepted) or Focus
+  --extended-toolbar        Simple with the independent Extended Toolbar (two rows)
+  --simple-toolbar          Clear the Extended Toolbar override
+  --sidebar=icons|expanded|hidden   Sidebar rail presentation for this session
+  --density=compact|standard|comfortable   Row heights 26 / 30 / 34 logical px
   --layout=A|B|C|D          Packet list / protocol tree / bytes arrangement
 ```
 
@@ -60,18 +83,25 @@ Session flags override the saved preferences for that run only; changes made in
 the UI are saved to `$DEEPSEA_GPUI_CONFIG`, otherwise
 `%APPDATA%\deepsea\gpui-preferences.json` on Windows or
 `${XDG_CONFIG_HOME:-$HOME/.config}/deepsea/gpui-preferences.json` elsewhere.
-Theme, mode, density, layout and the last view are stored independently.
+Theme, mode, density, layout, Extended Toolbar, sidebar rail and the last view
+are stored independently. `professional` is a legacy alias only:
+`--mode=professional` or a saved `professional` mode opens Simple with Extended
+Toolbar enabled.
 
 ### Workbench and shortcuts
 
-- **Compact** (default): icon rail, Open/Start/Stop/Options toolbar, display
-  filter and overflow menu. **Professional**: the 11 original menu groups in the
-  titlebar, text sidebar and saved filter chips. **Focus**: filter, capture
-  state and Stop, no sidebar or toolbar.
+- **Simple** (default): one 44 px toolbar row with Open/Start/Stop/Options, the
+  display filter and the overflow menu. **Extended Toolbar** is an independent
+  checkbox in the right toolbar **…** and View menus that adds a second toolbar
+  row (80 px total). **Focus**: a 40 px single toolbar row with filter, capture
+  state and Stop, no sidebar. **Professional** is a legacy alias only: it opens
+  Simple with Extended Toolbar enabled. The 32fcc69 Windows report covers these
+  three states in both themes, not every titlebar control.
 - **Layouts**: A = list over side-by-side protocol tree and bytes; B = vertical
   stack; C = list left, detail pane right; D = bottom drawer with Protocol
   tree / Bytes tabs.
-- **Density**: compact, standard and comfortable row heights.
+- **Density**: compact, standard and comfortable packet rows of 26, 30 and
+  34 logical px. The requested 22/26/30 set is still a design gap.
 - **Menus**: the hamburger or F10 opens the full state-aware menu panel; bare
   Alt also recalls it (on X11 the window needs keyboard focus, as on a normal
   desktop). Escape closes menus and dialogs.
@@ -88,15 +118,25 @@ Theme, mode, density, layout and the last view are stored independently.
   Ctrl+T Toggle theme, Ctrl+G Go to frame, Ctrl+Q Quit, Up/Down and
   PageUp/PageDown step frames and pages. On macOS use Cmd instead of Ctrl.
 
-Screenshots of the three modes in both themes, layouts, preferences, menus and
-command palette are in [doc/deepsea/gpui/screenshots/](doc/deepsea/gpui/screenshots/).
+The six Windows 32fcc69 captures (Simple, Extended Toolbar and Focus, light and
+dark) are in [doc/deepsea/gpui/acceptance/32fcc69/](doc/deepsea/gpui/acceptance/32fcc69/).
+Screenshots of layouts, preferences, menus and the command palette in
+[doc/deepsea/gpui/screenshots/](doc/deepsea/gpui/screenshots/) are from earlier
+Linux builds and are kept as history.
 
 ### Current limitations
 
 Live capture (`dumpcap`, interfaces, extcap) is not implemented in the GPUI
 frontend yet; capture buttons report their unavailable state instead of faking
-results. Windows native acceptance (PE build, titlebar Snap/DPI/system menu,
-Npcap capture and six native screenshots) is still pending; see
+results. The [32fcc69 Windows acceptance report](doc/deepsea/gpui/acceptance/32fcc69/README.md)
+is scoped: it passes the tested toolbar and packet-grid cases at 150% DPI
+(Simple 44 px, Extended 80 px, Focus 40 px; 31 captures and 373 row
+observations), but design parity and Wireshark parity remain open. Top-right
+layout/sidebar/mode controls, menu presentation, sidebar dimensions,
+detail-tree columns and the status bar still differ; the requested 22/26/30
+density set does not match the current 26/30/34; narrow-window clipping, other
+DPI values, physical touchpad, Snap layouts, accessibility, Npcap capture,
+performance and full per-action parity are unverified. See
 [doc/deepsea/gpui/STATUS.md](doc/deepsea/gpui/STATUS.md).
 
 ### Data, profiles and attribution
@@ -106,9 +146,9 @@ with the upstream notices preserved. Profiles, color filters and capture files
 are handled by the upstream engine and tools (`sharkd`, `dumpcap`, `tshark`);
 the GPUI frontend only stores its own UI preferences in the JSON file above.
 GPUI is Apache-2.0; dependency licenses are pinned in `gpui/Cargo.lock`.
-Original DeepSea ring-shark artwork is in
-[doc/deepsea/gpui/spec/design](https://github.com/unraveltao/DeepSea) and
-rendered by `gpui/crates/deepsea-app/src/logo.rs`.
+Original DeepSea ring-shark artwork is `doc/deepsea/gpui/logo-02.svg` and is
+rendered by `gpui/crates/deepsea-app/src/logo.rs`. The Qt build is a separate
+upstream reference build.
 
 General Information
 -------------------

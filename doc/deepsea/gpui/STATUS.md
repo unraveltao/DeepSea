@@ -1,9 +1,15 @@
 # DeepSea GPUI status
 
-Updated: 2026-12-27. Branch: `deepsea/gpui-development`.
+Updated: 2026-12-27. Branch: `deepsea/gpui-development`. Reviewed code frozen
+at `32fcc6935f3e857832d94de35cc0a639e1c8e06d`.
 
-This file records only checks that actually ran on the Linux host. Windows
-checks stay **pending** until a Windows host runs them.
+The Linux sections below record checks that ran on the Linux host for earlier
+builds; each keeps its commit and evidence directory. The Windows x64
+acceptance record for `32fcc69` is
+[acceptance/32fcc69/README.md](acceptance/32fcc69/README.md), with its
+`SHA256SUMS.txt`, test log extract, geometry measurements and ten
+public-fixture screenshots. It is a scoped pass: overall design acceptance and
+Wireshark parity remain open.
 
 ## Commits in this increment
 
@@ -19,12 +25,40 @@ checks stay **pending** until a Windows host runs them.
 | `fec8cc2` | Display-filter field completion, applied-filter history and pinned favorites |
 | `9758a85` | Docs for the UI-04 filter increment |
 | `d926346` | Engine packet flags in the list and packet comments through sharkd `setcomment` |
+| `6717ec5`..`32fcc69` | Independent Extended Toolbar and sidebar rail, shared packet grid geometry, single-row Focus toolbar and row-aligned scrolling |
 
 The tracked frontend lives in `gpui/` (workspace, crates, assets, `Cargo.lock`,
 `rust-toolchain.toml`). Repo-local Git identity:
 `DeepSea GPUI Bot <deepsea-gpui@users.noreply.github.com>`.
 
-## Verified on Linux (this host)
+## Windows x64 acceptance at 32fcc69 (scoped)
+
+Evidence: [acceptance/32fcc69/README.md](acceptance/32fcc69/README.md) (14 files;
+`sha256sum -c SHA256SUMS.txt` passes). Host: Windows x64, Rust 1.101.0, GPUI
+0.3.0, Wireshark 5.0.1 bundled `engine/sharkd.exe`, 144 DPI (150% scaling),
+1320 × 820 logical client area (1980 × 1230 physical pixels), English UI,
+layout A, 26 px rows.
+
+| Check | Result |
+|---|---|
+| Build and tests | PASS — MSVC x64 Release and Linux offline builds; 49 app + 14 core + 8 real-sharkd tests on each OS; same 71 test names, zero failed or ignored. Existing unused-code and manifest warnings remain. |
+| Screens | PASS in tested states — Simple one 44 px row by default, Simple with the independent Extended Toolbar checkbox at 80 px (two rows), Focus at 40 px, each light (Porcelain) and dark (Obsidian). A legacy Professional profile opens Simple with Extended Toolbar on. |
+| Filtering and selection | PASS in tested states — filter `dns` gives 64/587; frame 496 byte/field linkage shows `1.pool.ntp.org` at `0x0036`–`0x0045` (16 bytes). |
+| Packet grid | PASS in tested states — 31 captures and 373 visible row observations; no partial protocol badges; visible text anchors within 1 physical px of header anchors; observed logical row pitches 26/30/34. |
+| Scrolling and jumps | PASS in tested states — two wheel notches leave 13 complete rows, scrolling back restores the identical PNG hash, Go to 546 leaves 12 complete rows in Extended, frame 587 reachable. |
+| Window size | PARTIAL — 960 × 680 shows 10/9 full rows in Simple/Extended and a tooltip exposes clipped Info content; 1500 × 900 Extended shows 14; narrow ASCII clips on the right; a partial tree row can appear under the heading in Focus. |
+| Design parity | OPEN — top-right layout/sidebar/mode controls, menu presentation, sidebar dimensions, detail-tree columns and status bar differ; the requested 22/26/30 density set does not match the current 26/30/34; adjustable packet columns, independent text size and splitters still need work. |
+| Wider parity | BLOCKED / UNVERIFIED — live capture, some save/restart/zoom actions and many advanced commands are unavailable; no Npcap run, performance comparison, 100/125% DPI test, physical touchpad, native Snap, accessibility audit or complete upstream action-by-action acceptance. Per-action CSV statuses remain unverified. |
+
+The package passed on the build machine (all 1,638 files matched after
+extraction, PE32+ AMD64, both launchers ran); it is unsigned, with no
+clean-machine or signature test. The matching portable Windows x64 ZIP is
+prepared for private owner review as a draft, not a public release.
+
+## Verified on Linux (earlier build, historical)
+
+These checks ran on the Linux host at `d926346` and earlier commits; they are
+kept as history and do not describe `32fcc69`.
 
 - `cargo check --workspace --all-targets --offline` — PASS (warnings only).
 - `cargo build -p deepsea-app --offline` — PASS.
@@ -37,7 +71,7 @@ The tracked frontend lives in `gpui/` (workspace, crates, assets, `Cargo.lock`,
   job, external target dir `/work/build/cargo-target`. `rustfmt` and `clippy`
   are not installed on this host.
 
-## UI-02 / UI-03 (issues #3 and #4)
+## UI-02 / UI-03 (issues #3 and #4) — earlier Linux build (historical)
 
 Screenshots captured with the real engine and a real capture on Xvfb
 (`1400x900x24`, X11): `doc/deepsea/gpui/screenshots/` (copy of
@@ -62,7 +96,7 @@ Screenshots captured with the real engine and a real capture on Xvfb
 | CLI `--theme/--mode/--density/--layout` override for the session only | PASS — unit test `startup_args_mode_density_layout_override` |
 | Unavailable capture actions show accurate disabled state, no fake rows | PASS — Start/Stop/Options disabled with "capture unavailable"; Focus shows Stop disabled and capture state |
 
-## UI-04 (issue #5) — filter completion, history and favorites
+## UI-04 (issue #5) — filter completion, history and favorites — earlier Linux build (historical)
 
 Screenshots with the real engine on Xvfb (`1400x900x24`):
 `/work/evidence/gpui-ui04-fec8cc2/` and
@@ -80,7 +114,7 @@ Screenshots with the real engine on Xvfb (`1400x900x24`):
 Still open in UI-04: configurable columns, sorting, setting marks/ignore,
 custom coloring rules, virtual scrolling for large captures, 100k/1M performance.
 
-## UI-04 (issue #5) — packet comments and engine flags
+## UI-04 (issue #5) — packet comments and engine flags — earlier Linux build (historical)
 
 Screenshots with the real engine on Xvfb (`1400x900x24`):
 `/work/evidence/gpui-ui04-d926346/` and
@@ -99,13 +133,16 @@ Screenshots with the real engine on Xvfb (`1400x900x24`):
 | Setting marks or ignoring packets from the UI | **Not implemented** — sharkd 5.0.1 has no method to set them; flags are only displayed when the engine reports them |
 | Editing or deleting an existing comment | **Not implemented** — sharkd `setcomment` only appends; the dialog says so instead of offering edit/delete |
 
-## Windows checks still pending
+## Windows checks still pending after 32fcc69
 
-- Native x86_64-pc-windows-msvc build, PE x64 and portable package.
-- Six native Windows mode/theme screenshots with the real engine.
 - Windows titlebar: drag, double-click maximize/restore, Snap layouts, system
-  menu, resize borders, multi-DPI and keyboard/assistive access.
+  menu, resize borders, multi-DPI (100/125% and other values), and
+  keyboard/assistive access.
+- Top-right layout/sidebar/mode controls, menu presentation, sidebar dimensions,
+  detail-tree columns and status bar design parity.
 - Npcap live capture and dumpcap lifecycle.
+- Clean-machine package check and Authenticode signature.
+- 28-screen Qt comparison, 100k/1M performance and complete per-action parity.
 
 ## Known gaps (not implemented yet)
 

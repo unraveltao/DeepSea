@@ -118,13 +118,15 @@ UI-02、UI-03、UI-12 以 [三模式 × 双主题定稿](../doc/deepsea/gpui/spe
 
 以 [专项验收规范](../doc/deepsea/gpui/spec/PERFORMANCE-ACCEPTANCE.md) 为验收条件。#2/#5/#6/#7/#9 分别提交引擎与任务、列表过滤、树/字节、捕获、图表的性能及正确性证据；#13 整合原版与 GPUI 同机同状态对照、10 万/100 万公开样本原始测量记录、28 屏和六套模式截图。#3/#4 优先交付一体标题栏、模式与主题切换和实际 Windows 验收截图。
 
-## 实施进度（2026-12-27）
+## 实施进度（2026-12-27，审阅代码冻结于 `32fcc69`）
+
+Windows x64 范围验收记录见 [acceptance/32fcc69/README.md](../doc/deepsea/gpui/acceptance/32fcc69/README.md)：仅覆盖已测工具栏与抓包网格用例，整体设计验收与 Wireshark 功能保全仍未关闭。以下 Linux 记录属于更早构建。
 
 | Issue | 模块 | 状态 | 证据 / 限制 |
 |---|---|---|---|
-| #3 | UI-02 | Linux 已交付，Windows 待验 | `2f96eba`；`doc/deepsea/gpui/screenshots/` 三模式双主题、菜单与 Alt；Windows 自定义标题栏、Snap/DPI 截图待 Windows 主机 |
-| #4 | UI-03 | Linux 已交付，Windows 待验 | `2f96eba`、`514f561`；A/B/C/D 布局、密度、首选项持久化与重启恢复；Windows 待验 |
-| #5 | UI-04 | 进行中 | 真实分页列表、过滤校验/应用/清除、字段补全、过滤历史与收藏、快捷过滤、命令面板、过滤后选包（`fec8cc2`，证据 `/work/evidence/gpui-ui04-fec8cc2/`）；报文注释追加与引擎标记/忽略显示（`d926346`，证据 `/work/evidence/gpui-ui04-d926346/`）；列配置/排序、设置标记/忽略、注释编辑删除、规则/虚拟滚动未完成 |
-| #2, #6–#12 | UI-01, UI-05–UI-11 | 进行中 | 真实 sharkd 适配与基础协议树/字节联动已具备；捕获、统计、电话、无线、导出等多数待实现 |
+| #3 | UI-02 | Linux 已交付；Windows 范围验收通过，设计待对齐 | 早前 Linux：`2f96eba`；`doc/deepsea/gpui/screenshots/` 三模式双主题、菜单与 Alt。Windows `32fcc69`：Simple 44 px（默认）、独立 Extended Toolbar 80 px（两行）、Focus 40 px，各明暗主题；右上布局/侧栏/模式控件、菜单呈现、Snap、其他 DPI、系统菜单未验 |
+| #4 | UI-03 | Linux 已交付；Windows 范围验收通过，密度与设计待对齐 | 早前 Linux：`2f96eba`、`514f561`；A/B/C/D 布局、首选项持久化与重启恢复。Windows `32fcc69`：Simple/Extended/Focus 双主题；Professional 仅为旧版别名；当前行高 26/30/34，设计要求 22/26/30；其余 DPI、splitters、设计对齐未完成 |
+| #5 | UI-04 | 进行中；Windows 范围验收通过已测过滤/选包/网格/滚动 | 早前 Linux：`fec8cc2`、`d926346`（字段补全/历史/收藏、注释与引擎标记显示）。Windows `32fcc69`：`dns` 命中 64/587，31 次捕获/373 条可见行观察，无半截徽章，滚轮整行对齐；窄窗口裁切、列配置/排序、设置标记/忽略、注释编辑删除、规则/虚拟滚动、逐动作 CSV 状态未验 |
+| #2, #6–#12 | UI-01, UI-05–UI-11 | 进行中 | Windows `32fcc69`：每系统相同 71 项测试通过，包在构建机校验（未签名、未做干净机测试）；帧 496 字节/字段联动已抽查；捕获、统计、电话、无线、导出等多数待实现；性能与 28 屏对照未做 |
 
 详细实测记录见 [doc/deepsea/gpui/STATUS.md](../doc/deepsea/gpui/STATUS.md)。
